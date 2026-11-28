@@ -39,6 +39,8 @@ class RepositoryTest < Minitest::Test
       "XDG_DATA_HOME" => (@root / "data").to_s,
       "XDG_STATE_HOME" => (@root / "state").to_s,
       "XDG_CACHE_HOME" => (@root / "cache").to_s,
+      # 子プロセスのRubyスクリプトとダミーコマンドは標準ライブラリだけで動く．
+      "RUBYOPT" => "--disable-gems",
       "PATH" => "#{@tools}#{File::PATH_SEPARATOR}#{ENV.fetch('PATH')}"
     }
   end
