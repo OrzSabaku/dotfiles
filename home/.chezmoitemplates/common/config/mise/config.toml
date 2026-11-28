@@ -41,6 +41,10 @@ node = "latest"
 ruby = "latest"
 typst = "latest"
 
+[env]
+# npmはXDG_CACHE_HOMEを直接参照しない．
+npm_config_cache = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOME != "" and env.XDG_CACHE_HOME | split(pat="/") | first == "" %}{{ env.XDG_CACHE_HOME }}{% else %}{{ env.HOME }}/.cache{% endif %}/npm'''
+
 [settings]
 registry_floating = true
 

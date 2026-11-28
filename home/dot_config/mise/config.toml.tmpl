@@ -37,6 +37,9 @@
 {{- end -}}
 
 {{- $config := dict "tools" $tools "settings" $common.settings -}}
+{{- with get $common "env" -}}
+{{- $_ := set $config "env" . -}}
+{{- end -}}
 {{- if $systemPackages -}}
 {{- $_ := set $config "bootstrap" (dict "packages" $systemPackages) -}}
 {{- end -}}
