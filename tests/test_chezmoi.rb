@@ -267,23 +267,22 @@ class ChezmoiTest < RepositoryTest
     end
   end
 
-  def test_xcompose_requires_an_active_include_and_preserves_local_macros
+  def test_xcompose_creates_the_local_rules_file_without_overwriting_it
     initialize_profile("omarchy")
     target = @home / ".XCompose"
-    directive = 'include "/usr/share/omarchy/default/xcompose"'
-    macro = '<Multi_key> <a> <b> : "private-text"'
-    write(target, "# #{directive}\n#{macro}\n")
-    chezmoi("apply", target.to_s)
+    directory = @home / ".config/xcompose"
+    local_rules = directory / "local.compose"
+    directory.dirname.mkpath
+    chezmoi("apply", target.to_s, directory.to_s)
 
-    assert_equal "#{directive}\n# #{directive}\n#{macro}\n", target.read
-    active = "\tinclude  \"/usr/share/omarchy/default/xcompose\" # active\n#{macro}\n"
-    target.write(active)
-    chezmoi("apply", target.to_s)
+    assert_includes target.read, 'include "%H/.config/xcompose/local.compose"'
+    assert_empty local_rules.read
+    assert_equal 0o600, local_rules.stat.mode & 0o777
+    macro = "<Multi_key> <a> <b> : \"private-text\"\n"
+    local_rules.write(macro)
+    chezmoi("apply", target.to_s, directory.to_s)
 
-    assert_equal active, target.read
-    chezmoi("apply", target.to_s)
-
-    assert_equal active, target.read
+    assert_equal macro, local_rules.read
   end
 
   def test_gnome_preferences_only_run_on_fedora_and_when_changed

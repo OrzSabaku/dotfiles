@@ -5,6 +5,7 @@
 {{ if ne .profile "omarchy" }}
 .bash_profile
 .XCompose
+.config/xcompose
 .zshenv
 .config/alacritty
 .config/btop

@@ -1,0 +1,32 @@
+# Compose, Shift+m, then the key below. Lowercase m is used for Omarchy emoji.
+
+# Comparison and equivalence
+<Multi_key> <M> <less> : "≤"
+<Multi_key> <M> <greater> : "≥"
+<Multi_key> <M> <exclam> : "≠"
+<Multi_key> <M> <asciitilde> : "≈"
+<Multi_key> <M> <equal> : "≡"
+
+# Arithmetic
+<Multi_key> <M> <plus> : "±"
+<Multi_key> <M> <minus> : "−"
+<Multi_key> <M> <asterisk> : "×"
+<Multi_key> <M> <slash> : "÷"
+<Multi_key> <M> <v> : "√"
+<Multi_key> <M> <8> : "∞"
+
+# Arrows (right and left, Shift for double arrows)
+<Multi_key> <M> <r> : "→"
+<Multi_key> <M> <R> : "⇒"
+<Multi_key> <M> <l> : "←"
+<Multi_key> <M> <L> : "⇐"
+
+# Calculus and sets
+<Multi_key> <M> <i> : "∫"
+<Multi_key> <M> <s> : "∑"
+<Multi_key> <M> <p> : "∏"
+<Multi_key> <M> <e> : "∈"
+<Multi_key> <M> <E> : "∉"
+<Multi_key> <M> <u> : "∪"
+<Multi_key> <M> <n> : "∩"
+<Multi_key> <M> <0> : "∅"
