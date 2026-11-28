@@ -265,6 +265,7 @@ class ChezmoiTest < RepositoryTest
       end
       instructions = JSON.parse(File.read(env.fetch("OPENCODE_CONFIG"))).fetch("instructions")
       shared_rules = @home / ".config/dotfiles/opencode/AGENTS.md"
+
       assert_includes instructions, shared_rules.to_s
       assert_includes shared_rules.read, "XDG Base Directory Specification"
       assert_empty chezmoi("diff")
