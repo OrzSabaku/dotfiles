@@ -3,6 +3,8 @@
 FedoraとOmarchyで使う個人設定をchezmoiで管理するリポジトリです．
 普段はOmarchy・Zsh・Ghostty・Neovimを使います．
 
+[使用言語のグラフと内訳](https://github.com/OrzSabaku/dotfiles/blob/language-stats/LANGUAGES.md)
+
 ## 導入
 
 Gitとchezmoiが必要です．管理元は既定の `~/.local/share/chezmoi` です．
