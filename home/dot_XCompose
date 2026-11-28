@@ -1,0 +1,4 @@
+# Run `omarchy restart xcompose` after changing the rules.
+include "/usr/share/omarchy/default/xcompose"
+include "%H/.config/xcompose/greek.compose"
+include "%H/.config/xcompose/local.compose"
