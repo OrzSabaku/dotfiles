@@ -1,11 +1,18 @@
 # Initialize completion after all completion paths have been registered.
 autoload -Uz compinit
-if [[ -n ${DOTFILES_ZSH_COMPLETIONS:-} ]]; then
-    # ファイル数が同じでも補完の登録先は変わるため，世代ごとにdumpを分ける．
-    compinit -d "${ZDOTDIR:-$HOME}/.zcompdump-${DOTFILES_ZSH_COMPLETIONS:h:t}"
-else
-    compinit
-fi
+() {
+    local cache_home=${XDG_CACHE_HOME:-} dump=zcompdump
+    [[ $cache_home = /* ]] || cache_home=$HOME/.cache
+    if [[ -n ${DOTFILES_ZSH_COMPLETIONS:-} ]]; then
+        # ファイル数が同じでも補完の登録先は変わるため，世代ごとにdumpを分ける．
+        dump+="-${DOTFILES_ZSH_COMPLETIONS:h:t}"
+    fi
+    if command mkdir -p -m 700 -- "$cache_home/zsh"; then
+        compinit -d "$cache_home/zsh/$dump"
+    else
+        compinit -D
+    fi
+}
 if (( $+commands[fzf] )); then
     source <(fzf --zsh)
 fi

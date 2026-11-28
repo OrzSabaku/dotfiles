@@ -67,7 +67,8 @@ class ZshPluginUpdate
   def validate_plugins(work, source)
     system("zsh", "-n", source, exception: true)
     checker = File.join(@repo, "scripts/check-zsh-plugins.zsh")
-    system({ "ZDOTDIR" => work }, "zsh", "-f", "-i", checker, source, work, exception: true)
+    system({ "ZDOTDIR" => work, "XDG_CACHE_HOME" => File.join(work, "cache") },
+      "zsh", "-f", "-i", checker, source, work, exception: true)
   end
 
   def activate_plugins(source)
