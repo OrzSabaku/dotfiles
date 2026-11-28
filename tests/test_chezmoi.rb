@@ -239,6 +239,7 @@ class ChezmoiTest < RepositoryTest
     %w[omarchy fedora].each do |profile|
       initialize_profile(profile)
       originals = {
+        "AGENTS.md" => "# Local instructions\n",
         "opencode.json" => "{\n// local model\n\"model\": \"local/model\",\n}\n",
         "tui.json" => '{"theme":"local-theme","keybinds":{"leader":"ctrl+x"}}',
         "cli.json" => '{"plugins":["./generated-plugin"]}',
@@ -262,6 +263,11 @@ class ChezmoiTest < RepositoryTest
         assert file.to_s.start_with?((@home / ".config/dotfiles/opencode/").to_s)
         assert_kind_of Hash, JSON.parse(file.read)
       end
+      instructions = JSON.parse(File.read(env.fetch("OPENCODE_CONFIG"))).fetch("instructions")
+      shared_rules = @home / ".config/dotfiles/opencode/AGENTS.md"
+
+      assert_includes instructions, shared_rules.to_s
+      assert_includes shared_rules.read, "XDG Base Directory Specification"
       assert_empty chezmoi("diff")
       reset_home
     end

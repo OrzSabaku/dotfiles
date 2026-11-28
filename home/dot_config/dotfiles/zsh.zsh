@@ -4,7 +4,15 @@
 path=("$HOME/.local/bin" $path)
 
 # History
-HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
+() {
+  local state_home=${XDG_STATE_HOME:-}
+  [[ $state_home = /* ]] || state_home=$HOME/.local/state
+  if command mkdir -p -m 700 -- "$state_home/zsh"; then
+    HISTFILE="$state_home/zsh/history"
+  else
+    HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
+  fi
+}
 HISTSIZE=50000
 SAVEHIST=50000
 

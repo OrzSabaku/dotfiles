@@ -1,0 +1,7 @@
+require "fileutils"
+
+state_home = ENV["XDG_STATE_HOME"]
+state_home = File.join(Dir.home, ".local", "state") unless state_home&.start_with?("/")
+history_dir = File.join(state_home, "irb")
+FileUtils.mkdir_p(history_dir, mode: 0o700)
+IRB.conf[:HISTORY_FILE] = File.join(history_dir, "history")
