@@ -1,0 +1,64 @@
+name: Language statistics
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: language-stats
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      REPORT_BRANCH: language-stats
+      # github-linguist/linguist:v9.6.0
+      LINGUIST_IMAGE: ghcr.io/github-linguist/linguist@sha256:cfe77ac6fe1d7d46c2e705922f53ddb8260f2bbe37ccceb8d9ef13ddce151fb6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # 集計待ちの間に main が進んでいても，最新のコミットを読む．
+          ref: main
+
+      - name: Run Linguist
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/repo:ro" --workdir /repo "$LINGUIST_IMAGE" \
+            github-linguist --json > "$RUNNER_TEMP/language-stats.json"
+
+      - name: Publish the report
+        run: |
+          report="$RUNNER_TEMP/language-stats"
+          ref="refs/heads/$REPORT_BRANCH"
+
+          # main の PR ルールと，集計への生成物の混入を避けるため，公開先を分ける．
+          status=0
+          git ls-remote --exit-code origin "$ref" || status=$?
+          case "$status" in
+            0)
+              git fetch --no-tags --depth=1 origin "$ref"
+              git worktree add --detach "$report" FETCH_HEAD
+              ;;
+            2)
+              git worktree add --detach "$report" HEAD
+              git -C "$report" switch --orphan "$REPORT_BRANCH"
+              ;;
+            *) exit "$status" ;;
+          esac
+
+          ruby .github/scripts/render-language-stats.rb "$report" < "$RUNNER_TEMP/language-stats.json"
+          git -C "$report" add -- LANGUAGES.md languages.svg
+          if git -C "$report" diff --cached --quiet; then
+            exit 0
+          fi
+          git -C "$report" -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'docs: update language statistics'
+          git -C "$report" push origin "HEAD:$ref"
