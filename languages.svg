@@ -6,12 +6,12 @@
 <circle cx="55" cy="24" r="5" fill="#701516" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="29">Ruby</text>
 <rect x="220" y="15" width="420.00" height="18" rx="3" fill="#701516"/>
-<text x="720" y="29" text-anchor="end">19.37%</text>
+<text x="720" y="29" text-anchor="end">19.38%</text>
 <text x="36" y="61" text-anchor="end">2</text>
 <circle cx="55" cy="56" r="5" fill="#000080" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="61">Lua</text>
 <rect x="220" y="47" width="310.68" height="18" rx="3" fill="#000080"/>
-<text x="720" y="61" text-anchor="end">14.33%</text>
+<text x="720" y="61" text-anchor="end">14.34%</text>
 <text x="36" y="93" text-anchor="end">3</text>
 <circle cx="55" cy="88" r="5" fill="#d1dbe0" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="93">INI</text>
@@ -31,7 +31,7 @@
 <circle cx="55" cy="184" r="5" fill="#292929" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="189">JSON</text>
 <rect x="220" y="175" width="179.16" height="18" rx="3" fill="#292929"/>
-<text x="720" y="189" text-anchor="end">8.26%</text>
+<text x="720" y="189" text-anchor="end">8.27%</text>
 <text x="36" y="221" text-anchor="end">7</text>
 <circle cx="55" cy="216" r="5" fill="#89e051" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="221">Shell</text>
@@ -40,8 +40,8 @@
 <text x="36" y="253" text-anchor="end">8</text>
 <circle cx="55" cy="248" r="5" fill="#083fa1" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="253">Markdown</text>
-<rect x="220" y="239" width="155.29" height="18" rx="3" fill="#083fa1"/>
-<text x="720" y="253" text-anchor="end">7.16%</text>
+<rect x="220" y="239" width="154.40" height="18" rx="3" fill="#083fa1"/>
+<text x="720" y="253" text-anchor="end">7.13%</text>
 <text x="36" y="285" text-anchor="end">9</text>
 <circle cx="55" cy="280" r="5" fill="#cb171e" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="285">YAML</text>
