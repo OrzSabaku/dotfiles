@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 10
     env:
       REPORT_BRANCH: language-stats
-      # github-linguist/linguist:v9.6.0
+      # このイメージにインストールされている Linguist は 9.3.0．
       LINGUIST_IMAGE: ghcr.io/github-linguist/linguist@sha256:cfe77ac6fe1d7d46c2e705922f53ddb8260f2bbe37ccceb8d9ef13ddce151fb6
     steps:
       - uses: actions/checkout@v6
@@ -27,11 +27,14 @@ jobs:
           # 集計待ちの間に main が進んでいても，最新のコミットを読む．
           ref: main
 
-      - name: Run Linguist
+      - name: Generate the report with Linguist
         run: |
+          output="$RUNNER_TEMP/language-stats-output"
+          mkdir -p "$output"
           docker run --rm --network none --user "$(id -u):$(id -g)" \
-            --volume "$PWD:/repo:ro" --workdir /repo "$LINGUIST_IMAGE" \
-            github-linguist --json > "$RUNNER_TEMP/language-stats.json"
+            --volume "$PWD:/repo:ro" --volume "$output:/output" \
+            --workdir /repo "$LINGUIST_IMAGE" \
+            ruby .github/scripts/render-language-stats.rb /output
 
       - name: Publish the report
         run: |
@@ -53,7 +56,7 @@ jobs:
             *) exit "$status" ;;
           esac
 
-          ruby .github/scripts/render-language-stats.rb "$report" < "$RUNNER_TEMP/language-stats.json"
+          cp "$RUNNER_TEMP/language-stats-output/"{LANGUAGES.md,languages.svg} "$report/"
           git -C "$report" add -- LANGUAGES.md languages.svg
           if git -C "$report" diff --cached --quiet; then
             exit 0
