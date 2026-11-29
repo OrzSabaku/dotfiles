@@ -46,6 +46,7 @@ def markdown(rows)
     # 使用言語
 
     GitHub Linguist #{Linguist::VERSION} が `main` のファイルをバイト数で集計した結果です．
+    スクリプト，設定ファイル，テンプレートに加え，Markdown の文書，`Gemfile.lock`，`examples/` と `experiments/` も同じランキングに含めています．
     棒の長さは，最もバイト数の多い言語を基準にしています．
 
     ![言語ごとのバイト数の割合を示す横棒グラフ](languages.svg)

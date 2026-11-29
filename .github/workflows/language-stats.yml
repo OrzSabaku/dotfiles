@@ -19,22 +19,29 @@ jobs:
     timeout-minutes: 10
     env:
       REPORT_BRANCH: language-stats
-      # このイメージにインストールされている Linguist は 9.3.0．
-      LINGUIST_IMAGE: ghcr.io/github-linguist/linguist@sha256:cfe77ac6fe1d7d46c2e705922f53ddb8260f2bbe37ccceb8d9ef13ddce151fb6
+      LINGUIST_VERSION: '9.7.0'
     steps:
       - uses: actions/checkout@v6
         with:
           # 集計待ちの間に main が進んでいても，最新のコミットを読む．
           ref: main
 
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - name: Install Linguist
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config libicu-dev zlib1g-dev libcurl4-openssl-dev libssl-dev
+          gem install github-linguist --version "$LINGUIST_VERSION" --no-document
+          github-linguist --version
+
       - name: Generate the report with Linguist
         run: |
           output="$RUNNER_TEMP/language-stats-output"
           mkdir -p "$output"
-          docker run --rm --network none --user "$(id -u):$(id -g)" \
-            --volume "$PWD:/repo:ro" --volume "$output:/output" \
-            --workdir /repo "$LINGUIST_IMAGE" \
-            ruby .github/scripts/render-language-stats.rb /output
+          ruby .github/scripts/render-language-stats.rb "$output"
 
       - name: Publish the report
         run: |
