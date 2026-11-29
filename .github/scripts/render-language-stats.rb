@@ -1,10 +1,26 @@
 # frozen_string_literal: true
 
 require 'cgi'
-require 'json'
+require 'linguist'
+require 'rugged'
 
-def language_rows(input)
-  sizes = input.transform_values { |entry| entry.fetch('size') }
+DEVICON = 'https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons'
+ICONS = {
+  'Git Attributes' => 'git',
+  'Go Template' => 'go',
+  'JSON' => 'json',
+  'Lua' => 'lua',
+  'Markdown' => 'markdown',
+  'Ruby' => 'ruby',
+  'Shell' => 'bash',
+  'TOML' => 'toml',
+  'Vim Script' => 'vim',
+  'XML' => 'xml',
+  'YAML' => 'yaml',
+}.freeze
+FILE_ICONS = { 'Dotenv' => '⚙️', 'Gemfile.lock' => '🔒', 'Ignore List' => '🚫', 'INI' => '⚙️', 'desktop' => '🖥️' }.freeze
+
+def language_rows(sizes)
   total = sizes.values.sum
   abort 'Linguist returned no language data' unless total.positive?
 
@@ -13,23 +29,33 @@ def language_rows(input)
   end
 end
 
+def language_icon(name)
+  slug = ICONS[name]
+  return FILE_ICONS.fetch(name, '📄') unless slug
+
+  %(<img src="#{DEVICON}/#{slug}/#{slug}-original.svg" width="18" height="18" alt="">)
+end
+
 def markdown(rows)
-  table = rows.map do |name, size, percentage|
+  table = rows.each_with_index.map do |(name, size, percentage), index|
     label = CGI.escapeHTML(name).gsub('|', '&#124;')
-    "| #{label} | #{size} | #{percentage} |"
+    "| #{index + 1} | #{language_icon(name)} #{label} | #{size} | #{percentage} |"
   end
 
   <<~MARKDOWN
     # 使用言語
 
-    GitHub Linguist が `main` のファイルをバイト数で集計した結果です．
-    グラフでは，最も多い言語の棒を基準に長さをそろえています．
+    GitHub Linguist #{Linguist::VERSION} が `main` のファイルをバイト数で集計した結果です．
+    スクリプト，設定ファイル，テンプレートに加え，Markdown の文書，`Gemfile.lock`，`examples/` と `experiments/` も同じランキングに含めています．
+    棒の長さは，最もバイト数の多い言語を基準にしています．
 
     ![言語ごとのバイト数の割合を示す横棒グラフ](languages.svg)
 
-    | 言語 | バイト数 | 割合 |
-    | :--- | ---: | ---: |
+    | 順位 | 言語 | バイト数 | 割合 |
+    | ---: | :--- | ---: | ---: |
     #{table.join("\n")}
+
+    言語アイコン：[Devicon](https://devicon.dev/)．
   MARKDOWN
 end
 
@@ -38,10 +64,13 @@ def svg(rows)
   largest = rows.first[1]
   bars = rows.each_with_index.map do |(name, size, percentage), index|
     y = 12 + 32 * index
-    width = format('%.2f', 460.0 * size / largest)
+    width = format('%.2f', 420.0 * size / largest)
+    color = Linguist::Language[name]&.color || '#ededed'
     <<~SVG
-      <text x="16" y="#{y + 17}">#{CGI.escapeHTML(name)}</text>
-      <rect x="180" y="#{y + 3}" width="#{width}" height="18" rx="3" fill="#0969da"/>
+      <text x="36" y="#{y + 17}" text-anchor="end">#{index + 1}</text>
+      <circle cx="55" cy="#{y + 12}" r="5" fill="#{color}" stroke="#1f2328" stroke-opacity="0.18"/>
+      <text x="68" y="#{y + 17}">#{CGI.escapeHTML(name)}</text>
+      <rect x="220" y="#{y + 3}" width="#{width}" height="18" rx="3" fill="#{color}"/>
       <text x="720" y="#{y + 17}" text-anchor="end">#{percentage}</text>
     SVG
   end
@@ -57,6 +86,7 @@ def svg(rows)
 end
 
 directory = ARGV.fetch(0)
-rows = language_rows(JSON.parse($stdin.read))
+repository = Rugged::Repository.new('.')
+rows = language_rows(Linguist::Repository.new(repository, repository.head.target_id).languages)
 File.write(File.join(directory, 'LANGUAGES.md'), markdown(rows))
 File.write(File.join(directory, 'languages.svg'), svg(rows))
