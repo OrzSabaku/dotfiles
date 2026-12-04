@@ -32,6 +32,7 @@ chezmoi = "latest"
 actionlint = "latest"
 bitwarden = "latest"
 "pipx:google-colab-cli" = "latest"
+"pipx:okline" = { version = "latest", extras = ["qr"] }
 
 
 # ランタイムはOSの提供状況に関わらずmiseでバージョン管理する．
