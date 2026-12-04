@@ -10,11 +10,11 @@ GitHub Linguist 9.7.0 が `main` のファイルをバイト数で集計した�
 | ---: | :--- | ---: | ---: |
 | 1 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/ruby/ruby-original.svg" width="18" height="18" alt=""> Ruby | 51433 | 19.41% |
 | 2 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/lua/lua-original.svg" width="18" height="18" alt=""> Lua | 38046 | 14.36% |
-| 3 | ⚙️ INI | 24975 | 9.43% |
-| 4 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/go/go-original.svg" width="18" height="18" alt=""> Go Template | 23123 | 8.73% |
+| 3 | ⚙️ INI | 24975 | 9.42% |
+| 4 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/go/go-original.svg" width="18" height="18" alt=""> Go Template | 23179 | 8.75% |
 | 5 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/toml/toml-original.svg" width="18" height="18" alt=""> TOML | 22560 | 8.51% |
 | 6 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/json/json-original.svg" width="18" height="18" alt=""> JSON | 21465 | 8.10% |
-| 7 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/bash/bash-original.svg" width="18" height="18" alt=""> Shell | 19596 | 7.40% |
+| 7 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/bash/bash-original.svg" width="18" height="18" alt=""> Shell | 19596 | 7.39% |
 | 8 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/markdown/markdown-original.svg" width="18" height="18" alt=""> Markdown | 19005 | 7.17% |
 | 9 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/yaml/yaml-original.svg" width="18" height="18" alt=""> YAML | 15163 | 5.72% |
 | 10 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/xml/xml-original.svg" width="18" height="18" alt=""> XML | 13887 | 5.24% |

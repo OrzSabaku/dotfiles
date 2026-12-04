@@ -16,12 +16,12 @@
 <circle cx="55" cy="88" r="5" fill="#d1dbe0" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="93">INI</text>
 <rect x="220" y="79" width="203.94" height="18" rx="3" fill="#d1dbe0"/>
-<text x="720" y="93" text-anchor="end">9.43%</text>
+<text x="720" y="93" text-anchor="end">9.42%</text>
 <text x="36" y="125" text-anchor="end">4</text>
 <circle cx="55" cy="120" r="5" fill="#00ADD8" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="125">Go Template</text>
-<rect x="220" y="111" width="188.82" height="18" rx="3" fill="#00ADD8"/>
-<text x="720" y="125" text-anchor="end">8.73%</text>
+<rect x="220" y="111" width="189.28" height="18" rx="3" fill="#00ADD8"/>
+<text x="720" y="125" text-anchor="end">8.75%</text>
 <text x="36" y="157" text-anchor="end">5</text>
 <circle cx="55" cy="152" r="5" fill="#9c4221" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="157">TOML</text>
@@ -36,7 +36,7 @@
 <circle cx="55" cy="216" r="5" fill="#89e051" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="221">Shell</text>
 <rect x="220" y="207" width="160.02" height="18" rx="3" fill="#89e051"/>
-<text x="720" y="221" text-anchor="end">7.40%</text>
+<text x="720" y="221" text-anchor="end">7.39%</text>
 <text x="36" y="253" text-anchor="end">8</text>
 <circle cx="55" cy="248" r="5" fill="#083fa1" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="253">Markdown</text>
