@@ -94,3 +94,20 @@ y() {
   [[ "$cwd" != "$PWD" && -d "$cwd" ]] && builtin cd -- "$cwd"
   command rm -f -- "$tmp"
 }
+
+# Omarchy の圧縮定義は Zsh でも直接使える（decompress は alias）．
+# 他の関数は Bash の構文・配列を使うので，呼び出す時だけ Bash に渡す．
+() {
+  local dir="${OMARCHY_PATH:-/usr/share/omarchy}/default/bash/fns" group name
+  [[ -r "$dir/compression" ]] && source "$dir/compression"
+  for group name in \
+    drives iso2sd drives format-drive \
+    tmux tdl tmux tds tmux tdlm tmux tsl \
+    herdr hdl herdr hds herdr hdlm herdr hsl \
+    rsyncing rsw rsyncing lsw rsyncing dsw \
+    ssh-port-forwarding fip ssh-port-forwarding dip ssh-port-forwarding lip \
+    ssh-reconnect ssh; do
+    [[ -r "$dir/$group" ]] || continue
+    functions[$name]="command bash -c 'source \"\$1\" || exit; shift; \"\$@\"' omarchy ${(q)dir}/${group} ${name} \"\$@\""
+  done
+}
