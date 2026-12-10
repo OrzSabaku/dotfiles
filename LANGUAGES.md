@@ -11,7 +11,7 @@ GitHub Linguist 9.7.0 が `main` のファイルをバイト数で集計した�
 | 1 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/ruby/ruby-original.svg" width="18" height="18" alt=""> Ruby | 51433 | 19.05% |
 | 2 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/lua/lua-original.svg" width="18" height="18" alt=""> Lua | 39757 | 14.72% |
 | 3 | ⚙️ INI | 26440 | 9.79% |
-| 4 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/go/go-original.svg" width="18" height="18" alt=""> Go Template | 23732 | 8.79% |
+| 4 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/go/go-original.svg" width="18" height="18" alt=""> Go Template | 23754 | 8.80% |
 | 5 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/toml/toml-original.svg" width="18" height="18" alt=""> TOML | 22592 | 8.37% |
 | 6 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/json/json-original.svg" width="18" height="18" alt=""> JSON | 21765 | 8.06% |
 | 7 | <img src="https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons/bash/bash-original.svg" width="18" height="18" alt=""> Shell | 20394 | 7.55% |

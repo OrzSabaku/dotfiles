@@ -20,8 +20,8 @@
 <text x="36" y="125" text-anchor="end">4</text>
 <circle cx="55" cy="120" r="5" fill="#00ADD8" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="125">Go Template</text>
-<rect x="220" y="111" width="193.79" height="18" rx="3" fill="#00ADD8"/>
-<text x="720" y="125" text-anchor="end">8.79%</text>
+<rect x="220" y="111" width="193.97" height="18" rx="3" fill="#00ADD8"/>
+<text x="720" y="125" text-anchor="end">8.80%</text>
 <text x="36" y="157" text-anchor="end">5</text>
 <circle cx="55" cy="152" r="5" fill="#9c4221" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="157">TOML</text>
