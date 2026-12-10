@@ -21,6 +21,8 @@ dot_gitignore linguist-language=Ignore-List
 home/dot_config/environment.d/*.conf linguist-language=Dotenv
 home/dot_config/private_Code/User/settings.json linguist-language=jsonc
 home/dot_config/omarchy/themed/*.toml.tpl.sample linguist-language=TOML
+home/dot_XCompose linguist-language=XCompose
+home/dot_config/xcompose/*.compose linguist-language=XCompose
 
 home/dot_config/btop/btop.conf linguist-language=INI
 home/dot_config/dotfiles/desktop.dconf linguist-language=INI
@@ -47,4 +49,3 @@ home/dot_codex/modify_private_config.toml linguist-language=Go-Template
 home/dot_config/discord/modify_settings.json linguist-language=Go-Template
 home/dot_config/private_amp/modify_private_settings.json linguist-language=Go-Template
 home/dot_pi/agent/modify_private_mcp.json linguist-language=Go-Template
-home/modify_dot_XCompose linguist-language=Go-Template
