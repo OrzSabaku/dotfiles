@@ -33,6 +33,7 @@ actionlint = "latest"
 bitwarden = "latest"
 "pipx:google-colab-cli" = "latest"
 "pipx:okline" = { version = "latest", extras = ["qr"] }
+shellcheck = "latest"
 
 
 # ランタイムはOSの提供状況に関わらずmiseでバージョン管理する．
