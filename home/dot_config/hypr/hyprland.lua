@@ -11,7 +11,13 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- omarchy_preinstalled_bindings = false
 
 -- ワークスペース共有の動作は公開プラグインで管理する．
-local shared_workspaces = dofile(os.getenv("HOME") .. "/.config/omarchy/plugins/sabaku.workspaces/workspaces.lua")
+local workspaces_path = os.getenv("HOME") .. "/.config/omarchy/plugins/sabaku.workspaces/workspaces.lua"
+local shared_workspaces
+local workspaces_file = io.open(workspaces_path, "r")
+if workspaces_file then
+  workspaces_file:close()
+  shared_workspaces = dofile(workspaces_path)
+end
 
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
@@ -22,7 +28,9 @@ require("default.hypr.omarchy")
 require("hypr.monitors")
 require("hypr.input")
 require("hypr.bindings")
-shared_workspaces.bindings()
+if shared_workspaces then
+  shared_workspaces.bindings()
+end
 require("hypr.looknfeel")
 require("hypr.autostart")
 
