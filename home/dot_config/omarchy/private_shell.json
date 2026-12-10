@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "glassy",
+    "background": "none",
     "layout": {
       "center": [
         {
@@ -95,13 +95,12 @@
   },
   "cloneSourceRestores": [
     "dotfiles.idle",
-    "dotfiles.notifications"
+    "dotfiles.notifications",
+    "sabaku.dock"
   ],
-  "disabledPlugins": [
-    "omarchy.idle",
-    "omarchy.notifications"
-  ],
+  "disabledPlugins": ["omarchy.idle", "omarchy.notifications", "omarchy.dock"],
   "dock": {
+    "pinned": ["omacalc", "omawrite", "X", "YouTube", "firefox"],
     "position": "right"
   },
   "idle": {
@@ -117,6 +116,10 @@
     },
     {
       "id": "io.voxtype.settings"
+    },
+    {
+      "id": "sabaku.dock",
+      "windowMarks": true
     }
   ],
   "version": 1
