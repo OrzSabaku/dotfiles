@@ -26,7 +26,7 @@
 <circle cx="55" cy="152" r="5" fill="#9c4221" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="157">TOML</text>
 <rect x="220" y="143" width="184.49" height="18" rx="3" fill="#9c4221"/>
-<text x="720" y="157" text-anchor="end">8.29%</text>
+<text x="720" y="157" text-anchor="end">8.28%</text>
 <text x="36" y="189" text-anchor="end">6</text>
 <circle cx="55" cy="184" r="5" fill="#292929" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="189">JSON</text>
@@ -35,8 +35,8 @@
 <text x="36" y="221" text-anchor="end">7</text>
 <circle cx="55" cy="216" r="5" fill="#89e051" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="221">Shell</text>
-<rect x="220" y="207" width="166.54" height="18" rx="3" fill="#89e051"/>
-<text x="720" y="221" text-anchor="end">7.48%</text>
+<rect x="220" y="207" width="166.86" height="18" rx="3" fill="#89e051"/>
+<text x="720" y="221" text-anchor="end">7.49%</text>
 <text x="36" y="253" text-anchor="end">8</text>
 <circle cx="55" cy="248" r="5" fill="#083fa1" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="253">Markdown</text>
@@ -61,7 +61,7 @@
 <circle cx="55" cy="376" r="5" fill="#F44D27" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="381">Git Attributes</text>
 <rect x="220" y="367" width="21.26" height="18" rx="3" fill="#F44D27"/>
-<text x="720" y="381" text-anchor="end">0.96%</text>
+<text x="720" y="381" text-anchor="end">0.95%</text>
 <text x="36" y="413" text-anchor="end">13</text>
 <circle cx="55" cy="408" r="5" fill="#ededed" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="413">XCompose</text>
