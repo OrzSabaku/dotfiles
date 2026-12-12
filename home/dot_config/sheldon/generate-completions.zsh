@@ -30,6 +30,7 @@ generate _codex codex completion zsh
 generate _uv uv generate-shell-completion zsh
 generate _uvx uvx --generate-shell-completion zsh
 generate _rustup rustup completions zsh
+generate _sakura sakura completion zsh
 generate _cargo rustup completions zsh cargo
 generate opencode.zsh opencode completion
 generate lazygit.zsh lazygit completion zsh
