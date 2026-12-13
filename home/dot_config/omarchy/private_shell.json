@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "none",
+    "background": "glassy",
     "layout": {
       "center": [
         {
@@ -98,9 +98,19 @@
     "dotfiles.notifications",
     "sabaku.dock"
   ],
-  "disabledPlugins": ["omarchy.idle", "omarchy.notifications", "omarchy.dock"],
+  "disabledPlugins": [
+    "omarchy.idle",
+    "omarchy.notifications",
+    "omarchy.dock"
+  ],
   "dock": {
-    "pinned": ["omacalc", "omawrite", "X", "YouTube", "firefox"],
+    "pinned": [
+      "omacalc",
+      "omawrite",
+      "X",
+      "YouTube",
+      "firefox"
+    ],
     "position": "right"
   },
   "idle": {
