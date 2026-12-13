@@ -111,3 +111,13 @@ y() {
     functions[$name]="command bash -c 'source \"\$1\" || exit; shift; \"\$@\"' omarchy ${(q)dir}/${group} ${name} \"\$@\""
   done
 }
+
+totp-add() {
+    grim -g "$(slurp)" - |
+        zbarimg --quiet --raw - |
+        ykman oath accounts uri
+}
+
+totp() {
+    ykman oath accounts code "$@"
+}
