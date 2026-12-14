@@ -35,6 +35,10 @@ bitwarden = "latest"
 "pipx:google-colab-cli" = "latest"
 "pipx:okline" = { version = "latest", extras = ["qr"] }
 shellcheck = "latest"
+doggo = "latest"
+"aqua:joehillen/sysz" = "latest"
+"github:openrdap/rdap" = "latest"
+"npm:@vict-lab/sakura-cli" = "latest"
 
 
 # ランタイムはOSの提供状況に関わらずmiseでバージョン管理する．
