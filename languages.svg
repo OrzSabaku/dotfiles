@@ -6,7 +6,7 @@
 <circle cx="55" cy="24" r="5" fill="#701516" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="29">Ruby</text>
 <rect x="220" y="15" width="420.00" height="18" rx="3" fill="#701516"/>
-<text x="720" y="29" text-anchor="end">18.80%</text>
+<text x="720" y="29" text-anchor="end">18.79%</text>
 <text x="36" y="61" text-anchor="end">2</text>
 <circle cx="55" cy="56" r="5" fill="#000080" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="61">Lua</text>
@@ -20,13 +20,13 @@
 <text x="36" y="125" text-anchor="end">4</text>
 <circle cx="55" cy="120" r="5" fill="#00ADD8" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="125">Go Template</text>
-<rect x="220" y="111" width="199.26" height="18" rx="3" fill="#00ADD8"/>
-<text x="720" y="125" text-anchor="end">8.92%</text>
+<rect x="220" y="111" width="200.25" height="18" rx="3" fill="#00ADD8"/>
+<text x="720" y="125" text-anchor="end">8.96%</text>
 <text x="36" y="157" text-anchor="end">5</text>
 <circle cx="55" cy="152" r="5" fill="#9c4221" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="157">TOML</text>
 <rect x="220" y="143" width="184.49" height="18" rx="3" fill="#9c4221"/>
-<text x="720" y="157" text-anchor="end">8.26%</text>
+<text x="720" y="157" text-anchor="end">8.25%</text>
 <text x="36" y="189" text-anchor="end">6</text>
 <circle cx="55" cy="184" r="5" fill="#292929" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="189">JSON</text>
@@ -41,7 +41,7 @@
 <circle cx="55" cy="248" r="5" fill="#083fa1" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="253">Markdown</text>
 <rect x="220" y="239" width="155.19" height="18" rx="3" fill="#083fa1"/>
-<text x="720" y="253" text-anchor="end">6.95%</text>
+<text x="720" y="253" text-anchor="end">6.94%</text>
 <text x="36" y="285" text-anchor="end">9</text>
 <circle cx="55" cy="280" r="5" fill="#cb171e" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="285">YAML</text>
@@ -51,7 +51,7 @@
 <circle cx="55" cy="312" r="5" fill="#0060ac" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="317">XML</text>
 <rect x="220" y="303" width="113.40" height="18" rx="3" fill="#0060ac"/>
-<text x="720" y="317" text-anchor="end">5.08%</text>
+<text x="720" y="317" text-anchor="end">5.07%</text>
 <text x="36" y="349" text-anchor="end">11</text>
 <circle cx="55" cy="344" r="5" fill="#701516" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="349">Gemfile.lock</text>
@@ -71,7 +71,7 @@
 <circle cx="55" cy="440" r="5" fill="#000000" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="445">Ignore List</text>
 <rect x="220" y="431" width="14.64" height="18" rx="3" fill="#000000"/>
-<text x="720" y="445" text-anchor="end">0.66%</text>
+<text x="720" y="445" text-anchor="end">0.65%</text>
 <text x="36" y="477" text-anchor="end">15</text>
 <circle cx="55" cy="472" r="5" fill="#199f4b" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="477">Vim script</text>
