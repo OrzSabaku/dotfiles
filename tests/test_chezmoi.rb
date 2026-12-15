@@ -20,9 +20,10 @@ class ChezmoiTest < RepositoryTest
     check ? checked_command(*command) : Open3.capture3(@env, *command, chdir: REPO)
   end
 
-  def initialize_profile(profile, apps: true)
+  def initialize_profile(profile, apps: true, encryption: false)
     chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}")
     @config.write(@config.read.gsub("= true", "= false")) unless apps
+    @config.write(@config.read.sub(/^(\s*encryption =) (?:true|false)$/, "\\1 #{encryption}"))
   end
 
   def reset_home
@@ -53,6 +54,39 @@ class ChezmoiTest < RepositoryTest
       refute_predicate (@home / ".config/nvim-experiment"), :exist?
       reset_home
     end
+  end
+
+  def test_encrypted_git_private_config_applies_only_with_encryption
+    initialize_profile("omarchy")
+    chezmoi("apply")
+
+    refute_predicate (@home / ".config/git/config.private"), :exist?
+
+    reset_home
+    initialize_profile("omarchy", encryption: true)
+
+    identity = @home / ".config/chezmoi/key.txt"
+    identity.parent.mkpath
+    checked_command(CHEZMOI, "age-keygen", "--output", identity.to_s)
+    recipient = identity.read[/public key: (\S+)/, 1]
+
+    refute_nil recipient
+
+    @config.write(@config.read.sub(/.*recipientsFile.*/, "    recipients = [\"#{recipient}\"]"))
+
+    source = @root / "source"
+    FileUtils.cp_r(REPO / "home", source)
+    encrypted = source / "dot_config/git/encrypted_private_config.private.age"
+    encrypted.unlink
+    fixture = write(@root / "config.private", "[user]\n\tname = Test\n", mode: 0o600)
+    checked_command(CHEZMOI, "--config", @config.to_s, "--age-recipient", recipient,
+      "encrypt", "--output", encrypted.to_s, fixture.to_s)
+
+    chezmoi("apply", source: source)
+    applied = @home / ".config/git/config.private"
+
+    assert_equal fixture.read, applied.read
+    assert_equal 0o600, applied.stat.mode & 0o777
   end
 
   def test_desktop_integration_is_omarchy_only_and_sensitive_files_are_private
