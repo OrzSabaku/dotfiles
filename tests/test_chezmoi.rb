@@ -21,9 +21,9 @@ class ChezmoiTest < RepositoryTest
   end
 
   def initialize_profile(profile, apps: true, encryption: false)
-    chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}")
+    chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}",
+      "--promptBool", "Enable chezmoi age encryption=#{encryption}")
     @config.write(@config.read.gsub("= true", "= false")) unless apps
-    @config.write(@config.read.sub(/^(\s*encryption =) (?:true|false)$/, "\\1 #{encryption}"))
   end
 
   def reset_home
@@ -57,10 +57,11 @@ class ChezmoiTest < RepositoryTest
   end
 
   def test_encrypted_git_private_config_applies_only_with_encryption
-    initialize_profile("omarchy")
+    initialize_profile("omarchy", encryption: false)
     chezmoi("apply")
 
     refute_predicate (@home / ".config/git/config.private"), :exist?
+    refute_predicate (@home / ".config/git/config.private.age"), :exist?
 
     reset_home
     initialize_profile("omarchy", encryption: true)
