@@ -36,12 +36,24 @@ def language_icon(name)
   %(<img src="#{DEVICON}/#{slug}/#{slug}-original.svg" width="18" height="18" alt="">)
 end
 
-def markdown(rows)
+def ranking(title, chart, rows)
   table = rows.each_with_index.map do |(name, size, percentage), index|
     label = CGI.escapeHTML(name).gsub('|', '&#124;')
     "| #{index + 1} | #{language_icon(name)} #{label} | #{size} | #{percentage} |"
   end
 
+  <<~MARKDOWN
+    ## #{title}
+
+    ![#{title}の使用言語の割合](#{chart})
+
+    | 順位 | 言語 | バイト数 | 割合 |
+    | ---: | :--- | ---: | ---: |
+    #{table.join("\n")}
+  MARKDOWN
+end
+
+def markdown(rows)
   <<~MARKDOWN
     # 使用言語
 
@@ -49,12 +61,7 @@ def markdown(rows)
     スクリプト，設定ファイル，テンプレートに加え，Markdown の文書，`Gemfile.lock`，`examples/` と `experiments/` も同じランキングに含めています．
     棒の長さは，最もバイト数の多い言語を基準にしています．
 
-    ![言語ごとのバイト数の割合を示す横棒グラフ](languages.svg)
-
-    | 順位 | 言語 | バイト数 | 割合 |
-    | ---: | :--- | ---: | ---: |
-    #{table.join("\n")}
-
+    #{ranking('本体のみ', 'languages.svg', rows)}
     言語アイコン：[Devicon](https://devicon.dev/)．
   MARKDOWN
 end
