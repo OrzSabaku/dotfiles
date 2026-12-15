@@ -59,8 +59,8 @@
 .config/mise/conf.d/opencode.toml
 .pi
 {{ end }}
-{{ if not (.encryption | default false) }}
-# age鍵が無い環境では暗号化された個人Git設定を適用しない．
+{{ if not (and (hasKey . "encryption") .encryption) }}
+# 暗号化を選択していない環境では，導入前の設定も含めて個人Git設定を保護する．
 .config/git/config.private
 .config/git/config.private.age
 {{ end }}

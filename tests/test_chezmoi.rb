@@ -57,6 +57,17 @@ class ChezmoiTest < RepositoryTest
     end
   end
 
+  def test_legacy_profile_preserves_local_git_identity_without_an_age_key
+    initialize_profile("fedora")
+    @config.write(@config.read.lines.reject { |line| line.match?(/^\s*encryption\s*=/) }.join)
+    local = write(@home / ".config/git/config.private", "[user]\n\tname = Local\n", mode: 0o600)
+
+    chezmoi("apply", local.dirname.to_s)
+
+    assert_equal "[user]\n\tname = Local\n", local.read
+    assert_equal 0o600, local.stat.mode & 0o777
+  end
+
   def test_encrypted_git_private_config_applies_only_with_encryption
     initialize_profile("omarchy", encryption: false)
     chezmoi("apply")
