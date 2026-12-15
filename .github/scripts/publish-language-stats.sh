@@ -21,7 +21,7 @@ prepare_report_branch() {
 
 prepare_report_branch
 cd "$output"
-files=(LANGUAGES.md languages.svg)
+files=(LANGUAGES.md languages.svg languages-with-submodules.svg)
 cp "${files[@]}" "$report/"
 cd "$report"
 git add -- "${files[@]}"

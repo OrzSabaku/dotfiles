@@ -23,6 +23,7 @@ jobs:
         with:
           # 集計待ちの間に main が進んでいても，最新のコミットを読む．
           ref: main
+          submodules: recursive
 
       - uses: ruby/setup-ruby@v1
         with:

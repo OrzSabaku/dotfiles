@@ -20,6 +20,25 @@ ICONS = {
 }.freeze
 FILE_ICONS = { 'Dotenv' => '⚙️', 'Gemfile.lock' => '🔒', 'Ignore List' => '🚫', 'INI' => '⚙️', 'desktop' => '🖥️' }.freeze
 
+def language_sizes(repository, commit)
+  Linguist::Repository.new(repository, commit.oid).languages
+end
+
+def add_submodule_sizes(repository, commit, totals)
+  # 各サブモジュールの最新ではなく，親が記録したコミットをたどる．
+  commit.tree.walk(:preorder) do |directory, entry|
+    next unless entry[:type] == :commit
+
+    path = File.join(repository.workdir, directory, entry[:name])
+    child = Rugged::Repository.new(path)
+    pinned = child.lookup(entry[:oid])
+    language_sizes(child, pinned).each do |name, bytes|
+      totals[name] = totals.fetch(name, 0) + bytes
+    end
+    add_submodule_sizes(child, pinned, totals)
+  end
+end
+
 def language_rows(sizes)
   total = sizes.values.sum
   abort 'Linguist returned no language data' unless total.positive?
@@ -53,15 +72,16 @@ def ranking(title, chart, rows)
   MARKDOWN
 end
 
-def markdown(rows)
+def markdown(main_rows, combined_rows)
   <<~MARKDOWN
     # 使用言語
 
     GitHub Linguist #{Linguist::VERSION} が `main` のファイルをバイト数で集計した結果です．
     スクリプト，設定ファイル，テンプレートに加え，Markdown の文書，`Gemfile.lock`，`examples/` と `experiments/` も同じランキングに含めています．
-    棒の長さは，最もバイト数の多い言語を基準にしています．
+    割合は各集計の合計バイト数から求め，棒の長さは各グラフの1位を基準にしています．
 
-    #{ranking('本体のみ', 'languages.svg', rows)}
+    #{ranking('本体のみ', 'languages.svg', main_rows)}
+    #{ranking('サブモジュール込み', 'languages-with-submodules.svg', combined_rows)}
     言語アイコン：[Devicon](https://devicon.dev/)．
   MARKDOWN
 end
@@ -94,6 +114,13 @@ end
 
 directory = ARGV.fetch(0)
 repository = Rugged::Repository.new('.')
-rows = language_rows(Linguist::Repository.new(repository, repository.head.target_id).languages)
-File.write(File.join(directory, 'LANGUAGES.md'), markdown(rows))
-File.write(File.join(directory, 'languages.svg'), svg(rows))
+commit = repository.head.target
+main_sizes = language_sizes(repository, commit)
+combined_sizes = main_sizes.dup
+add_submodule_sizes(repository, commit, combined_sizes)
+
+main_rows = language_rows(main_sizes)
+combined_rows = language_rows(combined_sizes)
+File.write(File.join(directory, 'LANGUAGES.md'), markdown(main_rows, combined_rows))
+File.write(File.join(directory, 'languages.svg'), svg(main_rows))
+File.write(File.join(directory, 'languages-with-submodules.svg'), svg(combined_rows))
