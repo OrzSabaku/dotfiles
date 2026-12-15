@@ -8,7 +8,6 @@ home/dot_config/omarchy/branding/*.txt -linguist-detectable
 .gitattributes -linguist-vendored
 .gitignore -linguist-vendored
 .gitmodules -linguist-vendored
-.github/** -linguist-vendored
 
 # chezmoiのファイル名やアプリ固有の拡張子から判定できない設定．
 home/dot_bash_profile linguist-language=Shell
