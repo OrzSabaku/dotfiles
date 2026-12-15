@@ -74,7 +74,7 @@
 <text x="720" y="445" text-anchor="end">0.66%</text>
 <text x="36" y="477" text-anchor="end">15</text>
 <circle cx="55" cy="472" r="5" fill="#199f4b" stroke="#1f2328" stroke-opacity="0.18"/>
-<text x="68" y="477">Vim script</text>
+<text x="68" y="477">Vim Script</text>
 <rect x="220" y="463" width="12.88" height="18" rx="3" fill="#199f4b"/>
 <text x="720" y="477" text-anchor="end">0.58%</text>
 <text x="36" y="509" text-anchor="end">16</text>
