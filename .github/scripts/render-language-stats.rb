@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 require 'cgi'
-require 'linguist'
-require 'rugged'
+require_relative 'github-language-stats'
 
 DEVICON = 'https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons'
 ICONS = {
@@ -22,7 +21,7 @@ FILE_ICONS = { 'Dotenv' => '⚙️', 'Gemfile.lock' => '🔒', 'Ignore List' => 
 
 def language_rows(sizes)
   total = sizes.values.sum
-  abort 'Linguist returned no language data' unless total.positive?
+  abort 'GitHub returned no language data' unless total.positive?
 
   sizes.sort_by { |name, size| [-size, name] }.map do |name, size|
     [name, size, format('%.2f%%', 100.0 * size / total)]
@@ -36,36 +35,44 @@ def language_icon(name)
   %(<img src="#{DEVICON}/#{slug}/#{slug}-original.svg" width="18" height="18" alt="">)
 end
 
-def markdown(rows)
+def ranking(title, chart, rows)
   table = rows.each_with_index.map do |(name, size, percentage), index|
     label = CGI.escapeHTML(name).gsub('|', '&#124;')
     "| #{index + 1} | #{language_icon(name)} #{label} | #{size} | #{percentage} |"
   end
 
   <<~MARKDOWN
-    # 使用言語
+    ## #{title}
 
-    GitHub Linguist #{Linguist::VERSION} が `main` のファイルをバイト数で集計した結果です．
-    スクリプト，設定ファイル，テンプレートに加え，Markdown の文書，`Gemfile.lock`，`examples/` と `experiments/` も同じランキングに含めています．
-    棒の長さは，最もバイト数の多い言語を基準にしています．
-
-    ![言語ごとのバイト数の割合を示す横棒グラフ](languages.svg)
+    ![#{title}の使用言語の割合](#{chart})
 
     | 順位 | 言語 | バイト数 | 割合 |
     | ---: | :--- | ---: | ---: |
     #{table.join("\n")}
+  MARKDOWN
+end
 
+def markdown(main_rows, combined_rows)
+  <<~MARKDOWN
+    # 使用言語
+
+    GitHub API から各リポジトリの既定ブランチの言語統計を取得しました．
+    サブモジュール込みの集計では，同じリポジトリは一度だけ数えています．
+    割合は各集計の合計バイト数から求め，棒の長さは各グラフの1位を基準にしています．
+
+    #{ranking('本体のみ', 'languages.svg', main_rows)}
+    #{ranking('サブモジュール込み', 'languages-with-submodules.svg', combined_rows)}
     言語アイコン：[Devicon](https://devicon.dev/)．
   MARKDOWN
 end
 
-def svg(rows)
+def svg(rows, colors)
   height = 32 * rows.length + 24
   largest = rows.first[1]
   bars = rows.each_with_index.map do |(name, size, percentage), index|
     y = 12 + 32 * index
     width = format('%.2f', 420.0 * size / largest)
-    color = Linguist::Language[name]&.color || '#ededed'
+    color = colors[name] || '#ededed'
     <<~SVG
       <text x="36" y="#{y + 17}" text-anchor="end">#{index + 1}</text>
       <circle cx="55" cy="#{y + 12}" r="5" fill="#{color}" stroke="#1f2328" stroke-opacity="0.18"/>
@@ -86,7 +93,10 @@ def svg(rows)
 end
 
 directory = ARGV.fetch(0)
-repository = Rugged::Repository.new('.')
-rows = language_rows(Linguist::Repository.new(repository, repository.head.target_id).languages)
-File.write(File.join(directory, 'LANGUAGES.md'), markdown(rows))
-File.write(File.join(directory, 'languages.svg'), svg(rows))
+main_sizes, combined_sizes, colors = GitHubLanguageStats.collect(ENV.fetch('GITHUB_REPOSITORY'))
+
+main_rows = language_rows(main_sizes)
+combined_rows = language_rows(combined_sizes)
+File.write(File.join(directory, 'LANGUAGES.md'), markdown(main_rows, combined_rows))
+File.write(File.join(directory, 'languages.svg'), svg(main_rows, colors))
+File.write(File.join(directory, 'languages-with-submodules.svg'), svg(combined_rows, colors))

@@ -1,0 +1,22 @@
+query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    nameWithOwner
+    languages(first: 100) {
+      pageInfo { hasNextPage }
+      edges {
+        size
+        node { name color }
+      }
+    }
+    defaultBranchRef {
+      target {
+        ... on Commit {
+          submodules(first: 100) {
+            pageInfo { hasNextPage }
+            nodes { gitUrl }
+          }
+        }
+      }
+    }
+  }
+}
