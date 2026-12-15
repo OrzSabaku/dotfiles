@@ -136,7 +136,6 @@ class ChezmoiTest < RepositoryTest
       .codex .config/amp .pi].each do |name|
       refute_predicate (@home / name), :exist?, name
     end
-    assert_predicate (@home / ".config/dotfiles/env.sh"), :file?
     assert_predicate (@home / ".config/git/config"), :file?
   end
 

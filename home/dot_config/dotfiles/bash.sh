@@ -1,5 +1,4 @@
 # Personal interactive Bash settings; tool initialization belongs to the OS.
-[[ -r "$HOME/.config/dotfiles/env.sh" ]] && source "$HOME/.config/dotfiles/env.sh"
 
 _dotfiles_bash_history() {
     local state_home=${XDG_STATE_HOME:-}
