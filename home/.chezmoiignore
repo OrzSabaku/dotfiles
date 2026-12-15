@@ -62,6 +62,7 @@
 {{ if not (.encryption | default false) }}
 # age鍵が無い環境では暗号化された個人Git設定を適用しない．
 .config/git/config.private
+.config/git/config.private.age
 {{ end }}
 {{ if not .apps.ghostty }}
 .config/xdg-terminals.list
