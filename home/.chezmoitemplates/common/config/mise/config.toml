@@ -49,6 +49,11 @@ ruby = "latest"
 typst = "latest"
 
 [env]
+# ツールが参照する環境変数はmiseで管理し，シェル固有設定は各rcに残す．
+EDITOR = "nvim"
+FZF_DEFAULT_OPTS = "--preview 'bat --color=always --style=numbers --line-range :500 {}'"
+BAT_THEME = "base16"
+BAT_STYLE = "full"
 # npmはXDG_CACHE_HOMEを直接参照しない．
 npm_config_cache = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOME != "" and env.XDG_CACHE_HOME | split(pat="/") | first == "" %}{{ env.XDG_CACHE_HOME }}{% else %}{{ env.HOME }}/.cache{% endif %}/npm'''
 GOMODCACHE = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOME != "" and env.XDG_CACHE_HOME | split(pat="/") | first == "" %}{{ env.XDG_CACHE_HOME }}{% else %}{{ env.HOME }}/.cache{% endif %}/go/mod'''

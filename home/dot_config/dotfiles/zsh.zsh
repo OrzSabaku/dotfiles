@@ -1,5 +1,3 @@
-[[ -r "$HOME/.config/dotfiles/env.sh" ]] && source "$HOME/.config/dotfiles/env.sh"
-
 # 個人用コマンドの検索パスはここで管理する．
 path=("$HOME/.local/bin" $path)
 
