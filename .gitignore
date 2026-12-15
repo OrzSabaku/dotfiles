@@ -3,7 +3,6 @@
 # Repeat document exceptions before /* so Marksman can index linked Markdown.
 !/*.md
 !/home/
-!/examples/
 !/experiments/
 /*
 !/.gitignore
@@ -20,7 +19,6 @@
 !/AGENTS.md
 !/.chezmoiroot
 !/home/
-!/examples/
 !/experiments/
 !/scripts/
 !/tests/
