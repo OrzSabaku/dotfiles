@@ -24,4 +24,4 @@ chezmoi apply
 - **CLIツールの更新**: miseで管理するツールは `mise upgrade` で更新します．`gh` と `chezmoi` だけなら `mise upgrade gh chezmoi` です．
 - **実ファイル変更の取り込み**: 通常ファイルは `chezmoi re-add <パス>`，OS別テンプレートは `home/.chezmoitemplates/<環境>/` を直接編集します．
 - **`modify_` テンプレート**: Codex・Amp・Pi・Discord は好みの項目だけ部分更新するため，`re-add` せず原本を編集します（認証情報・信頼設定・ウィンドウ状態は実ファイルに残ります）．
-- **Gitの個人情報**: 名前・メール・署名鍵はchezmoiのage暗号化で管理し，`chezmoi apply` で権限 `600` として配置します（[Wiki](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi-Encryption)）．
+- **Gitの個人情報**: `~/.config/git/config.private` は既定では管理対象外です．マシン間で共有する場合は，[Wiki](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi-Encryption) に従って鍵を準備し，`chezmoi init` でage暗号化を有効にします．

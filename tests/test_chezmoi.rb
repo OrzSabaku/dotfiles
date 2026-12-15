@@ -20,9 +20,10 @@ class ChezmoiTest < RepositoryTest
     check ? checked_command(*command) : Open3.capture3(@env, *command, chdir: REPO)
   end
 
-  def initialize_profile(profile, apps: true, encryption: false)
-    chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}",
-      "--promptBool", "Enable chezmoi age encryption=#{encryption}")
+  def initialize_profile(profile, apps: true, encryption: nil)
+    prompts = ["--promptDefaults", "--promptChoice", "Environment=#{profile}"]
+    prompts.push("--promptBool", "Enable chezmoi age encryption=#{encryption}") unless encryption.nil?
+    chezmoi("init", *prompts)
     @config.write(@config.read.gsub("= true", "= false")) unless apps
   end
 
