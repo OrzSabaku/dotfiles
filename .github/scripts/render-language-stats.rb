@@ -3,21 +3,29 @@
 require 'cgi'
 require_relative 'github-language-stats'
 
-DEVICON = 'https://raw.githubusercontent.com/devicons/devicon/ff435a0fff0391aefbf70d63a3fe7cfe64f82df0/icons'
+VSCODE_ICONS = 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/b9eace0f120593566c2da52665155ab036ff4305/icons'
 ICONS = {
+  'Dotenv' => 'dotenv',
+  'GLSL' => 'glsl',
+  'Gemfile.lock' => 'ruby',
   'Git Attributes' => 'git',
   'Go Template' => 'go',
+  'GraphQL' => 'graphql',
+  'INI' => 'ini',
+  'Ignore List' => 'git',
   'JSON' => 'json',
   'Lua' => 'lua',
   'Markdown' => 'markdown',
   'Ruby' => 'ruby',
-  'Shell' => 'bash',
+  'Shell' => 'shell',
+  'Slang' => 'shaderslang',
   'TOML' => 'toml',
   'Vim Script' => 'vim',
+  'XCompose' => 'xorg',
   'XML' => 'xml',
   'YAML' => 'yaml',
+  'desktop' => 'config',
 }.freeze
-FILE_ICONS = { 'Dotenv' => '⚙️', 'Gemfile.lock' => '🔒', 'Ignore List' => '🚫', 'INI' => '⚙️', 'desktop' => '🖥️' }.freeze
 
 def language_rows(sizes)
   total = sizes.values.sum
@@ -30,9 +38,9 @@ end
 
 def language_icon(name)
   slug = ICONS[name]
-  return FILE_ICONS.fetch(name, '📄') unless slug
+  filename = slug ? "file_type_#{slug}" : 'default_file'
 
-  %(<img src="#{DEVICON}/#{slug}/#{slug}-original.svg" width="18" height="18" alt="">)
+  %(<img src="#{VSCODE_ICONS}/#{filename}.svg" width="18" height="18" alt="">)
 end
 
 def ranking(title, chart, rows)
@@ -62,7 +70,7 @@ def markdown(main_rows, combined_rows)
 
     #{ranking('本体のみ', 'languages.svg', main_rows)}
     #{ranking('サブモジュール込み', 'languages-with-submodules.svg', combined_rows)}
-    言語アイコン：[Devicon](https://devicon.dev/)．
+    言語アイコン：[VSCode Icons](https://github.com/vscode-icons/vscode-icons)．
   MARKDOWN
 end
 
