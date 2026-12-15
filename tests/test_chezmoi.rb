@@ -72,20 +72,34 @@ class ChezmoiTest < RepositoryTest
 
     refute_nil recipient
 
-    @config.write(@config.read.sub(/.*recipientsFile.*/, "    recipients = [\"#{recipient}\"]"))
+    recipients = @home / ".config/chezmoi/recipients.txt"
+    recipients.write("#{recipient}\n")
 
     source = @root / "source"
     FileUtils.cp_r(REPO / "home", source)
+    # テストマシンが正規の宛先である状態を再現するため，コピー先の公開鍵一覧もテスト鍵に揃える．
+    (source / "dot_config/chezmoi/recipients.txt").write("#{recipient}\n")
     encrypted = source / "dot_config/git/encrypted_private_config.private.age"
     encrypted.unlink
     fixture = write(@root / "config.private", "[user]\n\tname = Test\n", mode: 0o600)
-    checked_command(CHEZMOI, "--config", @config.to_s, "--age-recipient", recipient,
+    checked_command(CHEZMOI, "--config", @config.to_s,
       "encrypt", "--output", encrypted.to_s, fixture.to_s)
 
     chezmoi("apply", source: source)
     applied = @home / ".config/git/config.private"
 
     assert_equal fixture.read, applied.read
+    assert_equal 0o600, applied.stat.mode & 0o777
+
+    tool("editor", 'File.open(ARGV.fetch(0), "a") { |f| f.puts("[core]\n\teditor = test") }')
+    env = @env.merge("EDITOR" => (@tools / "editor").to_s)
+    checked_command(CHEZMOI, "--source", source.to_s, "--destination", @home.to_s,
+      "--config", @config.to_s, "--persistent-state", (@root / "state.boltdb").to_s,
+      "--cache", (@root / "cache").to_s, "--no-tty",
+      "edit", applied.to_s, env: env)
+    chezmoi("apply", source: source)
+
+    assert_includes applied.read, "editor = test"
     assert_equal 0o600, applied.stat.mode & 0o777
   end
 
