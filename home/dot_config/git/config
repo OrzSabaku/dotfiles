@@ -1,4 +1,4 @@
-# Shared Git preferences. Identity, credentials and keys stay outside this repository.
+# Shared Git preferences. Keep identity in config.private and secret keys outside this repository.
 [init]
 	defaultbranch = main
 [pull]
