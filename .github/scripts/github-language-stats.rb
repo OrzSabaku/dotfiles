@@ -7,6 +7,22 @@ module GitHubLanguageStats
 
   module_function
 
+  def collect(root)
+    main = nil
+    combined = Hash.new(0)
+    colors = {}
+    each_repository(root) do |languages|
+      languages.each do |edge|
+        language = edge.fetch('node')
+        name = language.fetch('name')
+        colors[name] = language['color']
+        combined[name] += edge.fetch('size')
+      end
+      main ||= combined.dup
+    end
+    [main, combined, colors]
+  end
+
   def fetch_repository(full_name)
     owner, name = full_name.split('/')
     command = ['gh', 'api', 'graphql', '-f', "query=#{QUERY}", '-f', "owner=#{owner}", '-f', "name=#{name}"]

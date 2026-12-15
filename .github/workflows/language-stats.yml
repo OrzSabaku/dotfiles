@@ -23,24 +23,14 @@ jobs:
         with:
           # 集計待ちの間に main が進んでいても，最新のコミットを読む．
           ref: main
-          submodules: recursive
 
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
 
-      - name: Install Linguist
+      - name: Generate language statistics from the GitHub API
         env:
-          LINGUIST_VERSION: '9.7.0'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential cmake pkg-config \
-            libicu-dev zlib1g-dev libcurl4-openssl-dev libssl-dev
-          gem install github-linguist --version "$LINGUIST_VERSION" --no-document
-          github-linguist --version
-
-      - name: Generate language statistics
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/output"
           ruby .github/scripts/render-language-stats.rb "$RUNNER_TEMP/output"
