@@ -1,7 +1,6 @@
 # 設定言語と文書のマークアップも言語統計に含める．
 * linguist-detectable
 *.md -linguist-documentation
-examples/** -linguist-documentation
 home/dot_config/omarchy/branding/*.txt -linguist-detectable
 
 # Linguistが既定で集計から外す，このリポジトリ自身のGit・GitHub設定．
@@ -16,7 +15,6 @@ home/dot_zshenv linguist-language=Shell
 home/dot_config/private_user-dirs.dirs linguist-language=Shell
 home/dot_bundle/config linguist-language=YAML
 home/dot_config/git/config linguist-language=Git-Config
-examples/git/config.private.example linguist-language=Git-Config
 dot_gitignore linguist-language=Ignore-List
 home/dot_config/environment.d/*.conf linguist-language=Dotenv
 home/dot_config/private_Code/User/settings.json linguist-language=jsonc

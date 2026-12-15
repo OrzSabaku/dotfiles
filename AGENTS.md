@@ -21,7 +21,6 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
 - `experiments/`: 通常の導入対象に含めない実験用設定．
 - `scripts/`: Ruby標準ライブラリで書くセットアップ・プラグイン更新．Zshの状態検証はZshに残します．
 - `tests/`: Minitestによる仮ホームへの配置と，スクリプト・シェル・Git設定の検証．
-- `examples/`: 設定の記入例．詳しい手順や補足メモはGitHub Wikiで管理します．
 
 `dot_` は先頭の `.`，`private_` は非公開権限，`executable_` は実行権限，`empty_` は空ファイルの配置を表します．
 `exact_` や `.chezmoiremove` で管理外ファイルを消す構成は使わないでください．

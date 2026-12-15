@@ -8,8 +8,17 @@
 {{- $ghostty := promptBoolOnce . "apps.ghostty" "Manage Ghostty configuration" true -}}
 {{- $fcitx5 := promptBoolOnce . "apps.fcitx5" "Manage Fcitx5 preferences" true -}}
 {{- $ai := promptBoolOnce . "apps.ai" "Manage AI tool preferences" true -}}
+{{- $encryption := promptBoolOnce . "encryption" "Enable chezmoi age encryption" true -}}
+{{- if $encryption }}
+encryption = "age"
+
+[age]
+    identity = "~/.config/chezmoi/key.txt"
+    recipientsFile = "~/.config/chezmoi/recipients.txt"
+{{ end -}}
 [data]
     profile = {{ $profile | quote }}
+    encryption = {{ $encryption }}
 [data.apps]
     zsh = {{ $zsh }}
     nvim = {{ $nvim }}
