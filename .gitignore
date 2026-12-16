@@ -35,6 +35,7 @@
 # chezmoi encodes dotfiles and permission attributes in source names.
 home/dot_config/chezmoi/key.txt
 home/dot_config/chezmoi/private_key.txt
+home/dot_config/chezmoi/private_readonly_key.txt
 **/private_config.private
 **/private_allowed_signers
 **/dot_git-credentials
