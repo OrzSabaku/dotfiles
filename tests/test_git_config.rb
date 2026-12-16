@@ -21,6 +21,8 @@ class GitConfigTest < RepositoryTest
 
   def test_private_files_are_ignored
     names = %w[home/dot_config/git/config.private home/dot_config/git/allowed_signers
+      home/dot_config/chezmoi/key.txt home/dot_config/chezmoi/private_key.txt
+      home/dot_config/chezmoi/private_readonly_key.txt
       home/dot_git-credentials home/dot_ssh/id_ed25519 home/dot_ssh/private_id_ed25519
       home/dot_config/mozc/user_dictionary.db home/dot_config/fcitx5/config.bak
       home/dot_config/fcitx5/conf/cached_layouts home/dot_codex/private_auth.json
