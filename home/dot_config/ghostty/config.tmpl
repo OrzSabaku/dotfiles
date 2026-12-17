@@ -55,6 +55,11 @@ keybind = ctrl+alt+down=unbind
 {{ range $n := untilStep 1 10 1 -}}
 keybind = alt+{{ $n }}=unbind
 {{ end }}
-# 入力時の雨とカーソルの軌跡に絞り，粒子や稲妻の重ね描きを避ける．
+# アニメーションは既定のフォーカス中だけに限定する．
 custom-shader = {{ .chezmoi.workingTree }}/submodules/ghostty-shaders/shaders/raindrop_neo.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_black.glsl
 custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_blaze.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_lightning.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/gravity.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/slash.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/sparks.glsl
