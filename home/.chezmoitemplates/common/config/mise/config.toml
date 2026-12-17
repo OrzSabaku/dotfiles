@@ -40,6 +40,7 @@ doggo = "latest"
 "github:openrdap/rdap" = "latest"
 "npm:@vict-lab/sakura-cli" = "latest"
 "aqua:b3nj5m1n/xdg-ninja" = "latest"
+# "github:OrzSabaku/Kesshock" = "latest"
 
 
 # ランタイムはOSの提供状況に関わらずmiseでバージョン管理する．
@@ -62,6 +63,12 @@ BUNDLE_USER_CACHE = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOM
 
 [settings]
 registry_floating = true
+
+# pacman／Omarchy管理のmise-binでは/usr/lib/mise/.disable-self-updateにより自己更新が無効化されるため，
+# この設定を置いても`mise doctor`はself_update_available: noとなり，更新は`omarchy update`経由になる．
+# スタンドアロン版miseへ切り替えた場合にも効くよう，記述自体は残す．
+[settings.self_update]
+auto = true
 
 # /etc/mise/conf.d/omarchy.tomlを上書き（危険）
 [settings.upgrade]
