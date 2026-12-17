@@ -7,6 +7,11 @@
       "type": "local",
       "command": [{{ joinPath .chezmoi.homeDir ".atuin/bin/atuin" | toJson }}, "mcp"],
       "enabled": true
+    },
+    "context7": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp/oauth",
+      "enabled": true
     }
   }
 }
