@@ -1,1 +1,65 @@
-{{ include (printf ".chezmoitemplates/%s/config/ghostty/config" .profile) }}
+# Omarchyのテーマがある場合だけ配色を読み込む．
+config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
+
+font-family = "JetBrainsMono Nerd Font"
+font-family = "Noto Sans Mono CJK JP"
+font-style = Regular
+font-size = 10
+adjust-cell-height = 1
+
+window-theme = ghostty
+background-opacity = 0.96
+unfocused-split-opacity = 0.82
+window-padding-x = 12
+window-padding-y = 10
+confirm-close-surface = false
+resize-overlay = never
+gtk-toolbar-style = flat
+mouse-scroll-multiplier = 0.95
+
+# Hyprlandでの遅延対策：https://github.com/ghostty-org/ghostty/discussions/3224
+async-backend = epoll
+
+cursor-style-blink = true
+# 接続先にterminfoを自動導入せず，互換性の高いTERMを使う．
+shell-integration-features = no-cursor,ssh-env
+
+# 別の作業に移ったときだけ，長い処理の完了をデスクトップに通知する．
+notify-on-command-finish = unfocused
+notify-on-command-finish-after = 30s
+notify-on-command-finish-action = no-bell,notify
+
+keybind = shift+insert=paste_from_clipboard
+# TUIやtmuxがEnterと修飾キーの組み合わせを区別できるようCSI-uで送る．
+keybind = shift+enter=csi:13;2u
+keybind = alt+shift+enter=csi:13;4u
+keybind = super+control+shift+alt+arrow_down=resize_split:down,100
+keybind = super+control+shift+alt+arrow_up=resize_split:up,100
+keybind = super+control+shift+alt+arrow_left=resize_split:left,100
+keybind = super+control+shift+alt+arrow_right=resize_split:right,100
+keybind = ctrl+shift+w=close_surface
+keybind = ctrl+shift+r=new_split:right
+keybind = ctrl+shift+l=new_split:left
+keybind = ctrl+shift+left=goto_split:left
+keybind = ctrl+shift+right=goto_split:right
+keybind = ctrl+shift+up=goto_split:up
+keybind = ctrl+shift+down=goto_split:down
+keybind = alt+page_up=jump_to_prompt:-1
+keybind = alt+page_down=jump_to_prompt:1
+
+# tmuxとHerdrにペイン移動とタブ選択を渡す．Ghosttyのタブ移動はCtrl+PageUp/Down．
+keybind = ctrl+alt+left=unbind
+keybind = ctrl+alt+right=unbind
+keybind = ctrl+alt+up=unbind
+keybind = ctrl+alt+down=unbind
+{{ range $n := untilStep 1 10 1 -}}
+keybind = alt+{{ $n }}=unbind
+{{ end }}
+# アニメーションは既定のフォーカス中だけに限定する．
+custom-shader = {{ .chezmoi.workingTree }}/submodules/ghostty-shaders/shaders/raindrop_neo.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_black.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_blaze.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_lightning.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/gravity.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/slash.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/sparks.glsl
