@@ -38,7 +38,7 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
   - CLI補完は `home/dot_config/sheldon/generate-completions.zsh` にまとめ，`scripts/update-zsh-plugins.rb` で未公開世代に生成・検証してから切り替えます（`_名前` はfpath，`名前.zsh` はcompinit後にsource）．未導入CLIは省略し，導入済みCLIの生成失敗時は以前のキャッシュと補完を保持します．
   - Zsh起動時は検証済みキャッシュを使うため，TOML編集だけでは既存環境へ反映されません．
   - Git・Docker・ComposeのエイリアスはOh My Zshの選択ファイルを使用し，自前の旧Git短縮形は維持せず，上流エイリアス（`gwip` 等）も独自に除去・改変しないでください．
-- **Ghostty**: 透過・余白・カーソル・分割キーは共通化し，テーマ・フォント・OS連携だけをOS側に残します．
+- **Ghostty**: 両OSの設定を `home/dot_config/ghostty/config.tmpl` に集約し，Omarchyの生成テーマは存在するときだけ読み込みます．
 - **miseとパッケージ管理**:
   - ツール一覧・設定は `.chezmoitemplates/common/config/mise/config.toml` に集約し，OS別の断片や手書きの除外一覧を持ちません．
   - `[runtimes]` は常にmise管理です．Omarchy標準CLIは `expac` のローカルProvides情報から `[bootstrap.packages]` へ振り分けます．`chezmoi apply` や `mise install` からOSパッケージを自動導入せず，更新もOmarchyに任せます．

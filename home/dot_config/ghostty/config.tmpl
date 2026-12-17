@@ -1,1 +1,51 @@
-{{ include (printf ".chezmoitemplates/%s/config/ghostty/config" .profile) }}
+# Omarchyのテーマがある場合だけ配色を読み込む．
+config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
+
+font-family = "JetBrainsMono Nerd Font"
+font-style = Regular
+font-size = 10
+
+window-theme = ghostty
+background-opacity = 0.93
+window-padding-x = 12
+window-padding-y = 10
+confirm-close-surface = false
+resize-overlay = never
+gtk-toolbar-style = flat
+scrollback-limit = 10000
+mouse-scroll-multiplier = 0.95
+
+# Hyprlandでの遅延対策：https://github.com/ghostty-org/ghostty/discussions/3224
+async-backend = epoll
+
+cursor-style = block
+cursor-style-blink = true
+shell-integration-features = no-cursor,ssh-env
+
+keybind = shift+insert=paste_from_clipboard
+keybind = control+insert=copy_to_clipboard
+# TUIやtmuxがEnterと修飾キーの組み合わせを区別できるようCSI-uで送る．
+keybind = shift+enter=csi:13;2u
+keybind = alt+shift+enter=csi:13;4u
+keybind = super+control+shift+alt+arrow_down=resize_split:down,100
+keybind = super+control+shift+alt+arrow_up=resize_split:up,100
+keybind = super+control+shift+alt+arrow_left=resize_split:left,100
+keybind = super+control+shift+alt+arrow_right=resize_split:right,100
+keybind = ctrl+shift+w=close_surface
+keybind = ctrl+shift+r=new_split:right
+keybind = ctrl+shift+l=new_split:left
+keybind = ctrl+shift+t=new_tab
+keybind = ctrl+shift+left=goto_split:left
+keybind = ctrl+shift+right=goto_split:right
+
+custom-shader = {{ .chezmoi.workingTree }}/submodules/ghostty-shaders/shaders/raindrop_neo.glsl
+# custom-shader = {{ .chezmoi.workingTree }}/submodules/cursor-shaders/ghostty/cursor_warp.glsl
+# custom-shader = {{ .chezmoi.workingTree }}/submodules/cursor-shaders/ghostty/ripple_cursor.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_black.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_blaze.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/cursor_lightning.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/gravity.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/slash.glsl
+custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/sparks.glsl
+
+custom-shader-animation = always
