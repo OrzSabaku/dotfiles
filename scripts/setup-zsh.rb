@@ -91,7 +91,7 @@ class ZshSetup
     exit(status.exitstatus || 128 + status.termsig) unless status.success?
     raise "Enable apps.zsh in the chezmoi config first." unless zsh_enabled.strip == "true"
 
-    %w[.zshenv .zshrc .config/dotfiles/zsh.zsh].each do |name|
+    %w[.zshenv .config/zsh/.zshrc].each do |name|
       content, status = Open3.capture2(*chezmoi("cat", File.join(Dir.home, name)))
       exit(status.exitstatus || 128 + status.termsig) unless status.success?
       _, status = Open3.capture2("zsh", "-n", stdin_data: content)

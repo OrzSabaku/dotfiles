@@ -6,7 +6,6 @@
 .bash_profile
 .XCompose
 .config/xcompose
-.zshenv
 .config/alacritty
 .config/btop
 .config/fontconfig
@@ -34,8 +33,7 @@
 {{ end }}
 {{ if not .apps.zsh }}
 .zshenv
-.zshrc
-.config/dotfiles/zsh.zsh
+.config/zsh
 .config/sheldon
 {{ end }}
 {{ if not .apps.nvim }}

@@ -97,7 +97,7 @@ class ZshAliasPluginsTest < RepositoryTest
       original_fpath=("${fpath[@]}")
       autoload -Uz compaudit
       insecure_fpath=("${(@f)$(compaudit 2>/dev/null)}")
-      # 実際のzsh.zshと同じく，匿名関数内でキャッシュを評価する．
+      # 実際の.zshrcと同じく，匿名関数内でキャッシュを評価する．
       () {
         local plugin_source=$(<"$1")
         eval "$plugin_source"

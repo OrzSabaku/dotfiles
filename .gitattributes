@@ -11,7 +11,8 @@ home/dot_config/omarchy/branding/*.txt -linguist-detectable
 
 # chezmoiのファイル名やアプリ固有の拡張子から判定できない設定．
 home/dot_bash_profile linguist-language=Shell
-home/dot_zshenv linguist-language=Shell
+home/dot_bashrc linguist-language=Shell
+home/dot_zshenv.tmpl linguist-language=Shell
 home/dot_config/private_user-dirs.dirs linguist-language=Shell
 home/dot_bundle/config linguist-language=YAML
 home/dot_config/git/config linguist-language=Git-Config

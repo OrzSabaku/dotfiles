@@ -1,7 +1,7 @@
 # Run with zsh -f -i; caller isolates ZDOTDIR and supplies a temporary directory.
 setopt ERR_EXIT
 work=$2
-# zsh.zshと同じ関数スコープで読み，typesetによるローカル化も検証する．
+# .zshrcと同じ関数スコープで読み，typesetによるローカル化も検証する．
 () {
   local plugin_source=$(<"$1")
   eval "$plugin_source"
