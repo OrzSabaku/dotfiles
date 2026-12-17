@@ -1,4 +1,4 @@
-# 個人用コマンドの検索パスはここで管理する．
+# 個人用コマンドの検索パス
 path=("$HOME/.local/bin" $path)
 
 # History

@@ -25,7 +25,8 @@ fi
 unset rc
 # Interactive personal preferences; Fedora initialization stays above.
 if [[ $- == *i* ]]; then
-    [[ -r "$HOME/.config/dotfiles/bash.sh" ]] && source "$HOME/.config/dotfiles/bash.sh"
+{{ include ".chezmoitemplates/common/bashrc" | trim | indent 4 }}
+
     if command -v mise >/dev/null 2>&1; then
         eval "$(mise activate bash)"
     elif [[ -x "$HOME/.local/bin/mise" ]]; then

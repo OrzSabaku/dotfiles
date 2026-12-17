@@ -1,1 +1,1 @@
-{{ include (printf ".chezmoitemplates/%s/bashrc" .profile) }}
+{{ includeTemplate (printf "%s/bashrc" .profile) . -}}

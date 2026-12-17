@@ -198,6 +198,26 @@ class ChezmoiTest < RepositoryTest
     end
   end
 
+  def test_shell_startup_ignores_legacy_files
+    skip "zsh is required" unless resolve_command("zsh")
+    %w[mise sheldon starship].each { |name| tool(name, "exit 0") }
+    %w[omarchy fedora].each do |profile|
+      initialize_profile(profile)
+      %w[bash.sh zsh.zsh].each do |name|
+        write(@home / ".config/dotfiles" / name, "exit 42\n")
+      end
+      chezmoi("apply", (@home / ".bashrc").to_s, (@home / ".zshrc").to_s)
+      %w[bash zsh].each do |shell|
+        rc = @home / ".#{shell}rc"
+        checked_command(shell, "-n", rc.to_s)
+        options = shell == "bash" ? %w[--norc] : %w[-f]
+        checked_command(shell, *options, "-ic",
+          'source "$1"; [[ $HISTFILE == "$XDG_STATE_HOME/$0/history" ]]', shell, rc.to_s)
+      end
+      reset_home
+    end
+  end
+
   def test_unselected_apps_are_not_created
     initialize_profile("omarchy", apps: false)
     local = write(@home / ".config/opencode/cli.json", "local app data\n", mode: 0o600)
@@ -205,7 +225,7 @@ class ChezmoiTest < RepositoryTest
 
     assert_equal "local app data\n", local.read
     assert_equal 0o600, local.stat.mode & 0o777
-    %w[.zshrc .zshenv .config/sheldon .config/dotfiles/zsh.zsh .config/nvim .config/ghostty .config/fcitx5
+    %w[.zshrc .zshenv .config/sheldon .config/nvim .config/ghostty .config/fcitx5
       .config/autostart/org.fcitx.Fcitx5.desktop .local/share/dbus-1/services/org.fcitx.Fcitx5.service
       .config/xdg-terminals.list .config/mise/conf.d/nvim-experiment.toml
       .config/dotfiles/opencode .config/mise/conf.d/opencode.toml

@@ -1,5 +1,4 @@
-# Personal interactive Bash settings; tool initialization belongs to the OS.
-
+# Bashの履歴
 _dotfiles_bash_history() {
     local state_home=${XDG_STATE_HOME:-}
     [[ $state_home = /* ]] || state_home=$HOME/.local/state
