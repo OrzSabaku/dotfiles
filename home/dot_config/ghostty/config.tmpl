@@ -12,18 +12,15 @@ window-padding-y = 10
 confirm-close-surface = false
 resize-overlay = never
 gtk-toolbar-style = flat
-scrollback-limit = 10000
 mouse-scroll-multiplier = 0.95
 
 # Hyprlandでの遅延対策：https://github.com/ghostty-org/ghostty/discussions/3224
 async-backend = epoll
 
-cursor-style = block
 cursor-style-blink = true
 shell-integration-features = no-cursor,ssh-env
 
 keybind = shift+insert=paste_from_clipboard
-keybind = control+insert=copy_to_clipboard
 # TUIやtmuxがEnterと修飾キーの組み合わせを区別できるようCSI-uで送る．
 keybind = shift+enter=csi:13;2u
 keybind = alt+shift+enter=csi:13;4u
@@ -34,7 +31,6 @@ keybind = super+control+shift+alt+arrow_right=resize_split:right,100
 keybind = ctrl+shift+w=close_surface
 keybind = ctrl+shift+r=new_split:right
 keybind = ctrl+shift+l=new_split:left
-keybind = ctrl+shift+t=new_tab
 keybind = ctrl+shift+left=goto_split:left
 keybind = ctrl+shift+right=goto_split:right
 
@@ -47,5 +43,3 @@ custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/gh
 custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/gravity.glsl
 custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/slash.glsl
 custom-shader = {{ .chezmoi.workingTree }}/submodules/hondazn-dotfiles/config/ghostty/shaders/sparks.glsl
-
-custom-shader-animation = always
