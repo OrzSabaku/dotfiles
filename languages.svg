@@ -6,86 +6,86 @@
 <circle cx="55" cy="24" r="5" fill="#701516" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="29">Ruby</text>
 <rect x="220" y="15" width="420.00" height="18" rx="3" fill="#701516"/>
-<text x="720" y="29" text-anchor="end">20.08%</text>
+<text x="720" y="29" text-anchor="end">20.22%</text>
 <text x="36" y="61" text-anchor="end">2</text>
 <circle cx="55" cy="56" r="5" fill="#000080" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="61">Lua</text>
-<rect x="220" y="47" width="300.32" height="18" rx="3" fill="#000080"/>
-<text x="720" y="61" text-anchor="end">14.36%</text>
+<rect x="220" y="47" width="296.55" height="18" rx="3" fill="#000080"/>
+<text x="720" y="61" text-anchor="end">14.28%</text>
 <text x="36" y="93" text-anchor="end">3</text>
 <circle cx="55" cy="88" r="5" fill="#d1dbe0" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="93">INI</text>
-<rect x="220" y="79" width="194.72" height="18" rx="3" fill="#d1dbe0"/>
-<text x="720" y="93" text-anchor="end">9.31%</text>
+<rect x="220" y="79" width="192.37" height="18" rx="3" fill="#d1dbe0"/>
+<text x="720" y="93" text-anchor="end">9.26%</text>
 <text x="36" y="125" text-anchor="end">4</text>
 <circle cx="55" cy="120" r="5" fill="#00ADD8" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="125">Go Template</text>
-<rect x="220" y="111" width="189.76" height="18" rx="3" fill="#00ADD8"/>
-<text x="720" y="125" text-anchor="end">9.07%</text>
+<rect x="220" y="111" width="187.70" height="18" rx="3" fill="#00ADD8"/>
+<text x="720" y="125" text-anchor="end">9.04%</text>
 <text x="36" y="157" text-anchor="end">5</text>
 <circle cx="55" cy="152" r="5" fill="#9c4221" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="157">TOML</text>
-<rect x="220" y="143" width="169.80" height="18" rx="3" fill="#9c4221"/>
-<text x="720" y="157" text-anchor="end">8.12%</text>
+<rect x="220" y="143" width="167.67" height="18" rx="3" fill="#9c4221"/>
+<text x="720" y="157" text-anchor="end">8.07%</text>
 <text x="36" y="189" text-anchor="end">6</text>
 <circle cx="55" cy="184" r="5" fill="#292929" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="189">JSON</text>
-<rect x="220" y="175" width="163.99" height="18" rx="3" fill="#292929"/>
-<text x="720" y="189" text-anchor="end">7.84%</text>
+<rect x="220" y="175" width="161.94" height="18" rx="3" fill="#292929"/>
+<text x="720" y="189" text-anchor="end">7.80%</text>
 <text x="36" y="221" text-anchor="end">7</text>
 <circle cx="55" cy="216" r="5" fill="#89e051" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="221">Shell</text>
-<rect x="220" y="207" width="158.84" height="18" rx="3" fill="#89e051"/>
-<text x="720" y="221" text-anchor="end">7.59%</text>
+<rect x="220" y="207" width="156.85" height="18" rx="3" fill="#89e051"/>
+<text x="720" y="221" text-anchor="end">7.55%</text>
 <text x="36" y="253" text-anchor="end">8</text>
 <circle cx="55" cy="248" r="5" fill="#083fa1" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="253">Markdown</text>
-<rect x="220" y="239" width="130.27" height="18" rx="3" fill="#083fa1"/>
-<text x="720" y="253" text-anchor="end">6.23%</text>
+<rect x="220" y="239" width="132.91" height="18" rx="3" fill="#083fa1"/>
+<text x="720" y="253" text-anchor="end">6.40%</text>
 <text x="36" y="285" text-anchor="end">9</text>
 <circle cx="55" cy="280" r="5" fill="#0060ac" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="285">XML</text>
-<rect x="220" y="271" width="104.37" height="18" rx="3" fill="#0060ac"/>
-<text x="720" y="285" text-anchor="end">4.99%</text>
+<rect x="220" y="271" width="103.07" height="18" rx="3" fill="#0060ac"/>
+<text x="720" y="285" text-anchor="end">4.96%</text>
 <text x="36" y="317" text-anchor="end">10</text>
 <circle cx="55" cy="312" r="5" fill="#cb171e" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="317">YAML</text>
-<rect x="220" y="303" width="104.13" height="18" rx="3" fill="#cb171e"/>
-<text x="720" y="317" text-anchor="end">4.98%</text>
+<rect x="220" y="303" width="102.82" height="18" rx="3" fill="#cb171e"/>
+<text x="720" y="317" text-anchor="end">4.95%</text>
 <text x="36" y="349" text-anchor="end">11</text>
 <circle cx="55" cy="344" r="5" fill="#701516" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="349">Gemfile.lock</text>
-<rect x="220" y="335" width="73.84" height="18" rx="3" fill="#701516"/>
-<text x="720" y="349" text-anchor="end">3.53%</text>
+<rect x="220" y="335" width="72.91" height="18" rx="3" fill="#701516"/>
+<text x="720" y="349" text-anchor="end">3.51%</text>
 <text x="36" y="381" text-anchor="end">12</text>
 <circle cx="55" cy="376" r="5" fill="#ededed" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="381">XCompose</text>
-<rect x="220" y="367" width="19.35" height="18" rx="3" fill="#ededed"/>
-<text x="720" y="381" text-anchor="end">0.93%</text>
+<rect x="220" y="367" width="19.11" height="18" rx="3" fill="#ededed"/>
+<text x="720" y="381" text-anchor="end">0.92%</text>
 <text x="36" y="413" text-anchor="end">13</text>
 <circle cx="55" cy="408" r="5" fill="#F44D27" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="413">Git Attributes</text>
-<rect x="220" y="399" width="18.81" height="18" rx="3" fill="#F44D27"/>
-<text x="720" y="413" text-anchor="end">0.90%</text>
+<rect x="220" y="399" width="18.58" height="18" rx="3" fill="#F44D27"/>
+<text x="720" y="413" text-anchor="end">0.89%</text>
 <text x="36" y="445" text-anchor="end">14</text>
 <circle cx="55" cy="440" r="5" fill="#ededed" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="445">Text</text>
-<rect x="220" y="431" width="15.29" height="18" rx="3" fill="#ededed"/>
+<rect x="220" y="431" width="15.10" height="18" rx="3" fill="#ededed"/>
 <text x="720" y="445" text-anchor="end">0.73%</text>
 <text x="36" y="477" text-anchor="end">15</text>
 <circle cx="55" cy="472" r="5" fill="#000000" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="477">Ignore List</text>
-<rect x="220" y="463" width="13.30" height="18" rx="3" fill="#000000"/>
-<text x="720" y="477" text-anchor="end">0.64%</text>
+<rect x="220" y="463" width="14.03" height="18" rx="3" fill="#000000"/>
+<text x="720" y="477" text-anchor="end">0.68%</text>
 <text x="36" y="509" text-anchor="end">16</text>
 <circle cx="55" cy="504" r="5" fill="#199f4b" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="509">Vim Script</text>
-<rect x="220" y="495" width="11.84" height="18" rx="3" fill="#199f4b"/>
-<text x="720" y="509" text-anchor="end">0.57%</text>
+<rect x="220" y="495" width="11.69" height="18" rx="3" fill="#199f4b"/>
+<text x="720" y="509" text-anchor="end">0.56%</text>
 <text x="36" y="541" text-anchor="end">17</text>
 <circle cx="55" cy="536" r="5" fill="#e10098" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="541">GraphQL</text>
-<rect x="220" y="527" width="3.27" height="18" rx="3" fill="#e10098"/>
+<rect x="220" y="527" width="3.23" height="18" rx="3" fill="#e10098"/>
 <text x="720" y="541" text-anchor="end">0.16%</text>
 <text x="36" y="573" text-anchor="end">18</text>
 <circle cx="55" cy="568" r="5" fill="#e5d559" stroke="#1f2328" stroke-opacity="0.18"/>
