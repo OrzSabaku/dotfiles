@@ -22,6 +22,15 @@ setopt HIST_REDUCE_BLANKS
 setopt HIST_IGNORE_SPACE
 setopt EXTENDED_HISTORY
 
+# zcalc は履歴と .zcalcrc を同じ場所に探す．既存の設定があればそちらを優先する．
+autoload -Uz zcalc
+if [[ ! -e ${ZDOTDIR:-$HOME}/.zcalcrc ]] && functions -c zcalc _dotfiles_zcalc; then
+  zcalc() {
+    local ZDOTDIR=${HISTFILE:h}
+    _dotfiles_zcalc "$@"
+  }
+fi
+
 # cd
 setopt AUTO_CD
 setopt AUTO_PUSHD
@@ -118,4 +127,13 @@ totp-add() {
 
 totp() {
     ykman oath accounts code "$@"
+}
+
+ipinfo() {
+  curl --silent https://ipinfo.io/json | jq "${1:-.}"
+}
+
+rdaporg() {
+  local ip="${1:?Please specify the target global IP address.}"
+  curl --silent --location "https://rdap.org/ip/${ip}"
 }
