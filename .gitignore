@@ -29,6 +29,11 @@
 **/config.private
 **/allowed_signers
 **/.git-credentials
+**/.npmrc
+**/dot_npmrc
+**/private_dot_npmrc
+home/dot_config/npm/*
+!home/dot_config/npm/encrypted_private_npmrc.age
 **/id_ed25519
 **/id_rsa
 

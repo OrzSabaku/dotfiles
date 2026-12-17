@@ -60,9 +60,10 @@
 .pi
 {{ end }}
 {{ if not (and (hasKey . "encryption") .encryption) }}
-# 暗号化を選択していない環境では，導入前の設定も含めて個人Git設定を保護する．
+# 暗号化を選択していない環境では，既存の個人設定を保護する．
 .config/git/config.private
 .config/git/config.private.age
+.config/npm
 {{ end }}
 {{ if not .apps.ghostty }}
 .config/xdg-terminals.list

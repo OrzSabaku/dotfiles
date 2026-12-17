@@ -68,10 +68,16 @@ class ChezmoiTest < RepositoryTest
     assert_equal 0o600, local.stat.mode & 0o777
   end
 
-  def test_encrypted_git_private_config_applies_only_with_encryption
+  def test_private_configs_apply_only_with_encryption
     initialize_profile("omarchy", encryption: false)
+    npmrc = @home / ".config/npm/npmrc"
+    npm_env = @home / ".config/mise/conf.d/npm.toml"
+    write(npmrc, "color=false\n", mode: 0o600)
     chezmoi("apply")
 
+    assert_equal "color=false\n", npmrc.read
+    refute_predicate (@home / ".config/npm/npmrc.age"), :exist?
+    refute parse_toml(npm_env.read).dig("env", "NPM_CONFIG_USERCONFIG")
     refute_predicate (@home / ".config/git/config.private"), :exist?
     refute_predicate (@home / ".config/git/config.private.age"), :exist?
 
@@ -97,8 +103,17 @@ class ChezmoiTest < RepositoryTest
     fixture = write(@root / "config.private", "[user]\n\tname = Test\n", mode: 0o600)
     checked_command(CHEZMOI, "--config", @config.to_s,
       "encrypt", "--output", encrypted.to_s, fixture.to_s)
+    encrypted_npm = source / "dot_config/npm/encrypted_private_npmrc.age"
+    encrypted_npm.unlink
+    npm_fixture = write(@root / "npmrc", "//registry.example.test/:_authToken=test\n", mode: 0o600)
+    checked_command(CHEZMOI, "--config", @config.to_s,
+      "encrypt", "--output", encrypted_npm.to_s, npm_fixture.to_s)
 
     chezmoi("apply", source: source)
+
+    assert_equal npmrc.to_s, parse_toml(npm_env.read).dig("env", "NPM_CONFIG_USERCONFIG")
+    assert_equal npm_fixture.read, npmrc.read
+    assert_equal 0o600, npmrc.stat.mode & 0o777
     applied = @home / ".config/git/config.private"
 
     assert_equal fixture.read, applied.read
