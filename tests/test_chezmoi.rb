@@ -136,7 +136,7 @@ class ChezmoiTest < RepositoryTest
       initialize_profile(profile)
       chezmoi("apply")
 
-      %w[.config/nvim/lua/omarchy .config/hypr .zshenv].each do |name|
+      %w[.config/nvim/lua/omarchy .config/hypr .bash_profile].each do |name|
         assert_equal profile == "omarchy", (@home / name).exist?, name
       end
       if profile == "omarchy"
@@ -206,14 +206,19 @@ class ChezmoiTest < RepositoryTest
       %w[bash.sh zsh.zsh].each do |name|
         write(@home / ".config/dotfiles" / name, "exit 42\n")
       end
-      chezmoi("apply", (@home / ".bashrc").to_s, (@home / ".zshrc").to_s)
-      %w[bash zsh].each do |shell|
-        rc = @home / ".#{shell}rc"
-        checked_command(shell, "-n", rc.to_s)
-        options = shell == "bash" ? %w[--norc] : %w[-f]
-        checked_command(shell, *options, "-ic",
-          'source "$1"; [[ $HISTFILE == "$XDG_STATE_HOME/$0/history" ]]', shell, rc.to_s)
-      end
+      legacy = write(@home / ".zshrc", "exit 42\n")
+      chezmoi("apply")
+
+      assert_equal "exit 42\n", legacy.read
+      checked_command("bash", "-n", (@home / ".config/bash/bashrc").to_s)
+      checked_command("zsh", "-n", (@home / ".config/zsh/.zshrc").to_s)
+      env = @env.merge("ZDOTDIR" => nil, "HISTFILE" => nil)
+      checked_command("bash", "-ic", '[[ $HISTFILE == "$XDG_STATE_HOME/bash/history" ]]', env: env)
+      checked_command("zsh", "-ic", <<~'ZSH', env: env)
+        [[ $HISTFILE == "$XDG_STATE_HOME/zsh/history" ]] || exit 1
+        [[ $ZDOTDIR == "$HOME/.config/zsh" ]] || exit 1
+        zsh -c '[[ $ZDOTDIR == "$HOME/.config/zsh" && ${parameters[ZDOTDIR]} != *export* ]]'
+      ZSH
       reset_home
     end
   end
@@ -225,7 +230,7 @@ class ChezmoiTest < RepositoryTest
 
     assert_equal "local app data\n", local.read
     assert_equal 0o600, local.stat.mode & 0o777
-    %w[.zshrc .zshenv .config/sheldon .config/nvim .config/ghostty .config/fcitx5
+    %w[.zshenv .config/zsh .config/sheldon .config/nvim .config/ghostty .config/fcitx5
       .config/autostart/org.fcitx.Fcitx5.desktop .local/share/dbus-1/services/org.fcitx.Fcitx5.service
       .config/xdg-terminals.list .config/mise/conf.d/nvim-experiment.toml
       .config/dotfiles/opencode .config/mise/conf.d/opencode.toml
@@ -238,7 +243,7 @@ class ChezmoiTest < RepositoryTest
   def test_app_selection_does_not_disable_other_apps
     initialize_profile("omarchy")
     original = @config.read
-    targets = { "zsh" => ".zshrc", "nvim" => ".config/nvim/init.lua",
+    targets = { "zsh" => ".config/zsh/.zshrc", "nvim" => ".config/nvim/init.lua",
       "ghostty" => ".config/ghostty/config", "fcitx5" => ".config/fcitx5/config",
       "ai" => ".codex/config.toml" }
     targets.each_key do |disabled|
