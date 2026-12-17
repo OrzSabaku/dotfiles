@@ -33,7 +33,6 @@ chezmoi = "latest"
 actionlint = "latest"
 bitwarden = "latest"
 "pipx:google-colab-cli" = "latest"
-"pipx:okline" = { version = "latest", extras = ["qr"] }
 shellcheck = "latest"
 doggo = "latest"
 "aqua:joehillen/sysz" = "latest"
