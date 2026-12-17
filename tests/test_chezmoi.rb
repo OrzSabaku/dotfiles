@@ -209,7 +209,7 @@ class ChezmoiTest < RepositoryTest
       .config/autostart/org.fcitx.Fcitx5.desktop .local/share/dbus-1/services/org.fcitx.Fcitx5.service
       .config/xdg-terminals.list .config/mise/conf.d/nvim-experiment.toml
       .config/dotfiles/opencode .config/mise/conf.d/opencode.toml
-      .codex .config/amp .pi].each do |name|
+      .claude.json .codex .config/amp .pi].each do |name|
       refute_predicate (@home / name), :exist?, name
     end
     assert_predicate (@home / ".config/git/config"), :file?
@@ -287,6 +287,11 @@ class ChezmoiTest < RepositoryTest
       [plugins.local]
       enabled = true
     TOML
+    claude = @home / ".claude.json"
+    write(claude, JSON.generate("machineID" => "local-id", "mcpServers" => {
+      "atuin" => { "command" => "/old/atuin", "env" => { "TOKEN" => "local-secret" } },
+      "other" => { "command" => "other-server" }
+    }))
     write(@home / ".config/amp/settings.json", JSON.generate("apiKey" => "local-secret"))
     write(@home / ".config/opencode/cli.json", JSON.generate("plugins" => ["./generated-plugin"]))
     write(@home / ".config/discord/settings.json", JSON.generate("WINDOW_BOUNDS" => { "x" => 123 }))
@@ -294,6 +299,13 @@ class ChezmoiTest < RepositoryTest
     config = JSON.parse(checked_command(CHEZMOI, "execute-template", "--with-stdin",
       "{{ .chezmoi.stdin | fromToml | toJson }}", input: codex.read))
 
+    preferences = JSON.parse(claude.read)
+
+    assert_equal "local-id", preferences.fetch("machineID")
+    assert_equal "local-secret", preferences.dig("mcpServers", "atuin", "env", "TOKEN")
+    assert_equal "other-server", preferences.dig("mcpServers", "other", "command")
+    assert_equal (@home / ".atuin/bin/atuin").to_s, preferences.dig("mcpServers", "atuin", "command")
+    assert_equal 0o600, claude.stat.mode & 0o777
     assert_equal "trusted", config.dig("projects", "/private/work", "trust_level")
     assert_equal "local-secret", config.dig("mcp_servers", "generated", "env", "TOKEN")
     assert_equal "local-hash", config.dig("hooks", "state", "local", "trusted_hash")

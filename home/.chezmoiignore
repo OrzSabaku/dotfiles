@@ -52,6 +52,7 @@
 .local/share/dbus-1/services/org.fcitx.Fcitx5.service
 {{ end }}
 {{ if and (hasKey .apps "ai") (not .apps.ai) }}
+.claude.json
 .codex
 .config/amp
 .config/opencode

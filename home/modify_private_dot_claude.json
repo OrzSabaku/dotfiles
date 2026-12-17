@@ -1,0 +1,12 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Claude Code が更新する端末情報やプロジェクト設定，MCP の環境変数は保持する． */ -}}
+{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
+{{- $config := deepCopy $original -}}
+{{- $config = setValueAtPath (list "mcpServers" "atuin" "type") "stdio" $config -}}
+{{- $config = setValueAtPath (list "mcpServers" "atuin" "command") (joinPath .chezmoi.homeDir ".atuin/bin/atuin") $config -}}
+{{- $config = setValueAtPath (list "mcpServers" "atuin" "args") (list "mcp") $config -}}
+{{- if eq ($config | toJson) ($original | toJson) -}}
+{{ .chezmoi.stdin }}
+{{- else -}}
+{{ $config | toPrettyJson }}
+{{- end -}}
