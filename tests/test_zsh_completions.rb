@@ -2,6 +2,7 @@
 
 require_relative "zsh_plugin_helper"
 
+# CLIの補完出力をダミーで用意し，Zshで補完候補を取得できることと，不正な出力を拒否することを確かめる．
 class ZshCompletionsTest < ZshPluginTestCase
   def test_generated_completions_are_registered_before_initialization
     # 実際の登録順を検証し，ネットワークや各CLIの実装には依存しない．

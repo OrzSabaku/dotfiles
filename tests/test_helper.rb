@@ -27,6 +27,7 @@ CHEZMOI = resolve_command("chezmoi")
 SHELDON = resolve_command("sheldon")
 MISE = resolve_command("mise")
 
+# 各テストに仮ホームとXDG用のディレクトリを用意し，外部コマンドを必要に応じてダミーに差し替える．
 class RepositoryTest < Minitest::Test
   def setup
     @root = Pathname.new(Dir.mktmpdir("chezmoi-test."))

@@ -2,6 +2,7 @@
 
 require_relative "zsh_plugin_helper"
 
+# Sheldonが生成したコードをZshで読み込み，Omarchyの旧エイリアスよりOh My Zshの定義が優先されることを確かめる．
 class ZshAliasPluginsTest < ZshPluginTestCase
   def test_real_sheldon_template_preserves_upstream_aliases
     fixture = @root / "plugin"

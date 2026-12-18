@@ -2,6 +2,7 @@
 
 require_relative "chezmoi_helper"
 
+# 両OSの設定でBashとZshを起動し，旧設定を残したままXDG配下の設定と履歴保存先を使えることを確かめる．
 class ShellStartupTest < ChezmoiTestCase
   %w[omarchy fedora].each do |profile|
     define_method("test_#{profile}_apply_preserves_legacy_zshrc") do

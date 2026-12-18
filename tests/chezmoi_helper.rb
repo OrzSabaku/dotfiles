@@ -2,6 +2,7 @@
 
 require_relative "test_helper"
 
+# 原本のコピーと仮ホームを使ってchezmoiを実行する．復号が必要な場合はテスト専用の鍵と暗号文を用意する．
 class ChezmoiTestCase < RepositoryTest
   def setup
     super

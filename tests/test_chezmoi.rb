@@ -2,6 +2,7 @@
 
 require_relative "chezmoi_helper"
 
+# 両OSで設定を繰り返し適用しても差分が残らず，ツールの導入やログインシェルの変更が起きないことを確かめる．
 class ChezmoiTest < ChezmoiTestCase
   def test_both_profiles_apply_idempotently_without_installing_tools
     marker = @root / "unexpected-command"

@@ -2,6 +2,7 @@
 
 require_relative "chezmoi_helper"
 
+# OSごとに必要なデスクトップ設定が適用され，入力辞書やローカルの入力規則が上書きされないことを確かめる．
 class DesktopTest < ChezmoiTestCase
   def test_desktop_integration_matches_profile_and_sensitive_files_are_private
     %w[omarchy fedora].each do |profile|

@@ -2,6 +2,7 @@
 
 require_relative "chezmoi_helper"
 
+# アプリに共通設定を反映しても，端末固有の設定や認証情報が残ることを確かめる．
 class AppPreferencesTest < ChezmoiTestCase
   def test_partial_preferences_preserve_credentials_trust_and_generated_integrations
     initialize_encrypted_profile("omarchy")

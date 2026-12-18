@@ -2,6 +2,7 @@
 
 require_relative "zsh_plugin_helper"
 
+# 実際のZshで補完生成と構文検査を行い，更新が途中で失敗しても使用中のプラグインや補完が残ることを確かめる．
 class ZshPluginUpdateTest < ZshPluginTestCase
   def test_failed_completion_generation_keeps_previous_plugins_and_completions
     previous = write(@root / "data/dotfiles/sheldon/active/completions/_herdr", "# working completion\n")
