@@ -87,9 +87,6 @@ class ZshSetup
     profile, status = Open3.capture2(*chezmoi("execute-template", "{{ .profile }}"))
     exit(status.exitstatus || 128 + status.termsig) unless status.success?
     raise "Select the omarchy environment in chezmoi init." unless profile.strip == "omarchy"
-    zsh_enabled, status = Open3.capture2(*chezmoi("execute-template", "{{ .apps.zsh }}"))
-    exit(status.exitstatus || 128 + status.termsig) unless status.success?
-    raise "Enable apps.zsh in the chezmoi config first." unless zsh_enabled.strip == "true"
 
     %w[.zshenv .config/zsh/.zshrc].each do |name|
       content, status = Open3.capture2(*chezmoi("cat", File.join(Dir.home, name)))

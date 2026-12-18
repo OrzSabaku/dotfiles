@@ -1,5 +1,2 @@
-# age で npmrc を配置する環境だけ，npm と Bun の参照先を切り替える．
-{{ if and (hasKey . "encryption") .encryption -}}
 [env]
 NPM_CONFIG_USERCONFIG = {{ joinPath .chezmoi.homeDir ".config/npm/npmrc" | quote }}
-{{ end -}}

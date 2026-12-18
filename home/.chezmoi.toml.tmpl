@@ -3,25 +3,11 @@
 {{- if eq .chezmoi.osRelease.id "fedora" -}}{{- $defaultProfile = "fedora" -}}{{- end -}}
 {{- end -}}
 {{- $profile := promptChoiceOnce . "profile" "Environment" (list "omarchy" "fedora") $defaultProfile -}}
-{{- $zsh := promptBoolOnce . "apps.zsh" "Manage Zsh configuration" true -}}
-{{- $nvim := promptBoolOnce . "apps.nvim" "Manage Neovim configuration" true -}}
-{{- $ghostty := promptBoolOnce . "apps.ghostty" "Manage Ghostty configuration" true -}}
-{{- $fcitx5 := promptBoolOnce . "apps.fcitx5" "Manage Fcitx5 preferences" true -}}
-{{- $ai := promptBoolOnce . "apps.ai" "Manage AI tool preferences" true -}}
-{{- $encryption := promptBoolOnce . "encryption" "Enable chezmoi age encryption" false -}}
-{{- if $encryption }}
 encryption = "age"
 
 [age]
     identity = "~/.config/chezmoi/key.txt"
     recipientsFile = "~/.config/chezmoi/recipients.txt"
-{{ end -}}
+
 [data]
     profile = {{ $profile | quote }}
-    encryption = {{ $encryption }}
-[data.apps]
-    zsh = {{ $zsh }}
-    nvim = {{ $nvim }}
-    ghostty = {{ $ghostty }}
-    fcitx5 = {{ $fcitx5 }}
-    ai = {{ $ai }}

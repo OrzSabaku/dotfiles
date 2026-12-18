@@ -2,7 +2,10 @@
 {{ if not (has .profile (list "omarchy" "fedora")) }}
 {{ fail "profile must be omarchy or fedora; run chezmoi init" }}
 {{ end }}
-{{ if ne .profile "omarchy" }}
+{{ if ne .chezmoi.config.encryption "age" }}
+{{ fail "age encryption is required; run chezmoi init" }}
+{{ end }}
+{{ if eq .profile "fedora" }}
 .bash_profile
 .XCompose
 .config/xcompose
@@ -30,44 +33,6 @@
 .config/xdg-desktop-portal/hyprland-portals.conf
 .local/share/applications/omarchy-browser.desktop
 .local/share/dbus-1/services/org.fcitx.Fcitx5.service
-{{ end }}
-{{ if not .apps.zsh }}
-.zshenv
-.config/zsh
-.config/sheldon
-{{ end }}
-{{ if not .apps.nvim }}
-.config/nvim
-.config/mise/conf.d/nvim-experiment.toml
-{{ end }}
-{{ if not .apps.ghostty }}
-.config/ghostty
-.config/autostart/com.mitchellh.ghostty.desktop
-{{ end }}
-{{ if not .apps.fcitx5 }}
-.config/fcitx5
-.config/autostart/org.fcitx.Fcitx5.desktop
-.local/share/dbus-1/services/org.fcitx.Fcitx5.service
-{{ end }}
-{{ if and (hasKey .apps "ai") (not .apps.ai) }}
-.claude.json
-.codex
-.config/amp
-.config/opencode
-.config/dotfiles/opencode
-.config/mise/conf.d/opencode.toml
-.pi
-{{ end }}
-{{ if not (and (hasKey . "encryption") .encryption) }}
-# 暗号化を選択していない環境では，既存の個人設定を保護する．
-.config/git/config.private
-.config/git/config.private.age
-.config/npm
-{{ end }}
-{{ if not .apps.ghostty }}
-.config/xdg-terminals.list
-{{ end }}
-
-{{ if ne .profile "fedora" }}
+{{ else }}
 .config/autostart/com.mitchellh.ghostty.desktop
 {{ end }}
