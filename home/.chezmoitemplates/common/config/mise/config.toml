@@ -61,7 +61,6 @@ npm_config_cache = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOME
 DOCKER_CONFIG = '''{% if env.XDG_CONFIG_HOME is defined and env.XDG_CONFIG_HOME != "" and env.XDG_CONFIG_HOME | split(pat="/") | first == "" %}{{ env.XDG_CONFIG_HOME }}{% else %}{{ env.HOME }}/.config{% endif %}/docker'''
 GOPATH = '''{% if env.XDG_DATA_HOME is defined and env.XDG_DATA_HOME != "" and env.XDG_DATA_HOME | split(pat="/") | first == "" %}{{ env.XDG_DATA_HOME }}{% else %}{{ env.HOME }}/.local/share{% endif %}/go'''
 GOMODCACHE = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOME != "" and env.XDG_CACHE_HOME | split(pat="/") | first == "" %}{{ env.XDG_CACHE_HOME }}{% else %}{{ env.HOME }}/.cache{% endif %}/go/mod'''
-BUNDLE_USER_CACHE = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOME != "" and env.XDG_CACHE_HOME | split(pat="/") | first == "" %}{{ env.XDG_CACHE_HOME }}{% else %}{{ env.HOME }}/.cache{% endif %}/bundle'''
 
 [settings]
 registry_floating = true
