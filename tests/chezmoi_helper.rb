@@ -10,7 +10,8 @@ class ChezmoiTestCase < RepositoryTest
     @config = @root / "chezmoi.toml"
     @source = @root / "source"
     FileUtils.cp_r(REPO / "home", @source)
-    # Omarchyの外部一覧は固定データで検証し，ホストOSには依存しない．
+    # テンプレートが読む外部一覧は固定応答のダミーにし，ホストOSには依存しない．
+    # 呼ばれてはいけないコマンドは，各テストで呼び出しを記録する見張りへ差し替える．
     tool("cat", 'puts %w[bat eza fd fzf ripgrep starship zoxide ruby nvim]')
     tool("expac", 'puts "neovim nvim=0.12.6 vim-plugin-runtime"')
     tool("dconf", 'File.write(File.join(ENV.fetch("HOME"), "gnome-import"), STDIN.read)')
