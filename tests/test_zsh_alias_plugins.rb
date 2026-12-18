@@ -118,9 +118,9 @@ class ZshAliasPluginsTest < RepositoryTest
 
   def test_failed_completion_generation_keeps_previous_plugins_and_completions
     previous = write(@root / "data/dotfiles/sheldon/active/completions/_herdr", "# working completion\n")
-    tool("zsh", "exit 23\n")
+    tool("herdr", "exit 21\n")
 
-    assert_failed_update_preserves_cache("abort 'must not fetch after generation failure'\n")
+    assert_failed_update_preserves_cache("abort 'must not fetch after generation failure'\n", 21)
     assert_equal "# working completion\n", previous.read
     assert_equal [previous.dirname.dirname], previous.dirname.dirname.parent.children
   end
@@ -162,20 +162,38 @@ class ZshAliasPluginsTest < RepositoryTest
     assert_includes stderr, "Missing plugin function: fzf-tab-complete"
   end
 
-  def assert_failed_update_preserves_cache(body)
-    tool("sheldon", body)
+  def assert_failed_update_preserves_cache(fetch, expected_status)
+    # 実際の補完生成と構文検証を通しつつ，ホストのCLIやネットワークには依存しない．
+    File.symlink(resolve_command("zsh"), @tools / "zsh")
+    @env["PATH"] = @tools.to_s
+    tool("chezmoi", <<~STUB)
+      case ARGV.first
+      when "execute-template" then puts #{REPO.to_s.inspect}
+      when "completion" then puts "#compdef chezmoi"
+      else abort "unexpected chezmoi command"
+      end
+    STUB
+    tool("sheldon", <<~STUB)
+      if ARGV.first == "completions"
+        puts "#compdef sheldon"
+        exit
+      end
+      abort "expected sheldon source" unless ARGV.include?("source")
+      #{fetch}
+    STUB
     cache = write(@root / "cache/dotfiles/sheldon.zsh", "# working configuration\n")
     _, stderr, status = run_script("update-zsh-plugins")
 
-    refute_predicate status, :success?, stderr
+    assert_equal expected_status, status.exitstatus, stderr
     assert_equal "# working configuration\n", cache.read
+    stderr
   end
 
-  def test_update_uses_isolated_generation
+  def test_failed_download_preserves_active_generation_and_cache
     # 取得処理が取得先を掃除しても，稼働中のプラグインを壊さないこと．
     state = write(@root / "data/dotfiles/sheldon/active/plugin-state", "working plugins")
 
-    assert_failed_update_preserves_cache(<<~'STUB')
+    assert_failed_update_preserves_cache(<<~'STUB', 23)
       location = ARGV.fetch(ARGV.index("--data-dir") + 1)
       Dir.glob(File.join(location, "**/plugin-state")).each { |path| File.write(path, "damaged") }
       exit 23
@@ -183,11 +201,9 @@ class ZshAliasPluginsTest < RepositoryTest
     assert_equal "working plugins", state.read
   end
 
-  def test_failed_download_keeps_last_working_plugins
-    assert_failed_update_preserves_cache("exit 23\n")
-  end
-
   def test_invalid_generated_code_keeps_last_working_plugins
-    assert_failed_update_preserves_cache("puts ')'\n")
+    stderr = assert_failed_update_preserves_cache("puts ')'\n", 1)
+
+    assert_match(/sheldon\.zsh:\d+:.*\)/, stderr)
   end
 end

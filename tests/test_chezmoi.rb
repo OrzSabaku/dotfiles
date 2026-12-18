@@ -237,9 +237,9 @@ class ChezmoiTest < RepositoryTest
   def test_neovim_task_preserves_environment_arguments_directory_and_exit_code
     skip "mise is required" unless MISE
     initialize_profile("omarchy")
-    # タスクだけを配置し，テスト中に[tools]の導入を発生させない．
+    # .chezmoirootとexperiments/を含む実際の作業ツリーから，仮ホームにタスクだけを配置する．
     (@home / ".config/mise/conf.d").mkpath
-    chezmoi("apply", (@home / ".config/mise/conf.d/nvim-experiment.toml").to_s)
+    chezmoi("apply", (@home / ".config/mise/conf.d/nvim-experiment.toml").to_s, source: REPO)
     tool("nvim", <<~'STUB')
       require "json"
       puts JSON.generate(config: ENV.fetch("XDG_CONFIG_HOME"), app: ENV.fetch("NVIM_APPNAME", "nvim"),
@@ -256,8 +256,9 @@ class ChezmoiTest < RepositoryTest
     data = JSON.parse(stdout)
 
     assert_equal arguments, data.fetch("args")
-    assert_equal (@source / "experiments").to_s, data.fetch("config")
+    assert_equal (REPO / "experiments").to_s, data.fetch("config")
     assert_equal "nvim-experiment", data.fetch("app")
+    assert_predicate Pathname.new(data.fetch("config")) / data.fetch("app") / "init.lua", :file?
     assert_equal @root.to_s, data.fetch("directory")
     refute_predicate (@root / "should-not-exist"), :exist?
   end
@@ -344,7 +345,6 @@ class ChezmoiTest < RepositoryTest
         file = @home / ".config/opencode" / name
 
         assert_equal content, file.read
-        assert_equal 0o600, file.stat.mode & 0o777
         assert_equal 0o600, file.stat.mode & 0o777
       end
       env = parse_toml((@home / ".config/mise/conf.d/opencode.toml").read).fetch("env")
