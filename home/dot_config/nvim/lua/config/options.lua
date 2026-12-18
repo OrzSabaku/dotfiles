@@ -21,6 +21,7 @@ vim.api.nvim_create_autocmd("FileType", {
 -- chezmoiの原本は配置先と同じ拡張子でも設定本文とは限らない．
 -- 拡張子より先に判定し，設定ファイル用のLSPや整形が誤って動くのを防ぐ．
 vim.filetype.add({
+  filename = { dot_bashrc = "sh", dot_bash_profile = "sh" },
   extension = { gotmpl = "template" },
   pattern = {
     [".*/%.chezmoiignore"] = "template",

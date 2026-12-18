@@ -460,6 +460,12 @@ class ChezmoiTest < RepositoryTest
       symlink_template = write(@root / "symlink_settings.json.tmpl", "{{ .chezmoi.homeDir }}/settings.json\n")
       go_template = write(@root / "example.gotmpl", "{{ if .enabled }}yes{{ end }}\n")
       cases = [
+        [REPO / "home/dot_bashrc", "sh"],
+        [REPO / "home/dot_bash_profile", "sh"],
+        [REPO / "home/.chezmoitemplates/common/.bashrc", "sh"],
+        [REPO / "home/.chezmoitemplates/common/.zshrc", "zsh"],
+        [REPO / "home/.chezmoitemplates/omarchy/.zshenv", "zsh"],
+        [REPO / "home/.chezmoitemplates/#{profile}/.bashrc.tmpl", "template"],
         [REPO / "home/dot_codex/modify_private_config.toml", "template"],
         [REPO / "home/dot_config/private_amp/modify_private_settings.json", "template"],
         [REPO / "home/dot_config/discord/modify_settings.json", "template"],
