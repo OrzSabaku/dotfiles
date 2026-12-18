@@ -65,6 +65,8 @@ class RepositoryTest < Minitest::Test
   # 成功を前提とするコマンドだけ，診断とassertを共通化する．
   # 失敗を検証するテストではOpen3.capture3の戻り値を直接使う．
   def checked_command(*arguments, env: @env, input: "", directory: REPO)
+    # Open3.capture3のstdin_dataは実際に有効だが，Solargraphの補完用RBSが持たないため誤警告を抑える．
+    # @sg-ignore
     stdout, stderr, status = Open3.capture3(env, *arguments, stdin_data: input, chdir: directory)
 
     assert_predicate status, :success?, stdout + stderr
