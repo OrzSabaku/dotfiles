@@ -24,10 +24,10 @@ class ChezmoiTestCase < RepositoryTest
 
   def initialize_profile(profile)
     chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}")
-    prepare_private_configs
   end
 
-  def prepare_private_configs
+  def initialize_encrypted_profile(profile)
+    initialize_profile(profile)
     identity = @home / ".config/chezmoi/key.txt"
     identity.parent.mkpath
     checked_command(CHEZMOI, "age-keygen", "--output", identity.to_s)

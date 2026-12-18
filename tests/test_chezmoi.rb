@@ -9,7 +9,7 @@ class ChezmoiTest < ChezmoiTestCase
       tool(name, "File.write(#{marker.to_s.inspect}, [$PROGRAM_NAME, *ARGV].inspect); exit 99")
     end
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       before = @home.glob("**/*", File::FNM_DOTMATCH)
       chezmoi("apply", "--dry-run")
 
@@ -35,6 +35,7 @@ class ChezmoiTest < ChezmoiTestCase
     _, stderr, status = chezmoi("apply", check: false)
 
     refute_predicate status, :success?, stderr
+    assert_includes stderr, "profile must be omarchy or fedora"
     assert_equal before, @home.glob("**/*", File::FNM_DOTMATCH)
   end
 end

@@ -7,4 +7,26 @@ class ZshPluginTestCase < RepositoryTest
     super
     skip "Zsh and Sheldon are required" unless resolve_command("zsh") && SHELDON
   end
+
+  def render_plugins(local_plugins)
+    # 対象の定義だけを原本の順序で残し，外部リポジトリはローカルに置き換える．
+    sections = (REPO / "home/dot_config/sheldon/plugins.toml").read.split(/(?=^\[plugins\.)/)
+    configuration = sections.shift
+    sections.each do |section|
+      name = section[/\A\[plugins\.([^\]]+)\]/, 1]
+      next unless local_plugins.key?(name)
+
+      directory = local_plugins.fetch(name)
+      if directory
+        section = section.sub(/^github = .*$/, "local = #{directory.to_s.to_json}")
+
+        assert_includes section, "local = #{directory.to_s.to_json}"
+      end
+      configuration += section
+    end
+    config = write(@root / "config/plugins.toml", configuration)
+    rendered = checked_command(SHELDON, "--config-dir", config.dirname.to_s,
+      "--data-dir", (@root / "data").to_s, "source")
+    write(@root / "plugins.zsh", rendered)
+  end
 end

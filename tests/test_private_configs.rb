@@ -4,7 +4,7 @@ require_relative "chezmoi_helper"
 
 class PrivateConfigsTest < ChezmoiTestCase
   def test_legacy_profile_requires_reinitialization_before_apply
-    initialize_profile("fedora")
+    initialize_encrypted_profile("fedora")
     @config.write(<<~TOML)
       [data]
       profile = "fedora"
@@ -27,7 +27,7 @@ class PrivateConfigsTest < ChezmoiTestCase
   end
 
   def test_missing_key_preserves_private_configs
-    initialize_profile("omarchy")
+    initialize_encrypted_profile("omarchy")
     (@home / ".config/chezmoi/key.txt").unlink
     git = write(@home / ".config/git/config.private", "[user]\n\tname = Local\n", mode: 0o600)
     npmrc = write(@home / ".config/npm/npmrc", "color=false\n", mode: 0o600)
@@ -39,7 +39,7 @@ class PrivateConfigsTest < ChezmoiTestCase
   end
 
   def test_private_configs_decrypt_and_git_edits_round_trip
-    initialize_profile("omarchy")
+    initialize_encrypted_profile("omarchy")
     npmrc = @home / ".config/npm/npmrc"
     npm_env = @home / ".config/mise/conf.d/npm.toml"
     chezmoi("apply")
@@ -51,11 +51,8 @@ class PrivateConfigsTest < ChezmoiTestCase
     assert_equal "[user]\n\tname = Test\n", applied.read
 
     tool("editor", 'File.open(ARGV.fetch(0), "a") { |f| f.puts("[core]\n\teditor = test") }')
-    env = @env.merge("EDITOR" => (@tools / "editor").to_s)
-    checked_command(CHEZMOI, "--source", @source.to_s, "--destination", @home.to_s,
-      "--config", @config.to_s, "--persistent-state", (@root / "state.boltdb").to_s,
-      "--cache", (@root / "cache").to_s, "--no-tty",
-      "edit", applied.to_s, env: env)
+    @env["EDITOR"] = (@tools / "editor").to_s
+    chezmoi("edit", applied.to_s)
     chezmoi("apply")
 
     assert_includes applied.read, "editor = test"

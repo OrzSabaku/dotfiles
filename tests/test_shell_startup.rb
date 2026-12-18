@@ -7,7 +7,7 @@ class ShellStartupTest < ChezmoiTestCase
     skip "zsh is required" unless resolve_command("zsh")
     %w[mise sheldon starship].each { |name| tool(name, "exit 0") }
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       %w[bash.sh zsh.zsh].each do |name|
         write(@home / ".config/dotfiles" / name, "exit 42\n")
       end

@@ -21,18 +21,7 @@ class ZshAliasPluginsTest < ZshPluginTestCase
     sources.each { |name, content| write(fixture / name, content) }
     helper = REPO / "home/dot_config/sheldon/omz-aliases.zsh"
     write(@home / ".config/sheldon/omz-aliases.zsh", helper.read)
-    # 実際のTOMLをSheldon自身で解釈する．取得先だけをローカルのフィクスチャへ置き換える．
-    configuration = (REPO / "home/dot_config/sheldon/plugins.toml").read.split("[plugins.", 2).first
-    configuration += <<~TOML
-      [plugins.fixture]
-      local = #{fixture.to_s.to_json}
-      use = ["plugins/git/git.plugin.zsh"]
-      apply = ["omz-aliases"]
-    TOML
-    config = write(@root / "config/plugins.toml", configuration)
-    rendered = checked_command(SHELDON, "--config-dir", config.dirname.to_s,
-      "--data-dir", (@root / "data").to_s, "source")
-    generated = write(@root / "generated.zsh", rendered)
+    generated = render_plugins("ohmyzsh-aliases" => fixture)
     tool("docker", "exit 0\n")
     checked_command("zsh", "-f", "-c", <<~'ZSH', "test", generated.to_s)
       alias gcm='git commit -m'

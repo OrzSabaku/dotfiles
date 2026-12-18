@@ -31,14 +31,10 @@ class ZshCompletionsTest < ZshPluginTestCase
     refute_predicate (generated / "_gh"), :exist?
 
     fixture = write(@root / "plugin/src/_fixture", "#compdef fixture\n_arguments '*:file:_files'\n")
-    configuration = (REPO / "home/dot_config/sheldon/plugins.toml").read.split("[plugins.zoxide]", 2).first
-      .sub('github = "zsh-users/zsh-completions"', "local = #{fixture.dirname.dirname.to_s.to_json}")
-    config = write(@root / "config/plugins.toml", configuration)
+    source = render_plugins("zsh-completions" => fixture.dirname.dirname, "completion-paths" => nil,
+      "completion-init" => nil, "generated-completion-scripts" => nil)
     write(@home / ".config/sheldon/completion-init.zsh",
       (REPO / "home/dot_config/sheldon/completion-init.zsh").read)
-    rendered = checked_command(SHELDON, "--config-dir", config.dirname.to_s,
-      "--data-dir", (@root / "data").to_s, "source")
-    source = write(@root / "plugins.zsh", rendered)
     env = @env.merge("DOTFILES_ZSH_COMPLETIONS" => generated.to_s, "PATH" => "/usr/bin:/bin")
     # compinitの権限確認への応答は，この仮ホームの検証内だけで指定する．
     checked_pty_command("zsh", "-f", "-i", "-c", <<~'ZSH', "test", source.to_s, env: env, input: "y\n")
@@ -80,8 +76,7 @@ class ZshCompletionsTest < ZshPluginTestCase
   end
 
   def test_completion_checks_accept_upstream_function_names
-    checker = (REPO / "scripts/check-zsh-plugins.zsh").read
-    preflight = checker.split("zmodload zsh/parameter", 2).first
+    checker = REPO / "scripts/check-zsh-plugins.zsh"
     source = write(@root / "plugins.zsh", <<~'ZSH')
       compdef() { :; }
       fzf-tab-complete() { :; }
@@ -91,9 +86,21 @@ class ZshCompletionsTest < ZshPluginTestCase
       fzf-history-widget() { :; }
       zle -N fzf-history-widget
       fpath+=(/fixture/zsh-completions/src)
+      git_current_branch() { :; }
+      git_main_branch() { :; }
+      clipcopy() { :; }
+      alias g=git ga=git gst=git gd=git gcm=git gcmsg='git commit --message'
     ZSH
-    env = @env.merge("ZDOTDIR" => @root.to_s)
-    command = ["zsh", "-f", "-i", "-c", preflight, "test", source.to_s, @root.to_s]
+    tool("git", <<~'STUB')
+      case ARGV.first
+      when "init" then Dir.mkdir(ARGV.last)
+      when "config" then puts "true"
+      when "commit", "verify-commit" then exit 0
+      else abort "unexpected git command"
+      end
+    STUB
+    env = @env.merge("ZDOTDIR" => @root.to_s, "PATH" => @tools.to_s, "DOTFILES_ZSH_COMPLETIONS" => nil)
+    command = [resolve_command("zsh"), "-f", "-i", checker.to_s, source.to_s, @root.to_s]
     checked_command(*command, env: env)
     source.write(source.read.sub("fzf-tab-complete() { :; }", ""))
     _, stderr, status = Open3.capture3(env, *command)

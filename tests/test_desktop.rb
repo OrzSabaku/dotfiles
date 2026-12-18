@@ -5,7 +5,7 @@ require_relative "chezmoi_helper"
 class DesktopTest < ChezmoiTestCase
   def test_desktop_integration_matches_profile_and_sensitive_files_are_private
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       chezmoi("apply")
 
       %w[.config/nvim/lua/omarchy .config/hypr .bash_profile .config/autostart/org.fcitx.Fcitx5.desktop
@@ -26,7 +26,7 @@ class DesktopTest < ChezmoiTestCase
   end
 
   def test_private_and_unmanaged_app_data_survive
-    initialize_profile("omarchy")
+    initialize_encrypted_profile("omarchy")
     names = %w[.config/mozc/user_dictionary.db
       .config/fcitx5/conf/cached_layouts .config/fcitx5/config.bak
       .local/share/fcitx5/clipboard/data .config/omarchy/plugins/custom/data]
@@ -59,7 +59,7 @@ class DesktopTest < ChezmoiTestCase
 
   def test_gnome_preferences_only_run_on_fedora_and_when_changed
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       chezmoi("apply")
       imported = @home / "gnome-import"
 

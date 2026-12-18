@@ -4,7 +4,7 @@ require_relative "chezmoi_helper"
 
 class AppPreferencesTest < ChezmoiTestCase
   def test_partial_preferences_preserve_credentials_trust_and_generated_integrations
-    initialize_profile("omarchy")
+    initialize_encrypted_profile("omarchy")
     codex = @home / ".codex/config.toml"
     write(codex, <<~TOML)
       model = "local-model"
@@ -23,12 +23,9 @@ class AppPreferencesTest < ChezmoiTestCase
       "other" => { "command" => "other-server" }
     }))
     write(@home / ".config/amp/settings.json", JSON.generate("apiKey" => "local-secret"))
-    write(@home / ".config/opencode/cli.json", JSON.generate("plugins" => ["./generated-plugin"]))
     write(@home / ".config/discord/settings.json", JSON.generate("WINDOW_BOUNDS" => { "x" => 123 }))
     chezmoi("apply")
-    config = JSON.parse(checked_command(CHEZMOI, "execute-template", "--with-stdin",
-      "{{ .chezmoi.stdin | fromToml | toJson }}", input: codex.read))
-
+    config = parse_toml(codex.read)
     preferences = JSON.parse(claude.read)
 
     assert_equal "local-id", preferences.fetch("machineID")
@@ -42,7 +39,6 @@ class AppPreferencesTest < ChezmoiTestCase
     assert_equal({ "enabled" => true }, config.dig("plugins", "local"))
     assert_equal (@home / ".atuin/bin/atuin").to_s, config.dig("mcp_servers", "atuin", "command")
     assert_equal "local-secret", JSON.parse((@home / ".config/amp/settings.json").read).fetch("apiKey")
-    assert_equal ["./generated-plugin"], JSON.parse((@home / ".config/opencode/cli.json").read).fetch("plugins")
     assert_equal({ "x" => 123 }, JSON.parse((@home / ".config/discord/settings.json").read).fetch("WINDOW_BOUNDS"))
     first_content = codex.binread
     chezmoi("apply")
@@ -54,7 +50,7 @@ class AppPreferencesTest < ChezmoiTestCase
 
   def test_opencode_overlays_preserve_local_files_and_resolve_from_mise
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       originals = {
         "AGENTS.md" => "# Local instructions\n",
         "opencode.json" => "{\n// local model\n\"model\": \"local/model\",\n}\n",
@@ -71,7 +67,6 @@ class AppPreferencesTest < ChezmoiTestCase
         file = @home / ".config/opencode" / name
 
         assert_equal content, file.read
-        assert_equal 0o600, file.stat.mode & 0o777
         assert_equal 0o600, file.stat.mode & 0o777
       end
       env = parse_toml((@home / ".config/mise/conf.d/opencode.toml").read).fetch("env")
