@@ -2,6 +2,7 @@
 
 require_relative "test_helper"
 
+# Sheldonの設定から対象のプラグインを原本の順序で取り出し，取得先をローカルに差し替える．
 class ZshPluginTestCase < RepositoryTest
   def setup
     super

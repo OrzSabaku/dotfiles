@@ -2,6 +2,7 @@
 
 require_relative "test_helper"
 
+# ZshとSheldonをダミーに置き換え，更新スクリプトによる世代の切り替えと旧キャッシュの保護を検証する．
 class ScriptsTest < RepositoryTest
   def setup
     super

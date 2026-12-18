@@ -2,6 +2,7 @@
 
 require_relative "chezmoi_helper"
 
+# パッケージを実際に導入せず，Omarchyとmiseの管理範囲や，Fedoraで署名鍵が不足したときの停止を検証する．
 class PackagesTest < ChezmoiTestCase
   def test_mise_routes_only_standard_cli_tools_to_os_packages
     # 現在のツール一覧とは独立した入力で，変換規則だけを検証する．

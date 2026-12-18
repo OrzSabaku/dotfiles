@@ -2,6 +2,7 @@
 
 require_relative "chezmoi_helper"
 
+# Gitとnpmの個人設定を復号して配置でき，暗号化の設定や鍵が欠けても既存のファイルを守れることを確かめる．
 class PrivateConfigsTest < ChezmoiTestCase
   def test_legacy_profile_requires_reinitialization_before_apply
     initialize_encrypted_profile("fedora")

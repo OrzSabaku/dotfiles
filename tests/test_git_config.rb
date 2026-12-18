@@ -2,6 +2,7 @@
 
 require_relative "test_helper"
 
+# Gitの共有設定でSSH署名を有効にしつつ，個人情報や秘密鍵をリポジトリに含めないための設定を検証する．
 class GitConfigTest < RepositoryTest
   def git_config(*arguments)
     checked_command("git", "config", "--file", (REPO / "home/dot_config/git/config").to_s,

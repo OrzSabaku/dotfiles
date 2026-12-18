@@ -2,6 +2,7 @@
 
 require_relative "chezmoi_helper"
 
+# 実験用設定の起動引数と環境はダミーのnvimで，chezmoiの原本と配置先のファイル種別は実際のNeovimで検証する．
 class NeovimTest < ChezmoiTestCase
   def test_neovim_task_preserves_environment_arguments_directory_and_exit_code
     skip "mise is required" unless MISE

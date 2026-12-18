@@ -2,6 +2,7 @@
 
 require_relative "test_helper"
 
+# Zshの導入手順をダミーコマンドで追い，起動確認に成功するまでログインシェルを変更しないことを確かめる．
 class ZshSetupTest < RepositoryTest
   def test_environment_check_precedes_package_installation
     package = @root / "package-called"
