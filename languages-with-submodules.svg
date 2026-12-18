@@ -6,17 +6,17 @@
 <circle cx="55" cy="24" r="5" fill="#5686a5" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="29">GLSL</text>
 <rect x="220" y="15" width="420.00" height="18" rx="3" fill="#5686a5"/>
-<text x="720" y="29" text-anchor="end">35.43%</text>
+<text x="720" y="29" text-anchor="end">35.46%</text>
 <text x="36" y="61" text-anchor="end">2</text>
 <circle cx="55" cy="56" r="5" fill="#89e051" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="61">Shell</text>
 <rect x="220" y="47" width="300.43" height="18" rx="3" fill="#89e051"/>
-<text x="720" y="61" text-anchor="end">25.34%</text>
+<text x="720" y="61" text-anchor="end">25.37%</text>
 <text x="36" y="93" text-anchor="end">3</text>
 <circle cx="55" cy="88" r="5" fill="#000080" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="93">Lua</text>
 <rect x="220" y="79" width="119.51" height="18" rx="3" fill="#000080"/>
-<text x="720" y="93" text-anchor="end">10.08%</text>
+<text x="720" y="93" text-anchor="end">10.09%</text>
 <text x="36" y="125" text-anchor="end">4</text>
 <circle cx="55" cy="120" r="5" fill="#701516" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="125">Ruby</text>
@@ -25,8 +25,8 @@
 <text x="36" y="157" text-anchor="end">5</text>
 <circle cx="55" cy="152" r="5" fill="#00ADD8" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="157">Go Template</text>
-<rect x="220" y="143" width="44.78" height="18" rx="3" fill="#00ADD8"/>
-<text x="720" y="157" text-anchor="end">3.78%</text>
+<rect x="220" y="143" width="43.61" height="18" rx="3" fill="#00ADD8"/>
+<text x="720" y="157" text-anchor="end">3.68%</text>
 <text x="36" y="189" text-anchor="end">6</text>
 <circle cx="55" cy="184" r="5" fill="#d1dbe0" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="189">INI</text>
@@ -50,8 +50,8 @@
 <text x="36" y="317" text-anchor="end">10</text>
 <circle cx="55" cy="312" r="5" fill="#083fa1" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="317">Markdown</text>
-<rect x="220" y="303" width="25.53" height="18" rx="3" fill="#083fa1"/>
-<text x="720" y="317" text-anchor="end">2.15%</text>
+<rect x="220" y="303" width="25.55" height="18" rx="3" fill="#083fa1"/>
+<text x="720" y="317" text-anchor="end">2.16%</text>
 <text x="36" y="349" text-anchor="end">11</text>
 <circle cx="55" cy="344" r="5" fill="#0060ac" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="349">XML</text>
@@ -66,7 +66,7 @@
 <circle cx="55" cy="408" r="5" fill="#701516" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="413">Gemfile.lock</text>
 <rect x="220" y="399" width="13.69" height="18" rx="3" fill="#701516"/>
-<text x="720" y="413" text-anchor="end">1.15%</text>
+<text x="720" y="413" text-anchor="end">1.16%</text>
 <text x="36" y="445" text-anchor="end">14</text>
 <circle cx="55" cy="440" r="5" fill="#F44D27" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="445">Git Attributes</text>
