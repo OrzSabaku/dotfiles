@@ -3,26 +3,29 @@
 require_relative "test_helper"
 
 class ZshSetupTest < RepositoryTest
-  def setup
-    super
-    skip "Setup intentionally refuses root" if Process.euid.zero?
-    skip "Setup is Omarchy-only" unless File.readlines("/etc/os-release", chomp: true).include?("ID=omarchy")
-  end
-
-  def test_package_failure_does_not_install_configs_or_change_login_shell
+  def test_environment_check_precedes_package_installation
+    package = @root / "package-called"
     marker = @root / "chsh-called"
-    tool("omarchy", "exit 23\n")
+    tool("omarchy", "File.write(#{package.to_s.inspect}, 'called'); exit 23\n")
     tool("chsh", "File.write(#{marker.to_s.inspect}, 'called')\n")
     _, stderr, status = run_script("setup-zsh")
 
-    assert_equal 23, status.exitstatus, stderr
+    if !Process.euid.zero? && File.readlines("/etc/os-release", chomp: true).include?("ID=omarchy")
+      assert_equal 23, status.exitstatus, stderr
+      assert_predicate package, :exist?
+    else
+      assert_equal 1, status.exitstatus, stderr
+      assert_includes stderr, Process.euid.zero? ? "without sudo" : "Omarchy"
+      refute_predicate package, :exist?
+    end
+
     refute_predicate marker, :exist?
     assert_empty @home.children
   end
 
   def test_shell_change_waits_for_configuration_plugins_and_startup
     # 実際の導入を避け，処理順だけをダミーコマンドで検証する．
-    %w[none init syntax apply plugins startup].each do |failure|
+    %w[none packages init syntax apply plugins startup].each do |failure|
       Dir.mktmpdir("setup-case.", @root) do |directory|
         case_home = Pathname.new(directory)
         fixture_repo = case_home / "fixture-repo"
@@ -42,6 +45,8 @@ class ZshSetupTest < RepositoryTest
           assert_successful_setup(status, stderr, calls, case_home)
         else
           assert_equal 23, status.exitstatus, "#{failure}: #{stderr}"
+          refute calls.any? { |call| call.first == "chezmoi" } if failure == "packages"
+
           assert_empty calls.select { |call| call.first == "chsh" }
           assert_equal "/bin/bash", current_shell.read
           refute_predicate (case_home / ".local/state/dotfiles"), :exist?
@@ -71,12 +76,15 @@ class ZshSetupTest < RepositoryTest
   def setup_runner
     <<~'CODE'
       load ARGV.shift
-      class ZshSetup
+      # OSと導入済みツールの確認だけを省き，CIでも実際のrunを通す．
+      class TestSetup < ZshSetup
+        def check_environment; end
+
         def check_dependencies
           "/usr/bin/zsh"
         end
       end
-      ZshSetup.new.run
+      TestSetup.new.run
     CODE
   end
 
@@ -92,6 +100,8 @@ class ZshSetupTest < RepositoryTest
         puts "test-user"
       when "getent"
         puts "test-user:x:1000:1000::/home/test:#{File.read(File.join(home, 'current-shell'))}"
+      when "omarchy"
+        exit 23 if failure == "packages"
       when "chezmoi"
         if ARGV == ["execute-template", "{{ .chezmoi.workingTree }}"]
           puts ENV.fetch("TEST_REPO")
