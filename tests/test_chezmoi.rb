@@ -486,9 +486,16 @@ class ChezmoiTest < RepositoryTest
         vim.opt.rtp:prepend(#{(@home / ".config/nvim").to_s.to_json})
         dofile(#{(@home / ".config/nvim/lua/config/options.lua").to_s.to_json})
         assert(vim.treesitter.language.get_lang("template") == "gotmpl")
+        -- 構文強調による後付けのis_bashを検出結果と取り違えないようにする．
+        vim.cmd("syntax off")
         local events = {}
         vim.api.nvim_create_autocmd("FileType", {
-          callback = function(event) table.insert(events, event.match) end,
+          callback = function(event)
+            if event.match == "sh" then
+              assert(vim.b[event.buf].is_bash == 1, event.file)
+            end
+            table.insert(events, event.match)
+          end,
         })
         for _, case in ipairs({ #{cases} }) do
           events = {}
