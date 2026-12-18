@@ -7,24 +7,46 @@ class ChezmoiTest < RepositoryTest
     super
     skip "chezmoi is required" unless CHEZMOI
     @config = @root / "chezmoi.toml"
+    @source = @root / "source"
+    FileUtils.cp_r(REPO / "home", @source)
     # Omarchyの外部一覧は固定データで検証し，ホストOSには依存しない．
     tool("cat", 'puts %w[bat eza fd fzf ripgrep starship zoxide ruby nvim]')
     tool("expac", 'puts "neovim nvim=0.12.6 vim-plugin-runtime"')
     tool("dconf", 'File.write(File.join(ENV.fetch("HOME"), "gnome-import"), STDIN.read)')
   end
 
-  def chezmoi(*arguments, check: true, source: REPO)
+  def chezmoi(*arguments, check: true, source: @source)
     command = [CHEZMOI, "--source", source.to_s, "--destination", @home.to_s,
       "--config", @config.to_s, "--persistent-state", (@root / "state.boltdb").to_s,
       "--cache", (@root / "cache").to_s, "--no-tty", *arguments]
     check ? checked_command(*command) : Open3.capture3(@env, *command, chdir: REPO)
   end
 
-  def initialize_profile(profile, apps: true, encryption: nil)
-    prompts = ["--promptDefaults", "--promptChoice", "Environment=#{profile}"]
-    prompts.push("--promptBool", "Enable chezmoi age encryption=#{encryption}") unless encryption.nil?
-    chezmoi("init", *prompts)
+  def initialize_profile(profile, apps: true)
+    chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}")
     @config.write(@config.read.gsub("= true", "= false")) unless apps
+    prepare_private_configs
+  end
+
+  def prepare_private_configs
+    identity = @home / ".config/chezmoi/key.txt"
+    identity.parent.mkpath
+    checked_command(CHEZMOI, "age-keygen", "--output", identity.to_s)
+    recipient = identity.read.match(/public key: (\S+)/)[1]
+    write(identity.dirname / "recipients.txt", "#{recipient}\n")
+    write(@source / "dot_config/chezmoi/recipients.txt", "#{recipient}\n")
+
+    # 仮の原本だけをテスト鍵で暗号化し，実環境の秘密鍵を使わない．
+    encrypt_fixture("git/encrypted_private_config.private.age", "[user]\n\tname = Test\n")
+    encrypt_fixture("npm/encrypted_private_npmrc.age", "//registry.example.test/:_authToken=test\n")
+  end
+
+  def encrypt_fixture(name, content)
+    encrypted = @source / "dot_config" / name
+    encrypted.unlink
+    fixture = write(@root / "fixture", content, mode: 0o600)
+    checked_command(CHEZMOI, "--config", @config.to_s,
+      "encrypt", "--output", encrypted.to_s, fixture.to_s)
   end
 
   def reset_home
@@ -42,11 +64,14 @@ class ChezmoiTest < RepositoryTest
     end
     %w[omarchy fedora].each do |profile|
       initialize_profile(profile)
+      before = @home.glob("**/*", File::FNM_DOTMATCH)
       chezmoi("apply", "--dry-run")
 
-      assert_empty @home.children
+      assert_equal before, @home.glob("**/*", File::FNM_DOTMATCH)
       chezmoi("apply")
 
+      assert_equal 0o600, (@home / ".config/git/config.private").stat.mode & 0o777
+      assert_equal 0o600, (@home / ".config/npm/npmrc").stat.mode & 0o777
       assert_empty chezmoi("diff")
       chezmoi("apply")
       chezmoi("verify")
@@ -57,75 +82,60 @@ class ChezmoiTest < RepositoryTest
     end
   end
 
-  def test_legacy_profile_preserves_local_git_identity_without_an_age_key
+  def test_legacy_profile_requires_reinitialization_before_apply
     initialize_profile("fedora")
-    @config.write(@config.read.lines.reject { |line| line.match?(/^\s*encryption\s*=/) }.join)
+    @config.write(<<~TOML)
+      [data]
+      profile = "fedora"
+      encryption = false
+    TOML
     local = write(@home / ".config/git/config.private", "[user]\n\tname = Local\n", mode: 0o600)
 
-    chezmoi("apply", local.dirname.to_s)
+    _, stderr, status = chezmoi("apply", check: false)
 
+    refute_predicate status, :success?
+    assert_includes stderr, "chezmoi init"
     assert_equal "[user]\n\tname = Local\n", local.read
     assert_equal 0o600, local.stat.mode & 0o777
+
+    chezmoi("init", "--promptDefaults")
+
+    assert_equal "fedora", chezmoi("execute-template", "{{ .profile }}")
+    assert_equal "[user]\n\tname = Test\n", chezmoi("cat", local.to_s)
+    assert_equal "[user]\n\tname = Local\n", local.read
   end
 
-  def test_private_configs_apply_only_with_encryption
-    initialize_profile("omarchy", encryption: false)
+  def test_missing_key_preserves_private_configs
+    initialize_profile("omarchy")
+    (@home / ".config/chezmoi/key.txt").unlink
+    git = write(@home / ".config/git/config.private", "[user]\n\tname = Local\n", mode: 0o600)
+    npmrc = write(@home / ".config/npm/npmrc", "color=false\n", mode: 0o600)
+    _, stderr, status = chezmoi("apply", check: false)
+
+    refute_predicate status, :success?, stderr
+    assert_equal "[user]\n\tname = Local\n", git.read
+    assert_equal "color=false\n", npmrc.read
+  end
+
+  def test_private_configs_decrypt_and_git_edits_round_trip
+    initialize_profile("omarchy")
     npmrc = @home / ".config/npm/npmrc"
     npm_env = @home / ".config/mise/conf.d/npm.toml"
-    write(npmrc, "color=false\n", mode: 0o600)
     chezmoi("apply")
 
-    assert_equal "color=false\n", npmrc.read
-    refute_predicate (@home / ".config/npm/npmrc.age"), :exist?
-    refute parse_toml(npm_env.read).dig("env", "NPM_CONFIG_USERCONFIG")
-    refute_predicate (@home / ".config/git/config.private"), :exist?
-    refute_predicate (@home / ".config/git/config.private.age"), :exist?
-
-    reset_home
-    initialize_profile("omarchy", encryption: true)
-
-    identity = @home / ".config/chezmoi/key.txt"
-    identity.parent.mkpath
-    checked_command(CHEZMOI, "age-keygen", "--output", identity.to_s)
-    recipient = identity.read[/public key: (\S+)/, 1]
-
-    refute_nil recipient
-
-    recipients = @home / ".config/chezmoi/recipients.txt"
-    recipients.write("#{recipient}\n")
-
-    source = @root / "source"
-    FileUtils.cp_r(REPO / "home", source)
-    # テストマシンが正規の宛先である状態を再現するため，コピー先の公開鍵一覧もテスト鍵に揃える．
-    (source / "dot_config/chezmoi/recipients.txt").write("#{recipient}\n")
-    encrypted = source / "dot_config/git/encrypted_private_config.private.age"
-    encrypted.unlink
-    fixture = write(@root / "config.private", "[user]\n\tname = Test\n", mode: 0o600)
-    checked_command(CHEZMOI, "--config", @config.to_s,
-      "encrypt", "--output", encrypted.to_s, fixture.to_s)
-    encrypted_npm = source / "dot_config/npm/encrypted_private_npmrc.age"
-    encrypted_npm.unlink
-    npm_fixture = write(@root / "npmrc", "//registry.example.test/:_authToken=test\n", mode: 0o600)
-    checked_command(CHEZMOI, "--config", @config.to_s,
-      "encrypt", "--output", encrypted_npm.to_s, npm_fixture.to_s)
-
-    chezmoi("apply", source: source)
-
     assert_equal npmrc.to_s, parse_toml(npm_env.read).dig("env", "NPM_CONFIG_USERCONFIG")
-    assert_equal npm_fixture.read, npmrc.read
-    assert_equal 0o600, npmrc.stat.mode & 0o777
+    assert_equal "//registry.example.test/:_authToken=test\n", npmrc.read
     applied = @home / ".config/git/config.private"
 
-    assert_equal fixture.read, applied.read
-    assert_equal 0o600, applied.stat.mode & 0o777
+    assert_equal "[user]\n\tname = Test\n", applied.read
 
     tool("editor", 'File.open(ARGV.fetch(0), "a") { |f| f.puts("[core]\n\teditor = test") }')
     env = @env.merge("EDITOR" => (@tools / "editor").to_s)
-    checked_command(CHEZMOI, "--source", source.to_s, "--destination", @home.to_s,
+    checked_command(CHEZMOI, "--source", @source.to_s, "--destination", @home.to_s,
       "--config", @config.to_s, "--persistent-state", (@root / "state.boltdb").to_s,
       "--cache", (@root / "cache").to_s, "--no-tty",
       "edit", applied.to_s, env: env)
-    chezmoi("apply", source: source)
+    chezmoi("apply")
 
     assert_includes applied.read, "editor = test"
     assert_equal 0o600, applied.stat.mode & 0o777
@@ -278,7 +288,7 @@ class ChezmoiTest < RepositoryTest
     data = JSON.parse(stdout)
 
     assert_equal arguments, data.fetch("args")
-    assert_equal (REPO / "experiments").to_s, data.fetch("config")
+    assert_equal (@source / "experiments").to_s, data.fetch("config")
     assert_equal "nvim-experiment", data.fetch("app")
     assert_equal @root.to_s, data.fetch("directory")
     refute_predicate (@root / "should-not-exist"), :exist?
@@ -286,7 +296,7 @@ class ChezmoiTest < RepositoryTest
 
   def test_private_and_unmanaged_app_data_survive
     initialize_profile("omarchy")
-    names = %w[.config/git/config.private .config/mozc/user_dictionary.db
+    names = %w[.config/mozc/user_dictionary.db
       .config/fcitx5/conf/cached_layouts .config/fcitx5/config.bak
       .local/share/fcitx5/clipboard/data .config/omarchy/plugins/custom/data]
     names.each { |name| write(@home / name, "local data\n") }
@@ -516,9 +526,10 @@ class ChezmoiTest < RepositoryTest
   def test_invalid_profile_is_rejected
     initialize_profile("omarchy")
     @config.write(@config.read.sub('profile = "omarchy"', 'profile = "other"'))
+    before = @home.glob("**/*", File::FNM_DOTMATCH)
     _, stderr, status = chezmoi("apply", check: false)
 
     refute_predicate status, :success?, stderr
-    assert_empty @home.children
+    assert_equal before, @home.glob("**/*", File::FNM_DOTMATCH)
   end
 end
