@@ -18,9 +18,16 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- 配置先の名前で判定し，FileTypeの前にis_bashを設定する処理も引き継ぐ．
+local function detect_bash(path)
+  local filename = vim.fs.basename(path):gsub("^dot_", ".")
+  return vim.filetype.match({ filename = filename })
+end
+
 -- chezmoiの原本は配置先と同じ拡張子でも設定本文とは限らない．
 -- 拡張子より先に判定し，設定ファイル用のLSPや整形が誤って動くのを防ぐ．
 vim.filetype.add({
+  filename = { dot_bashrc = detect_bash, dot_bash_profile = detect_bash },
   extension = { gotmpl = "template" },
   pattern = {
     [".*/%.chezmoiignore"] = "template",

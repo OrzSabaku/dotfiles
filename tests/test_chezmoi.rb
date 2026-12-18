@@ -460,6 +460,12 @@ class ChezmoiTest < RepositoryTest
       symlink_template = write(@root / "symlink_settings.json.tmpl", "{{ .chezmoi.homeDir }}/settings.json\n")
       go_template = write(@root / "example.gotmpl", "{{ if .enabled }}yes{{ end }}\n")
       cases = [
+        [REPO / "home/dot_bashrc", "sh"],
+        [REPO / "home/dot_bash_profile", "sh"],
+        [REPO / "home/.chezmoitemplates/common/.bashrc", "sh"],
+        [REPO / "home/.chezmoitemplates/common/.zshrc", "zsh"],
+        [REPO / "home/.chezmoitemplates/omarchy/.zshenv", "zsh"],
+        [REPO / "home/.chezmoitemplates/#{profile}/.bashrc.tmpl", "template"],
         [REPO / "home/dot_codex/modify_private_config.toml", "template"],
         [REPO / "home/dot_config/private_amp/modify_private_settings.json", "template"],
         [REPO / "home/dot_config/discord/modify_settings.json", "template"],
@@ -480,9 +486,16 @@ class ChezmoiTest < RepositoryTest
         vim.opt.rtp:prepend(#{(@home / ".config/nvim").to_s.to_json})
         dofile(#{(@home / ".config/nvim/lua/config/options.lua").to_s.to_json})
         assert(vim.treesitter.language.get_lang("template") == "gotmpl")
+        -- 構文強調による後付けのis_bashを検出結果と取り違えないようにする．
+        vim.cmd("syntax off")
         local events = {}
         vim.api.nvim_create_autocmd("FileType", {
-          callback = function(event) table.insert(events, event.match) end,
+          callback = function(event)
+            if event.match == "sh" then
+              assert(vim.b[event.buf].is_bash == 1, event.file)
+            end
+            table.insert(events, event.match)
+          end,
         })
         for _, case in ipairs({ #{cases} }) do
           events = {}

@@ -24,6 +24,7 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
 
 `dot_` は先頭の `.`，`private_` は非公開権限，`executable_` は実行権限，`empty_` は空ファイルの配置を表します．
 `exact_` や `.chezmoiremove` で管理外ファイルを消す構成は使わないでください．
+なおファイル名は，上記chezmoiの規則に反しない限り，慣習となっている命名規則に従います．
 
 ## 境界と設計ルール
 
@@ -31,7 +32,7 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
 - **配置と残存ファイル**: 実環境には通常ファイルを配置します．対象外化やOS切替で既存ファイルは削除されないため，切替時は残存ファイルを確認してください．OS別テンプレートは `home/.chezmoitemplates/<環境>/` を直接編集します．
 - **ホーム内の保存先**: 設定・データ・状態・キャッシュの保存先は，適用できる範囲で XDG Base Directory Specification に従います．既存ファイルは，ツールが保存先の変更を公式にサポートし，普段使うすべての起動方法で新しい保存先が使われ，バックアップの整理などの利点がある場合に限り，個別に移してください．起動やツールの検出，認証に関わる配置は，ツールや OS の既定を尊重します．ホーム直下の項目を減らすだけの一括移行は行いません．
 - **シェル（Bash / Zsh）**:
-  - シェルごとの共通設定は `home/.chezmoitemplates/common/{bashrc,zshrc}` に置き，配置時にOS別設定と結合します．対話設定は `~/.config/bash/bashrc` と `~/.config/zsh/.zshrc` に集約し，ホーム直下には起動に必要な処理だけを置きます．Bash固有のrc・関数群をZshへ読み込まないでください．
+  - シェルごとの共通設定は `home/.chezmoitemplates/common/{.bashrc,.zshrc}` に置き，配置時にOS別設定と結合します．対話設定は `~/.config/bash/bashrc` と `~/.config/zsh/.zshrc` に集約し，ホーム直下には起動に必要な処理だけを置きます．Bash固有のrc・関数群をZshへ読み込まないでください．
   - OmarchyはZshを主シェルとし，Bash設定は復旧用に残します．実環境の状態は `command -v zsh` と `getent passwd` で確認してください．
 - **Zshプラグイン・補完（Sheldon）**:
   - プラグイン，補完の検索先・初期化順，fzf・zoxide・Atuinの連携は `home/dot_config/sheldon/plugins.toml` に集約します．
