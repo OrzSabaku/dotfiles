@@ -1,3 +1,6 @@
+{{- /* メモ：conf.dはこのファイルが解釈される前にマージされる設定ファイル．tomlが肥大化するのを避けるため切り出しているヘルパー的な感覚 */ -}}
+{{- /* 「前」にマージされるので競合すればconfig.toml.tmplが上書きする． */ -}}
+{{- /* conf.dで一部使われているテンプレートみたいなものは，Rust向けの第三者製テンプレートエンジンTeraで，miseの依存関係． */ -}}
 {{- $common := include ".chezmoitemplates/common/config/mise/config.toml" | fromToml -}}
 
 {{- $packages := dict -}}
