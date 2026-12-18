@@ -100,7 +100,7 @@ class ZshSetupTest < RepositoryTest
         action = ARGV.fetch(2)
         exit 23 if action == failure
         if action == "execute-template"
-          puts ARGV.last.include?(".profile") ? "omarchy" : "true"
+          puts "omarchy"
         elsif action == "cat"
           puts "export EDITOR=nvim"
         end

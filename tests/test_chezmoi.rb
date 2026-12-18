@@ -22,9 +22,8 @@ class ChezmoiTest < RepositoryTest
     check ? checked_command(*command) : Open3.capture3(@env, *command, chdir: REPO)
   end
 
-  def initialize_profile(profile, apps: true)
+  def initialize_profile(profile)
     chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}")
-    @config.write(@config.read.gsub("= true", "= false")) unless apps
     prepare_private_configs
   end
 
@@ -141,14 +140,16 @@ class ChezmoiTest < RepositoryTest
     assert_equal 0o600, applied.stat.mode & 0o777
   end
 
-  def test_desktop_integration_is_omarchy_only_and_sensitive_files_are_private
+  def test_desktop_integration_matches_profile_and_sensitive_files_are_private
     %w[omarchy fedora].each do |profile|
       initialize_profile(profile)
       chezmoi("apply")
 
-      %w[.config/nvim/lua/omarchy .config/hypr .bash_profile].each do |name|
+      %w[.config/nvim/lua/omarchy .config/hypr .bash_profile .config/autostart/org.fcitx.Fcitx5.desktop
+        .local/share/dbus-1/services/org.fcitx.Fcitx5.service].each do |name|
         assert_equal profile == "omarchy", (@home / name).exist?, name
       end
+      assert_equal profile == "fedora", (@home / ".config/autostart/com.mitchellh.ghostty.desktop").exist?
       if profile == "omarchy"
         assert_equal 0o600, (@home / ".config/omarchy/shell.json").stat.mode & 0o777
         assert_equal 0o755, (@home / ".config/omarchy/hooks/post-update.d/setup-agent.hook").stat.mode & 0o777
@@ -230,39 +231,6 @@ class ChezmoiTest < RepositoryTest
         zsh -c '[[ $ZDOTDIR == "$HOME/.config/zsh" && ${parameters[ZDOTDIR]} != *export* ]]'
       ZSH
       reset_home
-    end
-  end
-
-  def test_unselected_apps_are_not_created
-    initialize_profile("omarchy", apps: false)
-    local = write(@home / ".config/opencode/cli.json", "local app data\n", mode: 0o600)
-    chezmoi("apply")
-
-    assert_equal "local app data\n", local.read
-    assert_equal 0o600, local.stat.mode & 0o777
-    %w[.zshenv .config/zsh .config/sheldon .config/nvim .config/ghostty .config/fcitx5
-      .config/autostart/org.fcitx.Fcitx5.desktop .local/share/dbus-1/services/org.fcitx.Fcitx5.service
-      .config/xdg-terminals.list .config/mise/conf.d/nvim-experiment.toml
-      .config/dotfiles/opencode .config/mise/conf.d/opencode.toml
-      .claude.json .codex .config/amp .pi].each do |name|
-      refute_predicate (@home / name), :exist?, name
-    end
-    assert_predicate (@home / ".config/git/config"), :file?
-  end
-
-  def test_app_selection_does_not_disable_other_apps
-    initialize_profile("omarchy")
-    original = @config.read
-    targets = { "zsh" => ".config/zsh/.zshrc", "nvim" => ".config/nvim/init.lua",
-      "ghostty" => ".config/ghostty/config", "fcitx5" => ".config/fcitx5/config",
-      "ai" => ".codex/config.toml" }
-    targets.each_key do |disabled|
-      @config.write(original.sub("#{disabled} = true", "#{disabled} = false"))
-      managed = chezmoi("managed", "--include", "files").lines(chomp: true)
-
-      targets.each do |app, target|
-        assert_equal app != disabled, managed.include?(target), "#{disabled} disabled: #{target}"
-      end
     end
   end
 
@@ -376,6 +344,7 @@ class ChezmoiTest < RepositoryTest
         file = @home / ".config/opencode" / name
 
         assert_equal content, file.read
+        assert_equal 0o600, file.stat.mode & 0o777
         assert_equal 0o600, file.stat.mode & 0o777
       end
       env = parse_toml((@home / ".config/mise/conf.d/opencode.toml").read).fetch("env")
