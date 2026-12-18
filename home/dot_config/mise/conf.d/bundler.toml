@@ -1,0 +1,4 @@
+[env]
+# Bundlerの設定とキャッシュはXDG準拠の保存先を使う．
+BUNDLE_USER_CONFIG = '''{% if env.XDG_CONFIG_HOME is defined and env.XDG_CONFIG_HOME != "" and env.XDG_CONFIG_HOME | split(pat="/") | first == "" %}{{ env.XDG_CONFIG_HOME }}{% else %}{{ env.HOME }}/.config{% endif %}/bundle/config'''
+BUNDLE_USER_CACHE = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOME != "" and env.XDG_CACHE_HOME | split(pat="/") | first == "" %}{{ env.XDG_CACHE_HOME }}{% else %}{{ env.HOME }}/.cache{% endif %}/bundle'''
