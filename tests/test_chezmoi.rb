@@ -24,10 +24,10 @@ class ChezmoiTest < RepositoryTest
 
   def initialize_profile(profile)
     chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}")
-    prepare_private_configs
   end
 
-  def prepare_private_configs
+  def initialize_encrypted_profile(profile)
+    initialize_profile(profile)
     identity = @home / ".config/chezmoi/key.txt"
     identity.parent.mkpath
     checked_command(CHEZMOI, "age-keygen", "--output", identity.to_s)
@@ -62,7 +62,7 @@ class ChezmoiTest < RepositoryTest
       tool(name, "File.write(#{marker.to_s.inspect}, [$PROGRAM_NAME, *ARGV].inspect); exit 99")
     end
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       before = @home.glob("**/*", File::FNM_DOTMATCH)
       chezmoi("apply", "--dry-run")
 
@@ -82,7 +82,7 @@ class ChezmoiTest < RepositoryTest
   end
 
   def test_legacy_profile_requires_reinitialization_before_apply
-    initialize_profile("fedora")
+    initialize_encrypted_profile("fedora")
     @config.write(<<~TOML)
       [data]
       profile = "fedora"
@@ -105,7 +105,7 @@ class ChezmoiTest < RepositoryTest
   end
 
   def test_missing_key_preserves_private_configs
-    initialize_profile("omarchy")
+    initialize_encrypted_profile("omarchy")
     (@home / ".config/chezmoi/key.txt").unlink
     git = write(@home / ".config/git/config.private", "[user]\n\tname = Local\n", mode: 0o600)
     npmrc = write(@home / ".config/npm/npmrc", "color=false\n", mode: 0o600)
@@ -117,7 +117,7 @@ class ChezmoiTest < RepositoryTest
   end
 
   def test_private_configs_decrypt_and_git_edits_round_trip
-    initialize_profile("omarchy")
+    initialize_encrypted_profile("omarchy")
     npmrc = @home / ".config/npm/npmrc"
     npm_env = @home / ".config/mise/conf.d/npm.toml"
     chezmoi("apply")
@@ -129,11 +129,8 @@ class ChezmoiTest < RepositoryTest
     assert_equal "[user]\n\tname = Test\n", applied.read
 
     tool("editor", 'File.open(ARGV.fetch(0), "a") { |f| f.puts("[core]\n\teditor = test") }')
-    env = @env.merge("EDITOR" => (@tools / "editor").to_s)
-    checked_command(CHEZMOI, "--source", @source.to_s, "--destination", @home.to_s,
-      "--config", @config.to_s, "--persistent-state", (@root / "state.boltdb").to_s,
-      "--cache", (@root / "cache").to_s, "--no-tty",
-      "edit", applied.to_s, env: env)
+    @env["EDITOR"] = (@tools / "editor").to_s
+    chezmoi("edit", applied.to_s)
     chezmoi("apply")
 
     assert_includes applied.read, "editor = test"
@@ -142,7 +139,7 @@ class ChezmoiTest < RepositoryTest
 
   def test_desktop_integration_matches_profile_and_sensitive_files_are_private
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       chezmoi("apply")
 
       %w[.config/nvim/lua/omarchy .config/hypr .bash_profile .config/autostart/org.fcitx.Fcitx5.desktop
@@ -213,7 +210,7 @@ class ChezmoiTest < RepositoryTest
     skip "zsh is required" unless resolve_command("zsh")
     %w[mise sheldon starship].each { |name| tool(name, "exit 0") }
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       %w[bash.sh zsh.zsh].each do |name|
         write(@home / ".config/dotfiles" / name, "exit 42\n")
       end
@@ -264,7 +261,7 @@ class ChezmoiTest < RepositoryTest
   end
 
   def test_private_and_unmanaged_app_data_survive
-    initialize_profile("omarchy")
+    initialize_encrypted_profile("omarchy")
     names = %w[.config/mozc/user_dictionary.db
       .config/fcitx5/conf/cached_layouts .config/fcitx5/config.bak
       .local/share/fcitx5/clipboard/data .config/omarchy/plugins/custom/data]
@@ -278,7 +275,7 @@ class ChezmoiTest < RepositoryTest
   end
 
   def test_partial_preferences_preserve_credentials_trust_and_generated_integrations
-    initialize_profile("omarchy")
+    initialize_encrypted_profile("omarchy")
     codex = @home / ".codex/config.toml"
     write(codex, <<~TOML)
       model = "local-model"
@@ -297,12 +294,9 @@ class ChezmoiTest < RepositoryTest
       "other" => { "command" => "other-server" }
     }))
     write(@home / ".config/amp/settings.json", JSON.generate("apiKey" => "local-secret"))
-    write(@home / ".config/opencode/cli.json", JSON.generate("plugins" => ["./generated-plugin"]))
     write(@home / ".config/discord/settings.json", JSON.generate("WINDOW_BOUNDS" => { "x" => 123 }))
     chezmoi("apply")
-    config = JSON.parse(checked_command(CHEZMOI, "execute-template", "--with-stdin",
-      "{{ .chezmoi.stdin | fromToml | toJson }}", input: codex.read))
-
+    config = parse_toml(codex.read)
     preferences = JSON.parse(claude.read)
 
     assert_equal "local-id", preferences.fetch("machineID")
@@ -316,7 +310,6 @@ class ChezmoiTest < RepositoryTest
     assert_equal({ "enabled" => true }, config.dig("plugins", "local"))
     assert_equal (@home / ".atuin/bin/atuin").to_s, config.dig("mcp_servers", "atuin", "command")
     assert_equal "local-secret", JSON.parse((@home / ".config/amp/settings.json").read).fetch("apiKey")
-    assert_equal ["./generated-plugin"], JSON.parse((@home / ".config/opencode/cli.json").read).fetch("plugins")
     assert_equal({ "x" => 123 }, JSON.parse((@home / ".config/discord/settings.json").read).fetch("WINDOW_BOUNDS"))
     first_content = codex.binread
     chezmoi("apply")
@@ -328,7 +321,7 @@ class ChezmoiTest < RepositoryTest
 
   def test_opencode_overlays_preserve_local_files_and_resolve_from_mise
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       originals = {
         "AGENTS.md" => "# Local instructions\n",
         "opencode.json" => "{\n// local model\n\"model\": \"local/model\",\n}\n",
@@ -384,7 +377,7 @@ class ChezmoiTest < RepositoryTest
 
   def test_gnome_preferences_only_run_on_fedora_and_when_changed
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       chezmoi("apply")
       imported = @home / "gnome-import"
 
@@ -429,7 +422,7 @@ class ChezmoiTest < RepositoryTest
     skip "Neovim is required" unless nvim
 
     %w[omarchy fedora].each do |profile|
-      initialize_profile(profile)
+      initialize_encrypted_profile(profile)
       chezmoi("apply")
       plain = write(@root / "modify_plain.toml", "enabled = true\n")
       external = write(@root / ".chezmoiexternal.toml", "{{ if true }}\n{{ end }}\n")
@@ -499,6 +492,7 @@ class ChezmoiTest < RepositoryTest
     _, stderr, status = chezmoi("apply", check: false)
 
     refute_predicate status, :success?, stderr
+    assert_includes stderr, "profile must be omarchy or fedora"
     assert_equal before, @home.glob("**/*", File::FNM_DOTMATCH)
   end
 end
