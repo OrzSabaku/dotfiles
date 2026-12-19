@@ -48,8 +48,13 @@ setopt INTERACTIVE_COMMENTS
 setopt CORRECT
 setopt AUTO_LIST
 setopt NO_BEEP
-setopt NO_CLOBBER
 setopt NO_NOMATCH
+
+# redirect
+setopt NO_CLOBBER
+setopt APPEND_CREATE
+
+# 有効にしたオプションは`setopt`で確認できます
 
 # keybind
 bindkey -e
