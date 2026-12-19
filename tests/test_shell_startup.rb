@@ -22,7 +22,7 @@ class ShellStartupTest < ChezmoiTestCase
 
     define_method("test_#{profile}_bash_history") do
       deploy_shells(profile)
-      checked_command("bash", "-ic", <<~'BASH')
+      checked_pty_command("bash", "-ic", <<~'BASH')
         [[ $HISTFILE == "$XDG_STATE_HOME/bash/history" ]] || { echo "Bash HISTFILE=$HISTFILE" >&2; exit 1; }
       BASH
     end
@@ -30,7 +30,7 @@ class ShellStartupTest < ChezmoiTestCase
     define_method("test_#{profile}_zsh_startup") do
       skip "zsh is required" unless resolve_command("zsh")
       deploy_shells(profile)
-      checked_command("zsh", "-ic", <<~'ZSH')
+      checked_pty_command("zsh", "-ic", <<~'ZSH')
         [[ $HISTFILE == "$XDG_STATE_HOME/zsh/history" ]] || { print -u2 "Zsh HISTFILE=$HISTFILE"; exit 1; }
         [[ $ZDOTDIR == "$HOME/.config/zsh" ]] || { print -u2 "ZDOTDIR=$ZDOTDIR"; exit 1; }
         zsh -c '

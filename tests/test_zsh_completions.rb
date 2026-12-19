@@ -102,11 +102,11 @@ class ZshCompletionsTest < ZshPluginTestCase
     STUB
     env = @env.merge("ZDOTDIR" => @root.to_s, "PATH" => @tools.to_s, "DOTFILES_ZSH_COMPLETIONS" => nil)
     command = [resolve_command("zsh"), "-f", "-i", checker.to_s, source.to_s, @root.to_s]
-    checked_command(*command, env: env)
+    checked_pty_command(*command, env: env)
     source.write(source.read.sub("fzf-tab-complete() { :; }", ""))
-    _, stderr, status = Open3.capture3(env, *command)
+    output, status = pty_command(*command, env: env)
 
     refute_predicate status, :success?
-    assert_includes stderr, "Missing plugin function: fzf-tab-complete"
+    assert_includes(output, "Missing plugin function: fzf-tab-complete")
   end
 end
