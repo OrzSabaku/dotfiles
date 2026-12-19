@@ -73,8 +73,9 @@ class RepositoryTest < Minitest::Test
     stdout
   end
 
-  # 制御端末が必要なコマンドだけPTYで実行し，子プロセスの失敗もassertへ伝える．
-  def checked_pty_command(*arguments, env: @env, input: "", directory: REPO)
+  # 制御端末が必要なコマンドをPTYで実行し，出力と終了状態を返す．
+  # 対話シェルが呼び出し元の端末を掴もうとして停止するのを避けるため，PTYを割り当てる．
+  def pty_command(*arguments, env: @env, input: "", directory: REPO)
     output = +""
     status = nil
     PTY.spawn(env, *arguments, chdir: directory) do |reader, writer, pid|
@@ -87,6 +88,13 @@ class RepositoryTest < Minitest::Test
       writer.close
       _, status = Process.wait2(pid)
     end
+
+    [output, status]
+  end
+
+  # 成功を前提とするPTYコマンドだけ，診断とassertを共通化する．
+  def checked_pty_command(*arguments, **options)
+    output, status = pty_command(*arguments, **options)
 
     assert_predicate status, :success?, output
     output
