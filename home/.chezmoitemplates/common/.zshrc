@@ -54,6 +54,8 @@ setopt NO_NOMATCH
 setopt NO_CLOBBER
 setopt APPEND_CREATE
 
+setopt EXTENDED_GLOB
+
 # 有効にしたオプションは`setopt`で確認できます
 
 # keybind
