@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "sabaku.fcitx-lock",
+  "name": "Fcitx Lock",
+  "version": "1.0.0",
+  "author": "sabaku",
+  "description": "Deactivate Fcitx 5 when the session locks.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Fcitx Lock",
+    "description": "Switch to direct input on lock without showing an icon.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
