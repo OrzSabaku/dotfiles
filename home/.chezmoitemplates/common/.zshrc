@@ -48,7 +48,7 @@ setopt INTERACTIVE_COMMENTS
 setopt CORRECT
 setopt AUTO_LIST
 setopt NO_BEEP
-setopt NO_NOMATCH
+# setopt NO_NOMATCH ← していするな
 
 # redirect
 setopt NO_CLOBBER
