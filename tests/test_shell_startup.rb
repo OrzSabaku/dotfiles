@@ -30,7 +30,8 @@ class ShellStartupTest < ChezmoiTestCase
     define_method("test_#{profile}_zsh_startup") do
       skip "zsh is required" unless resolve_command("zsh")
       deploy_shells(profile)
-      checked_pty_command("zsh", "-ic", <<~'ZSH')
+      # ホストのzshrcが起動するcompinitの確認待ちを避け，仮ホームの設定を検証する．
+      checked_pty_command("zsh", "-d", "-ic", <<~'ZSH')
         [[ $HISTFILE == "$XDG_STATE_HOME/zsh/history" ]] || { print -u2 "Zsh HISTFILE=$HISTFILE"; exit 1; }
         [[ $ZDOTDIR == "$HOME/.config/zsh" ]] || { print -u2 "ZDOTDIR=$ZDOTDIR"; exit 1; }
         zsh -c '
