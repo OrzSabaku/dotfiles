@@ -3,6 +3,30 @@
 require_relative "chezmoi_helper"
 
 class MozcTest < ChezmoiTestCase
+  def test_romaji_keeps_standard_kana_and_arrows_alongside_japanese_symbols
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    write(target, "\xc0\x02\x00".b)
+    chezmoi("apply", target.to_s)
+
+    assert_includes target.binread, "ka\tか\n".b
+    assert_includes target.binread, "zh\t←\n".b
+    assert_includes target.binread, "z{\t【\n".b
+    assert_includes target.binread, "z@\t※\n".b
+    chezmoi("verify", target.to_s)
+  end
+
+  def test_existing_romaji_shortcut_takes_priority
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    write(target, "\xda\x02\x07z@\t◎\n".b)
+    chezmoi("apply", target.to_s)
+
+    assert_includes target.binread, "z@\t◎\n".b
+    refute_includes target.binread, "z@\t※".b
+    chezmoi("verify", target.to_s)
+  end
+
   def test_brackets_are_split_and_punctuation_uses_full_width
     initialize_profile("omarchy")
     target = @home / ".config/mozc/config1.db"

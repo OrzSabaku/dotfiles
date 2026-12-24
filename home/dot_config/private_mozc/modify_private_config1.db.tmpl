@@ -56,16 +56,55 @@ def update_width(rule)
   rule
 end
 
+# Mozc は独自表で標準表を置き換える．既存の独自規則があればそちらを優先する．
+# 標準表は google/mozc src/data/preedit/romanji-hiragana.tsv（同梱の LICENSE 参照）．
+DEFAULT_ROMAJI = <<'TSV'.b
+{{ include ".chezmoitemplates/common/romanji-hiragana.tsv" -}}
+TSV
+
+def roman_table(table)
+  table = DEFAULT_ROMAJI.dup if table.empty?
+  keys = table.each_line.map { |line| line.partition("\t").first }
+  # 数学記号は XCompose にまとめ，日本語の括弧と注記だけを追加する．
+  { "z{" => "【", "z}" => "】", "z<" => "〈", "z>" => "〉", "z@" => "※" }.each do |key, symbol|
+    next if keys.include?(key)
+
+    table << "\n" unless table.end_with?("\n")
+    table << "#{key}\t#{symbol}\n".b
+  end
+
+  field = "\xda\x02".b # custom_roman_table (43)
+  length = table.bytesize
+  while length >= 128
+    field << (128 | (length & 127))
+    length >>= 7
+  end
+  field << length << table
+end
+
 data = $stdin.binmode.read
 exit if data.empty?
 
 input = StringIO.new(data)
 output = +"".b
+romaji = false
+has_table = false
 until input.eof?
   start = input.pos
   field, type = read_varint(input).divmod(8)
   abort "Invalid Mozc field" if field.zero?
-  skip_value(input, type)
+  if field == 43 && type == 2
+    length = read_varint(input)
+    abort "Truncated Mozc table" if length > input.size - input.pos
+    output << roman_table(input.read(length))
+    has_table = true
+    next
+  end
+  if field == 40 && type.zero?
+    romaji = read_varint(input).zero?
+  else
+    skip_value(input, type)
+  end
   if field == 54 && type == 2
     output << update_width(data.byteslice(start...input.pos))
   elsif (replacement = preferences.delete(field))
@@ -76,4 +115,5 @@ until input.eof?
   end
 end
 output << preferences.values.join
+output << roman_table("".b) if romaji && !has_table
 $stdout.binmode.write(output)
