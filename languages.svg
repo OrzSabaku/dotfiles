@@ -30,8 +30,8 @@
 <text x="36" y="189" text-anchor="end">6</text>
 <circle cx="55" cy="184" r="5" fill="#89e051" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="189">Shell</text>
-<rect x="220" y="175" width="140.49" height="18" rx="3" fill="#89e051"/>
-<text x="720" y="189" text-anchor="end">7.54%</text>
+<rect x="220" y="175" width="140.65" height="18" rx="3" fill="#89e051"/>
+<text x="720" y="189" text-anchor="end">7.55%</text>
 <text x="36" y="221" text-anchor="end">7</text>
 <circle cx="55" cy="216" r="5" fill="#292929" stroke="#1f2328" stroke-opacity="0.18"/>
 <text x="68" y="221">JSON</text>
