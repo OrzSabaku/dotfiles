@@ -1,0 +1,40 @@
+name: Ruby
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+
+      - uses: jdx/mise-action@v3
+        with:
+          tool_versions: |
+            chezmoi 2.74.1
+            sheldon 0.8.5
+
+      - name: Install test dependencies
+        run: sudo apt-get update && sudo apt-get install -y zsh
+
+      - name: Run Minitest
+        run: bundle exec rake test
+
+      - name: Run RuboCop
+        run: bundle exec rubocop --cache false
