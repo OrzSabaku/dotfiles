@@ -32,6 +32,14 @@ def skip_value(input, type)
   abort "Truncated Mozc field" if input.pos > input.size
 end
 
+def half_width_rule(rule)
+  # CharacterFormRule の A（英字）と 0（数字）だけ，入力中・変換後とも HALF_WIDTH にする．
+  match = /\A\xB2\x03.\x0A\x01([A0])(?:\x10[\x00-\x03])?(?:\x18[\x00-\x03])?\z/mn.match(rule)
+  return rule unless match
+
+  "\xb2\x03\x07\x0a\x01".b + match[1] + "\x10\x00\x18\x00".b
+end
+
 data = $stdin.binmode.read
 exit if data.empty?
 
@@ -42,7 +50,9 @@ until input.eof?
   field, type = read_varint(input).divmod(8)
   abort "Invalid Mozc field" if field.zero?
   skip_value(input, type)
-  if (replacement = preferences.delete(field))
+  if field == 54 && type == 2
+    output << half_width_rule(data.byteslice(start...input.pos))
+  elsif (replacement = preferences.delete(field))
     abort "Unexpected Mozc setting type" unless type.zero?
     output << replacement
   else

@@ -3,6 +3,19 @@
 require_relative "chezmoi_helper"
 
 class MozcTest < ChezmoiTestCase
+  def test_letters_and_digits_use_half_width_without_changing_symbols
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    symbols = "\xb2\x03\x07\x0a\x01~\x10\x01\x18\x02".b
+    write(target, "\xb2\x03\x07\x0a\x01A\x10\x01\x18\x02\xb2\x03\x03\x0a\x010".b + symbols)
+    chezmoi("apply", target.to_s)
+
+    assert_includes target.binread, "\xb2\x03\x07\x0a\x01A\x10\x00\x18\x00".b
+    assert_includes target.binread, "\xb2\x03\x07\x0a\x010\x10\x00\x18\x00".b
+    assert_includes target.binread, symbols
+    chezmoi("verify", target.to_s)
+  end
+
   def test_preferences_preserve_nested_data_and_punctuation
     initialize_profile("omarchy")
     target = @home / ".config/mozc/config1.db"
