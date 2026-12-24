@@ -32,12 +32,28 @@ def skip_value(input, type)
   abort "Truncated Mozc field" if input.pos > input.size
 end
 
-def half_width_rule(rule)
-  # CharacterFormRule の A（英字）と 0（数字）だけ，入力中・変換後とも HALF_WIDTH にする．
-  match = /\A\xB2\x03.\x0A\x01([A0])(?:\x10[\x00-\x03])?(?:\x18[\x00-\x03])?\z/mn.match(rule)
-  return rule unless match
+FULL_WIDTH = ["()", ".,", "。、", "・「」", "?!"].map(&:b).freeze
+HALF_WIDTH = ["A", "0", "{}[]", "\"'", ":;", "#%&@$^_|`\\", "~", "<>=+-/*"].freeze
 
-  "\xb2\x03\x07\x0a\x01".b + match[1] + "\x10\x00\x18\x00".b
+# CharacterFormRule の入力中と変換後に同じ字幅を指定する．対象グループの長さは1バイトで表せる．
+def width_rule(group, width)
+  "\xb2\x03".b << (group.bytesize + 6) << 10 << group.bytesize << group << 16 << width << 24 << width
+end
+
+def update_width(rule)
+  # 未知のフィールドを含む規則はそのまま残す．
+  return rule unless rule.match?(/\A\xb2\x03[\x00-\x7f]\x0a[\x00-\x7f]/n)
+
+  length = rule.getbyte(4)
+  group = rule.byteslice(5, length)
+  return rule unless rule.byteslice(5 + length..)&.match?(/\A(?:\x10[\x00-\x03])?(?:\x18[\x00-\x03])?\z/n)
+
+  # 日本語の補足に使う丸括弧だけを既定の括弧グループから分ける．
+  return width_rule("()", 1) + width_rule("{}[]", 0) if group == "(){}[]"
+  return width_rule(group, 1) if FULL_WIDTH.include?(group)
+  return width_rule(group, 0) if HALF_WIDTH.include?(group)
+
+  rule
 end
 
 data = $stdin.binmode.read
@@ -51,7 +67,7 @@ until input.eof?
   abort "Invalid Mozc field" if field.zero?
   skip_value(input, type)
   if field == 54 && type == 2
-    output << half_width_rule(data.byteslice(start...input.pos))
+    output << update_width(data.byteslice(start...input.pos))
   elsif (replacement = preferences.delete(field))
     abort "Unexpected Mozc setting type" unless type.zero?
     output << replacement
