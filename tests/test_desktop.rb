@@ -21,9 +21,40 @@ class DesktopTest < ChezmoiTestCase
 
       assert_equal profile == "omarchy", (@home / ".config/systemd/user/voxtype.service").exist?
       assert_equal profile == "omarchy", (@home / ".config/hyprland-mimeapps.list").exist?
+      mimeapps = (@home / ".config/mimeapps.list").read
+
+      refute_includes mimeapps, "omarchy-launch-editor.desktop"
+      assert_includes mimeapps, "x-scheme-handler/https=firefox.desktop"
       assert_equal 0o700, (@home / ".config/gh").stat.mode & 0o777
       reset_home
     end
+  end
+
+  def test_idle_service_is_replaced_only_when_the_clone_is_installed
+    initialize_profile("omarchy")
+    shell = @home / ".config/omarchy/shell.json"
+    plugin = shell.dirname / "plugins/dotfiles.idle"
+    plugin.mkpath
+    chezmoi("apply", shell.to_s)
+    initial = JSON.parse(shell.read)
+
+    refute_includes initial.fetch("disabledPlugins"), "omarchy.idle"
+    refute_includes initial.fetch("disabledPlugins"), "omarchy.notifications"
+    refute_includes initial.fetch("disabledPlugins"), "omarchy.dock"
+
+    write(plugin / "manifest.json", JSON.generate(id: "dotfiles.idle",
+      entryPoints: { service: "Service.qml" }, omarchy: { clonedFrom: "omarchy.idle" }))
+    chezmoi("apply", shell.to_s)
+
+    refute_includes JSON.parse(shell.read).fetch("disabledPlugins"), "omarchy.idle"
+
+    write(plugin / "Service.qml", "QtObject {}\n")
+    chezmoi("apply", shell.to_s)
+    installed = JSON.parse(shell.read)
+
+    assert_includes installed.fetch("plugins"), { "id" => "dotfiles.idle" }
+    assert_includes installed.fetch("disabledPlugins"), "omarchy.idle"
+    refute_includes installed.fetch("disabledPlugins"), "omarchy.notifications"
   end
 
   def test_private_and_unmanaged_app_data_survive
