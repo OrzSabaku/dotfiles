@@ -1,3 +1,29 @@
+{{- /* 外部プラグインを別途導入するまでは，自動ロックなどの標準サービスを残す． */ -}}
+{{- $restores := list -}}
+{{- $disabled := list -}}
+{{- $plugins := list -}}
+{{- $sources := dict "dotfiles.idle" "omarchy.idle" "dotfiles.notifications" "omarchy.notifications" "sabaku.dock" "omarchy.dock" -}}
+{{- range $id := list "dotfiles.idle" "dotfiles.notifications" "io.voxtype.settings" "sabaku.dock" -}}
+  {{- if eq $id "io.voxtype.settings" -}}
+    {{- $plugins = append $plugins (dict "id" $id) -}}
+    {{- continue -}}
+  {{- end -}}
+  {{- $dir := joinPath $.chezmoi.homeDir ".config/omarchy/plugins" $id -}}
+  {{- $path := joinPath $dir "manifest.json" -}}
+  {{- if not (stat $path) }}{{ continue }}{{ end -}}
+  {{- $manifest := include $path | fromJson -}}
+  {{- $service := dig "entryPoints" "service" "" $manifest -}}
+  {{- $source := index $sources $id -}}
+  {{- if or (ne $manifest.id $id) (ne (dig "omarchy" "clonedFrom" "" $manifest) $source) }}{{ continue }}{{ end -}}
+  {{- if not (and $service (stat (joinPath $dir $service))) }}{{ continue }}{{ end -}}
+  {{- $plugin := dict "id" $id -}}
+  {{- if eq $id "sabaku.dock" -}}
+    {{- $_ := set $plugin "windowMarks" true -}}
+  {{- end -}}
+  {{- $plugins = append $plugins $plugin -}}
+  {{- $restores = append $restores $id -}}
+  {{- $disabled = append $disabled $source -}}
+{{- end -}}
 {
   "bar": {
     "background": "glassy",
@@ -93,16 +119,8 @@
     },
     "position": "top"
   },
-  "cloneSourceRestores": [
-    "dotfiles.idle",
-    "dotfiles.notifications",
-    "sabaku.dock"
-  ],
-  "disabledPlugins": [
-    "omarchy.idle",
-    "omarchy.notifications",
-    "omarchy.dock"
-  ],
+  "cloneSourceRestores": {{ $restores | toPrettyJson | indent 2 | trim }},
+  "disabledPlugins": {{ $disabled | toPrettyJson | indent 2 | trim }},
   "dock": {
     "pinned": [
       "omacalc",
@@ -117,20 +135,6 @@
     "lock": 300,
     "screensaver": 150
   },
-  "plugins": [
-    {
-      "id": "dotfiles.idle"
-    },
-    {
-      "id": "dotfiles.notifications"
-    },
-    {
-      "id": "io.voxtype.settings"
-    },
-    {
-      "id": "sabaku.dock",
-      "windowMarks": true
-    }
-  ],
+  "plugins": {{ $plugins | toPrettyJson | indent 2 | trim }},
   "version": 1
 }
