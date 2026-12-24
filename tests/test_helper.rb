@@ -80,7 +80,14 @@ class RepositoryTest < Minitest::Test
     status = nil
     PTY.spawn(env, *arguments, chdir: directory) do |reader, writer, pid|
       writer.write(input)
-      loop { output << reader.readpartial(4096) }
+      loop do
+        unless IO.select([reader], nil, nil, 15)
+          Process.kill("KILL", pid)
+
+          flunk "#{arguments.first}から15秒間出力がありません．\n#{output}"
+        end
+        output << reader.readpartial(4096)
+      end
     rescue EOFError, Errno::EIO
       # PTYの終端は，LinuxではEOFの代わりにEIOになる．
     ensure
