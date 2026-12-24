@@ -16,7 +16,11 @@ class DesktopTest < ChezmoiTestCase
       assert_equal profile == "fedora", (@home / ".config/autostart/com.mitchellh.ghostty.desktop").exist?
       if profile == "omarchy"
         assert_equal 0o600, (@home / ".config/omarchy/shell.json").stat.mode & 0o777
-        assert_equal 0o755, (@home / ".config/omarchy/hooks/post-update.d/setup-agent.hook").stat.mode & 0o777
+        hooks = @home / ".config/omarchy/hooks/post-update.d"
+
+        assert_equal 0o755, (hooks / "install-voxtype.hook").stat.mode & 0o777
+        refute_predicate hooks / "setup-agent.hook", :exist?
+        refute_predicate hooks / "setup-fingerprint.hook", :exist?
       end
 
       assert_equal profile == "omarchy", (@home / ".config/systemd/user/voxtype.service").exist?
