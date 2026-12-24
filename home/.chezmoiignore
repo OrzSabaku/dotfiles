@@ -19,19 +19,16 @@
 .config/omarchy
 .config/tmux
 .config/nvim/lua/omarchy
-.config/autostart/limine-snapper-notify.desktop
 .config/autostart/org.fcitx.Fcitx5.desktop
 .config/autostart/print-applet.desktop
 .config/chromium-flags.conf
 .config/environment.d/omarchy-firefox-wayland.conf
-.config/hyprland-mimeapps.list
 .config/hyprland-preview-share-picker
 .config/imv
 .config/obsidian/user-flags.conf
 .config/systemd/user/voxtype.service
 .config/voxtype
 .config/xdg-desktop-portal/hyprland-portals.conf
-.local/share/applications/omarchy-browser.desktop
 .local/share/dbus-1/services/org.fcitx.Fcitx5.service
 {{ else }}
 .config/autostart/com.mitchellh.ghostty.desktop

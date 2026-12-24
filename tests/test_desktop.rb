@@ -16,11 +16,14 @@ class DesktopTest < ChezmoiTestCase
       assert_equal profile == "fedora", (@home / ".config/autostart/com.mitchellh.ghostty.desktop").exist?
       if profile == "omarchy"
         assert_equal 0o600, (@home / ".config/omarchy/shell.json").stat.mode & 0o777
-        assert_equal 0o755, (@home / ".config/omarchy/hooks/post-update.d/setup-agent.hook").stat.mode & 0o777
+        hooks = @home / ".config/omarchy/hooks/post-update.d"
+
+        assert_equal 0o755, (hooks / "install-voxtype.hook").stat.mode & 0o777
+        refute_predicate hooks / "setup-agent.hook", :exist?
+        refute_predicate hooks / "setup-fingerprint.hook", :exist?
       end
 
       assert_equal profile == "omarchy", (@home / ".config/systemd/user/voxtype.service").exist?
-      assert_equal profile == "omarchy", (@home / ".config/hyprland-mimeapps.list").exist?
       mimeapps = (@home / ".config/mimeapps.list").read
 
       refute_includes mimeapps, "omarchy-launch-editor.desktop"
@@ -61,7 +64,9 @@ class DesktopTest < ChezmoiTestCase
     initialize_encrypted_profile("omarchy")
     names = %w[.config/mozc/user_dictionary.db
       .config/fcitx5/conf/cached_layouts .config/fcitx5/config.bak
-      .local/share/fcitx5/clipboard/data .config/omarchy/plugins/custom/data]
+      .local/share/fcitx5/clipboard/data .config/omarchy/plugins/custom/data
+      .config/hyprland-mimeapps.list .local/share/applications/omarchy-browser.desktop
+      .config/autostart/limine-snapper-notify.desktop]
     names.each { |name| write(@home / name, "local data\n") }
     chezmoi("apply")
 
