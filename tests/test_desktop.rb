@@ -21,6 +21,10 @@ class DesktopTest < ChezmoiTestCase
 
       assert_equal profile == "omarchy", (@home / ".config/systemd/user/voxtype.service").exist?
       assert_equal profile == "omarchy", (@home / ".config/hyprland-mimeapps.list").exist?
+      mimeapps = (@home / ".config/mimeapps.list").read
+
+      refute_includes mimeapps, "omarchy-launch-editor.desktop"
+      assert_includes mimeapps, "x-scheme-handler/https=firefox.desktop"
       assert_equal 0o700, (@home / ".config/gh").stat.mode & 0o777
       reset_home
     end
