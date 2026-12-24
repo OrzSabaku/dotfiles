@@ -1,0 +1,129 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "stringio"
+
+# Mozc src/protocol/config.proto．タグと値を含む完全なフィールドを指定する．
+preferences = {
+  47 => "\xf8\x02\x02".b, # space_character_form: FUNDAMENTAL_HALF_WIDTH
+  110 => "\xf0\x06\x05".b, # suggestions_size
+}
+
+def read_varint(input)
+  value = 0
+  10.times do |i|
+    byte = input.readbyte
+    value |= (byte & 127) << (7 * i)
+    return value if byte < 128
+  end
+  abort "Invalid Mozc varint"
+end
+
+def skip_value(input, type)
+  case type
+  when 0 then return read_varint(input)
+  when 1 then input.pos += 8
+  when 2
+    length = read_varint(input)
+    input.pos += length
+  when 5 then input.pos += 4
+  else abort "Unsupported Mozc field type"
+  end
+  abort "Truncated Mozc field" if input.pos > input.size
+end
+
+FULL_WIDTH = ["()", ".,", "。、", "・「」", "?!"].freeze
+HALF_WIDTH = ["A", "0", "{}[]", "\"'", ":;", "#%&@$^_|`\\", "~", "<>=+-/*"].freeze
+
+# CharacterFormRule の入力中と変換後に同じ字幅を指定する．対象グループの長さは1バイトで表せる．
+def width_rule(group, width)
+  "\xb2\x03".b << (group.bytesize + 6) << 10 << group.bytesize << group.b << 16 << width << 24 << width
+end
+
+def update_width(rule, missing)
+  # 未知のフィールドを含む規則はそのまま残す．
+  return rule unless rule.match?(/\A\xb2\x03[\x00-\x7f]\x0a[\x00-\x7f]/n)
+
+  length = rule.getbyte(4)
+  group = rule.byteslice(5, length).force_encoding("UTF-8")
+  return rule unless group.valid_encoding?
+
+  # 独自に分割された記号を後から標準グループで上書きしない．
+  missing.delete_if { |key, _| key.chars.intersect?(group.chars) }
+  return rule unless rule.byteslice(5 + length..)&.match?(/\A(?:\x10[\x00-\x03])?(?:\x18[\x00-\x03])?\z/n)
+
+  # 日本語の補足に使う丸括弧だけを既定の括弧グループから分ける．
+  return width_rule("()", 1) + width_rule("{}[]", 0) if group == "(){}[]"
+  return width_rule(group, 1) if FULL_WIDTH.include?(group)
+  return width_rule(group, 0) if HALF_WIDTH.include?(group)
+
+  rule
+end
+
+# Mozc は独自表で標準表を置き換える．既存の独自規則があればそちらを優先する．
+# 標準表は google/mozc src/data/preedit/romanji-hiragana.tsv（同梱の LICENSE 参照）．
+DEFAULT_ROMAJI = <<'TSV'.b
+{{ include ".chezmoitemplates/common/romanji-hiragana.tsv" -}}
+TSV
+
+def roman_table(table)
+  table = DEFAULT_ROMAJI.dup if table.empty?
+  keys = table.each_line.map { |line| line.partition("\t").first }
+  # 数学記号は XCompose にまとめ，日本語の括弧と注記だけを追加する．
+  { "z{" => "【", "z}" => "】", "z<" => "〈", "z>" => "〉", "z@" => "※" }.each do |key, symbol|
+    next if keys.include?(key)
+
+    table << "\n" unless table.end_with?("\n")
+    table << "#{key}\t#{symbol}\n".b
+  end
+
+  field = "\xda\x02".b # custom_roman_table (43)
+  length = table.bytesize
+  while length >= 128
+    field << (128 | (length & 127))
+    length >>= 7
+  end
+  field << length << table
+end
+
+data = $stdin.binmode.read
+exit if data.empty?
+
+input = StringIO.new(data)
+output = +"".b
+romaji = true # preedit_method を省略した場合の既定値は ROMAN．
+has_table = false
+missing = FULL_WIDTH.to_h { |group| [group, 1] }.merge(HALF_WIDTH.to_h { |group| [group, 0] })
+has_width_rules = false
+until input.eof?
+  start = input.pos
+  field, type = read_varint(input).divmod(8)
+  abort "Invalid Mozc field" if field.zero?
+  if field == 43 && type == 2
+    length = read_varint(input)
+    abort "Truncated Mozc table" if length > input.size - input.pos
+    output << roman_table(input.read(length))
+    has_table = true
+    next
+  end
+  if field == 40 && type.zero?
+    romaji = read_varint(input).zero?
+  else
+    skip_value(input, type)
+  end
+  if field == 54 && type == 2
+    has_width_rules = true
+    output << update_width(data.byteslice(start...input.pos), missing)
+  elsif (replacement = preferences.delete(field))
+    abort "Unexpected Mozc setting type" unless type.zero?
+    output << replacement
+  else
+    output << data.byteslice(start...input.pos)
+  end
+end
+output << preferences.values.join
+# 独自規則が1件でもあると Mozc の既定規則が使われなくなるため，カタカナの既定値も保つ．
+output << width_rule("ア", 1) unless has_width_rules
+missing.each { |group, width| output << width_rule(group, width) }
+output << roman_table("".b) if romaji && !has_table
+$stdout.binmode.write(output)
