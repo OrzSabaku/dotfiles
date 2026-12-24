@@ -65,7 +65,8 @@ class DesktopTest < ChezmoiTestCase
     names = %w[.config/mozc/user_dictionary.db
       .config/fcitx5/conf/cached_layouts .config/fcitx5/config.bak
       .local/share/fcitx5/clipboard/data .config/omarchy/plugins/custom/data
-      .config/hyprland-mimeapps.list .local/share/applications/omarchy-browser.desktop]
+      .config/hyprland-mimeapps.list .local/share/applications/omarchy-browser.desktop
+      .config/autostart/limine-snapper-notify.desktop]
     names.each { |name| write(@home / name, "local data\n") }
     chezmoi("apply")
 
