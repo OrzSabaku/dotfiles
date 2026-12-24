@@ -17,4 +17,4 @@ mise run --skip-tools nvim-experiment -- path/to/file
 
 ## そのほかの記録
 
-- `vimrc`・`zprofile.zsh`: 旧Vim設定と歓迎画面用Zprofileの記録です．実環境には導入しません．
+- `.vimrc`・`.zprofile`: 旧Vim設定と歓迎画面用Zprofileの記録です．実環境には導入しません．
