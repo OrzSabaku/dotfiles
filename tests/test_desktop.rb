@@ -24,7 +24,6 @@ class DesktopTest < ChezmoiTestCase
       end
 
       assert_equal profile == "omarchy", (@home / ".config/systemd/user/voxtype.service").exist?
-      assert_equal profile == "omarchy", (@home / ".config/hyprland-mimeapps.list").exist?
       mimeapps = (@home / ".config/mimeapps.list").read
 
       refute_includes mimeapps, "omarchy-launch-editor.desktop"
@@ -65,7 +64,8 @@ class DesktopTest < ChezmoiTestCase
     initialize_encrypted_profile("omarchy")
     names = %w[.config/mozc/user_dictionary.db
       .config/fcitx5/conf/cached_layouts .config/fcitx5/config.bak
-      .local/share/fcitx5/clipboard/data .config/omarchy/plugins/custom/data]
+      .local/share/fcitx5/clipboard/data .config/omarchy/plugins/custom/data
+      .config/hyprland-mimeapps.list .local/share/applications/omarchy-browser.desktop]
     names.each { |name| write(@home / name, "local data\n") }
     chezmoi("apply")
 
