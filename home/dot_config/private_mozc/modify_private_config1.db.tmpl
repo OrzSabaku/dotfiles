@@ -87,7 +87,7 @@ exit if data.empty?
 
 input = StringIO.new(data)
 output = +"".b
-romaji = false
+romaji = true # preedit_method を省略した場合の既定値は ROMAN．
 has_table = false
 until input.eof?
   start = input.pos

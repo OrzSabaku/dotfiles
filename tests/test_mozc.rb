@@ -3,6 +3,26 @@
 require_relative "chezmoi_helper"
 
 class MozcTest < ChezmoiTestCase
+  def test_omitted_input_method_defaults_to_romaji
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    write(target, "\xe8\x02\x01".b)
+    chezmoi("apply", target.to_s)
+
+    assert_includes target.binread, "ka\tか\n".b
+    assert_includes target.binread, "z@\t※\n".b
+    chezmoi("verify", target.to_s)
+  end
+
+  def test_kana_does_not_gain_a_romaji_table
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    write(target, "\xc0\x02\x01".b)
+    chezmoi("apply", target.to_s)
+
+    refute_includes target.binread, "\xda\x02".b
+  end
+
   def test_romaji_keeps_standard_kana_and_arrows_alongside_japanese_symbols
     initialize_profile("omarchy")
     target = @home / ".config/mozc/config1.db"
@@ -61,7 +81,9 @@ class MozcTest < ChezmoiTestCase
     write(target, other + "\xf8\x02\x00".b)
     chezmoi("apply", target.to_s)
 
-    assert_equal other + "\xf8\x02\x02\xf0\x06\x05".b, target.binread
+    assert_includes target.binread, other
+    assert_includes target.binread, "\xf8\x02\x02".b
+    assert_includes target.binread, "\xf0\x06\x05".b
     assert_equal 0o600, target.stat.mode & 0o777
     chezmoi("verify", target.to_s)
   end
