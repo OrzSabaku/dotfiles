@@ -3,6 +3,36 @@
 require_relative "test_helper"
 
 class NvimFcitxTest < RepositoryTest
+  def test_focus_loss_cancels_pending_switches_until_focus_returns
+    nvim = resolve_command("nvim")
+    skip "Neovim is required" unless nvim
+    @env["SSH_CONNECTION"] = nil
+    tool("fcitx5-remote", "")
+    script = write(@root / "focus.lua", <<~'LUA')
+      local events = {}
+      vim.system = function()
+        table.insert(events, "start")
+        return {
+          is_closing = function() return false end,
+          kill = function() table.insert(events, "cancel") end,
+        }
+      end
+      dofile("home/dot_config/nvim/lua/config/autocmds.lua")
+      local function edit()
+        vim.api.nvim_feedkeys(vim.keycode("ix<Esc>"), "nx", false)
+      end
+      edit()
+      vim.cmd("doautocmd FocusLost")
+      edit()
+      vim.cmd("doautocmd FocusGained")
+      edit()
+      vim.fn.writefile(events, vim.env.HOME .. "/events")
+    LUA
+    checked_command(nvim, "--headless", "-u", "NONE", "-i", "NONE", "-l", script.to_s)
+
+    assert_equal ["start", "cancel", "start"], (@home / "events").read.lines(chomp: true)
+  end
+
   def test_returning_from_text_input_disables_ime_but_deleting_does_not
     nvim = resolve_command("nvim")
     skip "Neovim is required" unless nvim
