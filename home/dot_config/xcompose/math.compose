@@ -30,3 +30,7 @@
 <Multi_key> <M> <u> : "∪"
 <Multi_key> <M> <n> : "∩"
 <Multi_key> <M> <0> : "∅"
+
+# Logic
+<Multi_key> <M> <asciicircum> : "∧"
+<Multi_key> <M> <V> : "∨"
