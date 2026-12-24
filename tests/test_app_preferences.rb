@@ -49,12 +49,11 @@ class AppPreferencesTest < ChezmoiTestCase
     assert_empty chezmoi("diff")
   end
 
-  def test_opencode_overlays_preserve_local_files_and_resolve_from_mise
+  def test_opencode_uses_global_v2_config_and_preserves_local_files
     %w[omarchy fedora].each do |profile|
       initialize_encrypted_profile(profile)
       originals = {
-        "AGENTS.md" => "# Local instructions\n",
-        "opencode.json" => "{\n// local model\n\"model\": \"local/model\",\n}\n",
+        "plugins/local.js" => "// local plugin\n",
         "tui.json" => '{"theme":"local-theme","keybinds":{"leader":"ctrl+x"}}',
         "cli.json" => '{"plugins":["./generated-plugin"]}',
         "auth.json" => '{"token":"private-token"}',
@@ -70,18 +69,15 @@ class AppPreferencesTest < ChezmoiTestCase
         assert_equal content, file.read
         assert_equal 0o600, file.stat.mode & 0o777
       end
-      env = parse_toml((@home / ".config/mise/conf.d/opencode.toml").read).fetch("env")
-      %w[OPENCODE_CONFIG OPENCODE_TUI_CONFIG].each do |key|
-        file = Pathname.new(env.fetch(key))
+      directory = @home / ".config/opencode"
+      config = JSON.parse((directory / "opencode.json").read)
+      servers = config.fetch("mcp").fetch("servers")
 
-        assert file.to_s.start_with?((@home / ".config/dotfiles/opencode/").to_s)
-        assert_kind_of Hash, JSON.parse(file.read)
-      end
-      instructions = JSON.parse(File.read(env.fetch("OPENCODE_CONFIG"))).fetch("instructions")
-      shared_rules = @home / ".config/dotfiles/opencode/AGENTS.md"
-
-      assert_includes instructions, shared_rules.to_s
-      assert_includes shared_rules.read, "XDG Base Directory Specification"
+      assert_equal [(@home / ".atuin/bin/atuin").to_s, "mcp"], servers.fetch("atuin").fetch("command")
+      assert_equal "remote", servers.fetch("context7").fetch("type")
+      assert_includes (directory / "AGENTS.md").read, "XDG Base Directory Specification"
+      refute_predicate @home / ".config/dotfiles/opencode", :exist?
+      refute_predicate @home / ".config/mise/conf.d/opencode.toml", :exist?
       assert_empty chezmoi("diff")
       reset_home
     end

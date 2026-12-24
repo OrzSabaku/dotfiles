@@ -42,7 +42,7 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
   - ツール一覧・設定は `.chezmoitemplates/common/config/mise/config.toml` に集約し，OS別の断片や手書きの除外一覧を持ちません．
   - `[runtimes]` は常にmise管理です．Omarchy標準CLIは `expac` のローカルProvides情報から `[bootstrap.packages]` へ振り分けます．`chezmoi apply` や `mise install` からOSパッケージを自動導入せず，更新もOmarchyに任せます．
 - **ツールの更新**: 普段使うツールは `gh`・`chezmoi` も含めて `latest` を指定し，miseで直接更新します．CIのテスト用バージョンは別に管理します．
-- **OpenCode 1.x**: `~/.config/dotfiles/opencode/` に管理設定を分離し，miseの環境変数経由で標準マージします．既存のユーザー設定や認証情報は編集しないでください．
+- **OpenCode V2**: `~/.config/opencode/` の `AGENTS.md` と `opencode.json` だけを管理します．初回適用前に既存の指示や設定との差分を確認してください．`cli.json`，プラグイン，認証情報は管理対象外です．
 - **Neovim・実験用設定**: 通常の `nvim` は共通LazyVimとし，Omarchy側にはテーマ一覧・再読み込みだけを追加します．実験用設定は `experiments/` に置き，通常導入へ含めません（旧 `nvim-personal` のリンク・関数は復活させないでください）．
 
 ## 安全に変更する
