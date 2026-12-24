@@ -70,7 +70,3 @@ registry_floating = true
 # スタンドアロン版miseへ切り替えた場合にも効くよう，記述自体は残す．
 [settings.self_update]
 auto = true
-
-# /etc/mise/conf.d/omarchy.tomlを上書き（危険）
-[settings.upgrade]
-auto_prune = true
