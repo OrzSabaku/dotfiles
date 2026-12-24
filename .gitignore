@@ -47,6 +47,8 @@ home/dot_config/chezmoi/private_readonly_key.txt
 **/private_dot_git-credentials
 **/dot_ssh/**
 home/dot_config/mozc/
+home/dot_config/private_mozc/**
+!home/dot_config/private_mozc/modify_private_config1.db
 home/dot_config/fcitx5/**
 !home/dot_config/fcitx5/private_config
 !home/dot_config/fcitx5/private_profile

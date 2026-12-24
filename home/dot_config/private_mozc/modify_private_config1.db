@@ -1,0 +1,53 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "stringio"
+
+# Mozc src/protocol/config.proto．タグと値を含む完全なフィールドを指定する．
+preferences = {
+  47 => "\xf8\x02\x02".b, # space_character_form: FUNDAMENTAL_HALF_WIDTH
+  110 => "\xf0\x06\x05".b, # suggestions_size
+}
+
+def read_varint(input)
+  value = 0
+  10.times do |i|
+    byte = input.readbyte
+    value |= (byte & 127) << (7 * i)
+    return value if byte < 128
+  end
+  abort "Invalid Mozc varint"
+end
+
+def skip_value(input, type)
+  case type
+  when 0 then return read_varint(input)
+  when 1 then input.pos += 8
+  when 2
+    length = read_varint(input)
+    input.pos += length
+  when 5 then input.pos += 4
+  else abort "Unsupported Mozc field type"
+  end
+  abort "Truncated Mozc field" if input.pos > input.size
+end
+
+data = $stdin.binmode.read
+exit if data.empty?
+
+input = StringIO.new(data)
+output = +"".b
+until input.eof?
+  start = input.pos
+  field, type = read_varint(input).divmod(8)
+  abort "Invalid Mozc field" if field.zero?
+  skip_value(input, type)
+  if (replacement = preferences.delete(field))
+    abort "Unexpected Mozc setting type" unless type.zero?
+    output << replacement
+  else
+    output << data.byteslice(start...input.pos)
+  end
+end
+output << preferences.values.join
+$stdout.binmode.write(output)
