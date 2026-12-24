@@ -32,20 +32,24 @@ def skip_value(input, type)
   abort "Truncated Mozc field" if input.pos > input.size
 end
 
-FULL_WIDTH = ["()", ".,", "。、", "・「」", "?!"].map(&:b).freeze
+FULL_WIDTH = ["()", ".,", "。、", "・「」", "?!"].freeze
 HALF_WIDTH = ["A", "0", "{}[]", "\"'", ":;", "#%&@$^_|`\\", "~", "<>=+-/*"].freeze
 
 # CharacterFormRule の入力中と変換後に同じ字幅を指定する．対象グループの長さは1バイトで表せる．
 def width_rule(group, width)
-  "\xb2\x03".b << (group.bytesize + 6) << 10 << group.bytesize << group << 16 << width << 24 << width
+  "\xb2\x03".b << (group.bytesize + 6) << 10 << group.bytesize << group.b << 16 << width << 24 << width
 end
 
-def update_width(rule)
+def update_width(rule, missing)
   # 未知のフィールドを含む規則はそのまま残す．
   return rule unless rule.match?(/\A\xb2\x03[\x00-\x7f]\x0a[\x00-\x7f]/n)
 
   length = rule.getbyte(4)
-  group = rule.byteslice(5, length)
+  group = rule.byteslice(5, length).force_encoding("UTF-8")
+  return rule unless group.valid_encoding?
+
+  # 独自に分割された記号を後から標準グループで上書きしない．
+  missing.delete_if { |key, _| key.chars.intersect?(group.chars) }
   return rule unless rule.byteslice(5 + length..)&.match?(/\A(?:\x10[\x00-\x03])?(?:\x18[\x00-\x03])?\z/n)
 
   # 日本語の補足に使う丸括弧だけを既定の括弧グループから分ける．
@@ -89,6 +93,8 @@ input = StringIO.new(data)
 output = +"".b
 romaji = true # preedit_method を省略した場合の既定値は ROMAN．
 has_table = false
+missing = FULL_WIDTH.to_h { |group| [group, 1] }.merge(HALF_WIDTH.to_h { |group| [group, 0] })
+has_width_rules = false
 until input.eof?
   start = input.pos
   field, type = read_varint(input).divmod(8)
@@ -106,7 +112,8 @@ until input.eof?
     skip_value(input, type)
   end
   if field == 54 && type == 2
-    output << update_width(data.byteslice(start...input.pos))
+    has_width_rules = true
+    output << update_width(data.byteslice(start...input.pos), missing)
   elsif (replacement = preferences.delete(field))
     abort "Unexpected Mozc setting type" unless type.zero?
     output << replacement
@@ -115,5 +122,8 @@ until input.eof?
   end
 end
 output << preferences.values.join
+# 独自規則が1件でもあると Mozc の既定規則が使われなくなるため，カタカナの既定値も保つ．
+output << width_rule("ア", 1) unless has_width_rules
+missing.each { |group, width| output << width_rule(group, width) }
 output << roman_table("".b) if romaji && !has_table
 $stdout.binmode.write(output)

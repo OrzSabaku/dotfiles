@@ -3,6 +3,30 @@
 require_relative "chezmoi_helper"
 
 class MozcTest < ChezmoiTestCase
+  def test_missing_width_rules_keep_katakana_full_width_and_ascii_half_width
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    write(target, "\xc0\x02\x01".b)
+    chezmoi("apply", target.to_s)
+
+    assert_includes target.binread, "\xb2\x03\x09\x0a\x03ア\x10\x01\x18\x01".b
+    assert_includes target.binread, "\xb2\x03\x07\x0a\x01A\x10\x00\x18\x00".b
+    chezmoi("verify", target.to_s)
+  end
+
+  def test_missing_groups_are_added_without_overriding_custom_groups
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    custom = "\xb2\x03\x07\x0a\x01?\x10\x00\x18\x00".b
+    write(target, custom)
+    chezmoi("apply", target.to_s)
+
+    assert_includes target.binread, custom
+    refute_includes target.binread, "\x0a\x02?!".b
+    assert_includes target.binread, "\xb2\x03\x07\x0a\x010\x10\x00\x18\x00".b
+    chezmoi("verify", target.to_s)
+  end
+
   def test_omitted_input_method_defaults_to_romaji
     initialize_profile("omarchy")
     target = @home / ".config/mozc/config1.db"
