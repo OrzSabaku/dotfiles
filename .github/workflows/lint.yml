@@ -1,0 +1,40 @@
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v3
+        with:
+          tool_versions: |
+            actionlint 1.7.12
+            shellcheck 0.12.0
+
+      - name: Check GitHub Actions workflows
+        run: actionlint
+
+      - name: Check shell scripts and hooks
+        shell: bash
+        run: |
+          git ls-files -z -- '*.sh' 'home/dot_config/omarchy/hooks/*/*.hook' \
+            'home/dot_config/omarchy/hooks/*/*.sample' | xargs -0 -r shellcheck
+
+      - name: Check Bash startup files
+        run: |
+          shellcheck -s bash home/.chezmoitemplates/common/.bashrc
+          # source先はchezmoiで配置したホームにあるため，原本からは追跡できない．
+          shellcheck -s bash -e SC1090 home/dot_bash_profile
+          shellcheck -s bash -e SC1091 home/dot_bashrc
