@@ -64,9 +64,9 @@ github = "zsh-users/zsh-autosuggestions"
 [plugins.fast-syntax-highlighting]
 github = "zdharma-continuum/fast-syntax-highlighting"
 
-# 履歴キーバインドはfzfやウィジェットを包むプラグインの初期化後に設定する．
+# Atuinで履歴を記録し，Ctrl+Rはfzf，矢印キーはZshの設定を維持する．
 [plugins.atuin]
 inline = '''
 [[ -r "$HOME/.atuin/bin/env" ]] && source "$HOME/.atuin/bin/env"
-if (( $+commands[atuin] )); then eval "$(atuin init zsh)"; fi
+if (( $+commands[atuin] )); then eval "$(ATUIN_NOBIND=true atuin init zsh)"; fi
 '''
