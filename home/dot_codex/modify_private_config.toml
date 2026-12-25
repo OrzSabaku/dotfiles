@@ -6,8 +6,8 @@
 {{- $config = setValueAtPath (list "default_permissions") "workspace-git" $config -}}
 {{- $config = setValueAtPath (list "permissions" "workspace-git" "extends") ":workspace" $config -}}
 {{- $config = setValueAtPath (list "permissions" "workspace-git" "filesystem" ":workspace_roots" ".git") "write" $config -}}
-{{- $config = setValueAtPath (list "model") "gpt-6.1-sol" $config -}}
-{{- $config = setValueAtPath (list "model_reasoning_effort") "medium" $config -}}
+{{- $config = setValueAtPath (list "model") "gpt-6.3-astra" $config -}}
+{{- $config = setValueAtPath (list "model_reasoning_effort") "persistent" $config -}}
 {{- $config = setValueAtPath (list "tui" "theme") "two-dark" $config -}}
 {{- $config = setValueAtPath (list "desktop" "followUpQueueMode") "steer" $config -}}
 {{- $config = setValueAtPath (list "desktop" "conversationDetailMode") "STEPS_PROSE" $config -}}
