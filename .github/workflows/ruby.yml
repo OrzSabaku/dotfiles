@@ -27,7 +27,7 @@ jobs:
       - uses: jdx/mise-action@v3
         with:
           tool_versions: |
-            chezmoi 2.74.1
+            chezmoi 2.75.0
             sheldon 0.8.5
 
       - name: Install test dependencies

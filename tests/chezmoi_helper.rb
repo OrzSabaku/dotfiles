@@ -32,12 +32,9 @@ class ChezmoiTestCase < RepositoryTest
     initialize_profile(profile)
     identity = @home / ".config/chezmoi/key.txt"
     identity.parent.mkpath
-    # chezmoi 2.75では耐量子鍵が既定になり，従来の --pq は指定できない．
-    keygen = [CHEZMOI, "age-keygen"]
-    keygen << "--pq" if checked_command(*keygen, "--help").include?("--pq")
     %w[omarchy fedora].each do |recipient_profile|
       key = recipient_profile == profile ? identity : @root / "other-identity.txt"
-      checked_command(*keygen, "--output", key.to_s)
+      checked_command(CHEZMOI, "age-keygen", "--output", key.to_s)
       recipient = key.read.match(/public key: (\S+)/)[1]
       name = "recipients-#{recipient_profile}.txt"
       write(identity.dirname / name, "#{recipient}\n")
