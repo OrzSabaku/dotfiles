@@ -8,7 +8,13 @@ BarWidget {
   visible: false
 
   readonly property bool sessionLocked: !!(bar && bar.sessionLocked)
-  onSessionLockedChanged: {
+
+  function deactivateFcitxIfLocked() {
     if (sessionLocked) Quickshell.execDetached(["fcitx5-remote", "-c"])
   }
+
+  onSessionLockedChanged: deactivateFcitxIfLocked()
+
+  // 生成時点で既にロック済みだと変化通知が来ないため，初期状態も判定する．
+  Component.onCompleted: deactivateFcitxIfLocked()
 }
