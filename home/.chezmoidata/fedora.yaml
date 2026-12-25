@@ -1,4 +1,4 @@
-# Fedora用セットアップの入力データ．setup-packages.rb.tmplから参照する．
+# setup-repositories.rb.tmplで準備する外部リポジトリ．COPRはmiseで管理する．
 # 標準リポジトリはOSに任せる．URL内の $releasever / $basearch はDNFが展開する．
 fedora:
   repositories:
@@ -9,9 +9,6 @@ fedora:
       additional_enabled:
         - rpmfusion-nonfree-nvidia-driver
         - rpmfusion-nonfree-steam
-    copr:
-      - phracek/PyCharm
-      - scottames/ghostty
     vendors:
       charm:
         baseurl: https://repo.charm.sh/yum/
@@ -21,9 +18,6 @@ fedora:
         # アプリ導入時に配置された鍵．別端末では公式の導入手順で取得する．
         gpgkey: file:///etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc
         repo_gpgcheck: true
-      gh-cli:
-        baseurl: https://cli.github.com/packages/rpm
-        gpgkey: https://cli.github.com/packages/githubcli-archive-keyring.asc
       google-chrome:
         baseurl: https://dl.google.com/linux/chrome/rpm/stable/x86_64
         gpgkey: https://dl.google.com/linux/linux_signing_key.pub
@@ -41,41 +35,3 @@ fedora:
         baseurl: https://packages.microsoft.com/yumrepos/vscode
         gpgkey: https://packages.microsoft.com/keys/microsoft.asc
     # 上記vendorはすべて現在enabled=1，gpgcheck=1．
-
-  # 再導入したいパッケージの初期リスト．インストール済み全件のスナップショットではない．
-  # miseのツール一覧は .chezmoitemplates/fedora/config/mise/config.toml に集約する．
-  packages:
-    desktop:
-      - dconf
-      - gnome-tweaks
-      - ibus-mozc
-      - ibm-plex-mono-fonts
-      - cascadia-code-fonts
-      - jetbrains-mono-fonts-all
-    applications:
-      - audacity
-      - blender
-      - chatgpt
-      - code
-      - discord
-      - firefox
-      - ghostty
-      - gimp
-      - google-chrome-canary
-      - mpv
-      - steam
-      - teams-for-linux
-      - thunderbird
-      - unityhub
-    command_line:
-      - btop
-      - fastfetch
-      - gh
-      - git
-      - git-lfs
-      - htop
-      - podman
-      - podman-compose
-      - rclone
-      - toilet
-      - zsh
