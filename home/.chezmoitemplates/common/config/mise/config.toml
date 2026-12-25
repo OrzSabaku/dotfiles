@@ -51,6 +51,67 @@ ruby = "latest"
 typst = "latest"
 
 # Fedoraでのみ出力する．Omarchyでは標準CLIからbootstrapを生成する．
+[bootstrap.files."/etc/yum.repos.d/vscode.repo"]
+phase = "pre-packages"
+content = '''
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
+enabled=1
+autorefresh=1
+type=rpm-md
+gpgcheck=1
+gpgkey=https://packages.microsoft.com/keys/microsoft.asc
+'''
+
+[bootstrap.files."/etc/yum.repos.d/teams-for-linux.repo"]
+phase = "pre-packages"
+content = '''
+[teams-for-linux]
+name=Repo for the unofficial Teams for Linux package
+baseurl=https://repo.teamsforlinux.de/rpm/
+enabled=1
+gpgcheck=1
+gpgkey=https://repo.teamsforlinux.de/teams-for-linux.asc
+'''
+
+[bootstrap.files."/etc/yum.repos.d/unityhub.repo"]
+phase = "pre-packages"
+content = '''
+[unityhub]
+name=Unity Hub
+baseurl=https://hub.unity3d.com/linux/repos/rpm/stable
+enabled=1
+gpgcheck=1
+gpgkey=https://hub.unity3d.com/linux/repos/rpm/stable/repodata/repomd.xml.key
+repo_gpgcheck=1
+'''
+
+# RPMが所有する.repoは直接書き換えない．Canaryもgoogle-chromeから取得できる．
+[bootstrap.hooks]
+pre-packages = '''
+set -eu
+release=$(rpm -E %fedora)
+case "$release" in
+  ''|*[!0-9]*) echo "Cannot determine Fedora release" >&2; exit 1 ;;
+esac
+
+if ! rpm -q --quiet fedora-workstation-repositories dnf5-plugins; then
+  sudo dnf install fedora-workstation-repositories dnf5-plugins
+fi
+for kind in free nonfree; do
+  if ! rpm -q --quiet "rpmfusion-$kind-release"; then
+    sudo dnf install "https://mirrors.rpmfusion.org/$kind/fedora/rpmfusion-$kind-release-$release.noarch.rpm"
+  fi
+done
+enabled=$(dnf repo list --enabled)
+for repo in google-chrome rpmfusion-free rpmfusion-nonfree; do
+  if ! printf '%s\n' "$enabled" | grep -Eq "^$repo([[:space:]]|$)"; then
+    sudo dnf config-manager enable "$repo"
+  fi
+done
+'''
+
 [bootstrap.dnf.repos]
 pycharm = { copr = "phracek/PyCharm" }
 ghostty = { copr = "scottames/ghostty" }
@@ -67,7 +128,6 @@ ghostty = { copr = "scottames/ghostty" }
 # アプリケーション
 "dnf:audacity" = "latest"
 "dnf:blender" = "latest"
-"dnf:chatgpt" = "latest"
 "dnf:code" = "latest"
 "dnf:discord" = "latest"
 "dnf:firefox" = "latest"
