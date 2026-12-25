@@ -5,7 +5,8 @@
     "servers": {
       "atuin": {
         "type": "local",
-        "command": [{{ joinPath .chezmoi.homeDir ".atuin/bin/atuin" | toJson }}, "mcp"]
+        "command": ["mise", "exec", "--", "atuin", "mcp"],
+        "environment": { "MISE_EXEC_AUTO_INSTALL": "false" }
       },
       "context7": {
         "type": "remote",

@@ -73,7 +73,7 @@ class AppPreferencesTest < ChezmoiTestCase
       config = JSON.parse((directory / "opencode.json").read)
       servers = config.fetch("mcp").fetch("servers")
 
-      assert_equal [(@home / ".atuin/bin/atuin").to_s, "mcp"], servers.fetch("atuin").fetch("command")
+      assert_equal %w[mise exec -- atuin mcp], servers.fetch("atuin").fetch("command")
       assert_equal "remote", servers.fetch("context7").fetch("type")
       assert_includes (directory / "AGENTS.md").read, "XDG Base Directory Specification"
       refute_predicate @home / ".config/dotfiles/opencode", :exist?
