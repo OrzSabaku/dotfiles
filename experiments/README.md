@@ -9,7 +9,7 @@ mise run --skip-tools nvim-experiment
 mise run --skip-tools nvim-experiment -- path/to/file
 ```
 
-- Neovim 0.12系を想定しています．初回起動時は `vim.pack.add()` がプラグインを取得します．
+- Neovim 0.12系を想定しています．起動後に `:edit $MYVIMRC` で実験用の `init.lua` を開けます．
 - `--skip-tools` で起動時のツール自動導入を抑えます．
 - chezmoiで配置したグローバルタスクを使うため，どのディレクトリからでも呼び出せます．相対パスは呼び出し元を基準にし，管理元を移動した場合は `chezmoi apply` でタスクの参照先を更新します．
 - Neovimへ引数を渡す場合は，miseの引数と区別するためタスク名の後に `--` を置きます．
