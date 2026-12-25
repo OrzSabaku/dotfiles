@@ -5,7 +5,7 @@
 {{ template "common/general-guidelines.md" . }}
 ## 設定変更の管理
 
-ホーム内の設定を変更するときは，/home/sabaku/.local/share/chezmoi にある原本を編集し，chezmoi apply で反映してください．配置先のファイルを直接編集しないでください．
+ホーム内の設定を変更するときは，`chezmoi source-path` で原本の場所を確認してください．配置先のファイルは直接編集せず，原本を編集して `chezmoi apply` で反映してください．
 
 <!-- context7 -->
 ## Context7
