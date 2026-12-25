@@ -16,6 +16,10 @@ class PackagesTest < ChezmoiTestCase
       runtime = "7.8"
       [settings]
       experimental = true
+      [bootstrap.packages]
+      "dnf:terminal" = "latest"
+      [bootstrap.dnf.repos]
+      terminal = { copr = "owner/terminal" }
     TOML
     tool("cat", 'puts "standard\nvirtual-editor # default editor\nruntime\n"')
     tool("expac", 'puts "editor virtual-editor=5.6"')
@@ -28,6 +32,7 @@ class PackagesTest < ChezmoiTestCase
           "runtime" => "7.8" }, config.fetch("tools"))
         assert_equal({ "pacman:standard" => "latest", "pacman:virtual-editor" => "latest" },
           config.dig("bootstrap", "packages"))
+        refute config.fetch("bootstrap").key?("dnf")
         # 標準一覧から外れたCLIは，ハードコードした除外一覧に残らない．
         tool("cat", 'puts "runtime"')
         changed = parse_toml(chezmoi("execute-template", template, source: source))
@@ -38,7 +43,8 @@ class PackagesTest < ChezmoiTestCase
       else
         assert_equal({ "standard" => "1.2", "optional" => { "version" => "3.4", "rename_exe" => "custom" },
           "editor" => "5.6", "runtime" => "7.8" }, config.fetch("tools"))
-        refute config.key?("bootstrap")
+        assert_equal({ "dnf:terminal" => "latest" }, config.dig("bootstrap", "packages"))
+        assert_equal "owner/terminal", config.dig("bootstrap", "dnf", "repos", "terminal", "copr")
       end
 
       assert_equal({ "experimental" => true }, config.fetch("settings"))
@@ -46,13 +52,13 @@ class PackagesTest < ChezmoiTestCase
     end
   end
 
-  def test_fedora_package_template_previews_and_checks_keys_before_changes
+  def test_fedora_repository_setup_checks_keys_before_changes
     initialize_profile("fedora")
-    template = (REPO / "home/.chezmoitemplates/fedora/setup-packages.rb.tmpl").read
+    template = (REPO / "home/.chezmoitemplates/fedora/setup-repositories.rb.tmpl").read
     rendered = chezmoi("execute-template", template)
     # The test must not depend on signing keys installed on the CI host.
     rendered = rendered.gsub(%r{file://[^"\s]+}, "file:///missing-dotfiles-test-key")
-    script = write(@root / "setup-packages.rb", rendered)
+    script = write(@root / "setup-repositories.rb", rendered)
     tool("rpm", 'puts "44"')
     tool("dnf", 'puts "repo id  repo name"')
     tool("sudo", 'File.write(File.join(ENV.fetch("HOME"), "sudo-called"), ARGV.inspect)')

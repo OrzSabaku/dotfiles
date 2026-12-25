@@ -49,6 +49,48 @@ node = "latest"
 ruby = "latest"
 typst = "latest"
 
+# Fedoraでのみ出力する．Omarchyでは標準CLIからbootstrapを生成する．
+[bootstrap.dnf.repos]
+pycharm = { copr = "phracek/PyCharm" }
+ghostty = { copr = "scottames/ghostty" }
+
+[bootstrap.packages]
+# デスクトップ
+"dnf:dconf" = "latest"
+"dnf:gnome-tweaks" = "latest"
+"dnf:ibus-mozc" = "latest"
+"dnf:ibm-plex-mono-fonts" = "latest"
+"dnf:cascadia-code-fonts" = "latest"
+"dnf:jetbrains-mono-fonts-all" = "latest"
+
+# アプリケーション
+"dnf:audacity" = "latest"
+"dnf:blender" = "latest"
+"dnf:chatgpt" = "latest"
+"dnf:code" = "latest"
+"dnf:discord" = "latest"
+"dnf:firefox" = "latest"
+"dnf:ghostty" = "latest"
+"dnf:gimp" = "latest"
+"dnf:google-chrome-canary" = "latest"
+"dnf:mpv" = "latest"
+"dnf:steam" = "latest"
+"dnf:teams-for-linux" = "latest"
+"dnf:thunderbird" = "latest"
+"dnf:unityhub" = "latest"
+
+# CLI
+"dnf:btop" = "latest"
+"dnf:fastfetch" = "latest"
+"dnf:git" = "latest"
+"dnf:git-lfs" = "latest"
+"dnf:htop" = "latest"
+"dnf:podman" = "latest"
+"dnf:podman-compose" = "latest"
+"dnf:rclone" = "latest"
+"dnf:toilet" = "latest"
+"dnf:zsh" = "latest"
+
 [env]
 # ツールが参照する環境変数はmiseで管理し，シェル固有設定は各rcに残す．
 EDITOR = "nvim"

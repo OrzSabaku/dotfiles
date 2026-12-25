@@ -43,7 +43,9 @@
 {{- with get $common "env" -}}
 {{- $_ := set $config "env" . -}}
 {{- end -}}
-{{- if $systemPackages -}}
+{{- if eq .profile "fedora" -}}
+{{- $_ := set $config "bootstrap" $common.bootstrap -}}
+{{- else if $systemPackages -}}
 {{- $_ := set $config "bootstrap" (dict "packages" $systemPackages) -}}
 {{- end -}}
 
