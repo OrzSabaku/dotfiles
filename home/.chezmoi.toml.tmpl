@@ -7,7 +7,10 @@ encryption = "age"
 
 [age]
     identity = "~/.config/chezmoi/key.txt"
-    recipientsFile = "~/.config/chezmoi/recipients.txt"
+    recipientsFiles = [
+        "~/.config/chezmoi/recipients-omarchy.txt",
+        "~/.config/chezmoi/recipients-fedora.txt",
+    ]
 
 [data]
     profile = {{ $profile | quote }}

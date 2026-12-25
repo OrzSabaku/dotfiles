@@ -32,10 +32,14 @@ class ChezmoiTestCase < RepositoryTest
     initialize_profile(profile)
     identity = @home / ".config/chezmoi/key.txt"
     identity.parent.mkpath
-    checked_command(CHEZMOI, "age-keygen", "--output", identity.to_s)
-    recipient = identity.read.match(/public key: (\S+)/)[1]
-    write(identity.dirname / "recipients.txt", "#{recipient}\n")
-    write(@source / "dot_config/chezmoi/recipients.txt", "#{recipient}\n")
+    %w[omarchy fedora].each do |recipient_profile|
+      key = recipient_profile == profile ? identity : @root / "other-identity.txt"
+      checked_command(CHEZMOI, "age-keygen", "--pq", "--output", key.to_s)
+      recipient = key.read.match(/public key: (\S+)/)[1]
+      name = "recipients-#{recipient_profile}.txt"
+      write(identity.dirname / name, "#{recipient}\n")
+      write(@source / "dot_config/chezmoi" / name, "#{recipient}\n")
+    end
 
     # 仮の原本だけをテスト鍵で暗号化し，実環境の秘密鍵を使わない．
     encrypt_fixture("git/encrypted_private_config.private.age", "[user]\n\tname = Test\n")
