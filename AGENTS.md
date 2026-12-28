@@ -22,7 +22,7 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
 - `home/dot_config/`: OSに依存しない設定と，条件付きで配置するOS固有設定．
 - `home/.chezmoitemplates/<環境>/`: `.zshrc` など，同じ配置先で内容が異なるOS別設定．
 - `home/.chezmoiignore`: OS固有の配置対象を指定します．共通設定をOS別に複製しないでください．
-- `home/.chezmoi.toml.tmpl`: 初期化時に環境を選び，ローカル設定を生成します．
+- `home/.chezmoi.toml.tmpl`: 初期化時に暗号化設定を生成します．OSの判定には `.chezmoi.osRelease.id` を使います．
 - `experiments/`: 通常の導入対象に含めない実験用設定．
 - `scripts/`: Ruby標準ライブラリで書くセットアップ・プラグイン更新．Zshの状態検証はZshに残します．
 - `tests/`: Minitestによる仮ホームへの配置と，スクリプト・シェル・Git設定の検証．

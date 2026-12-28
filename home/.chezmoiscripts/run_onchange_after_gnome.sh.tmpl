@@ -1,4 +1,4 @@
-{{ if eq .profile "fedora" -}}
+{{ if eq .chezmoi.osRelease.id "fedora" -}}
 #!/bin/sh
 set -eu
 # Load only saved keys; other GNOME preferences remain local.

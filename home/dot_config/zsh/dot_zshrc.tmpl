@@ -1,2 +1,2 @@
-{{ include (printf ".chezmoitemplates/%s/.zshrc" .profile) }}
+{{ include (printf ".chezmoitemplates/%s/.zshrc" .chezmoi.osRelease.id) }}
 {{ include ".chezmoitemplates/common/.zshrc" -}}

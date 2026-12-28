@@ -11,7 +11,7 @@ chezmoi apply --dry-run --verbose
 chezmoi apply
 ```
 
-- `init` で環境（`omarchy` / `fedora`）を選びます．選択は `~/.config/chezmoi/chezmoi.toml` に保存され，`chezmoi init --prompt` で選び直せます．
+- chezmoi の `.chezmoi.osRelease.id` で Omarchy と Fedora を自動判定します．それ以外の環境では適用を中止します．
 - 以前 `[data.apps]` で無効にしたアプリの設定も配置対象になります．更新時は `chezmoi init` で設定を再生成し，適用前に差分を確認してください．
 - パッケージ導入・ツール更新・ログインシェル変更は自動実行しません．
 

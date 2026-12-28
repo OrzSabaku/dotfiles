@@ -3,6 +3,6 @@ ZDOTDIR="$HOME/.config/zsh"
 if [[ $XDG_CONFIG_HOME == /* && -r $XDG_CONFIG_HOME/zsh/.zshrc ]]; then
   ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 fi
-{{ if eq .profile "omarchy" }}
+{{ if eq .chezmoi.osRelease.id "omarchy" }}
 {{ include ".chezmoitemplates/omarchy/.zshenv" -}}
 {{ end -}}

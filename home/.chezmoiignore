@@ -1,11 +1,11 @@
 # Patterns use destination paths. Unmanaged app data stays untouched.
-{{ if not (has .profile (list "omarchy" "fedora")) }}
-{{ fail "profile must be omarchy or fedora; run chezmoi init" }}
+{{ if not (has .chezmoi.osRelease.id (list "omarchy" "fedora")) }}
+{{ fail "only Omarchy and Fedora are supported" }}
 {{ end }}
 {{ if ne .chezmoi.config.encryption "age" }}
 {{ fail "age encryption is required; run chezmoi init" }}
 {{ end }}
-{{ if eq .profile "fedora" }}
+{{ if eq .chezmoi.osRelease.id "fedora" }}
 .bash_profile
 .XCompose
 .config/xcompose
