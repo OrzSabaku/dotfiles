@@ -34,8 +34,6 @@ class ZshCompletionsTest < ZshPluginTestCase
     fixture = write(@root / "plugin/src/_fixture", "#compdef fixture\n_arguments '*:file:_files'\n")
     source = render_plugins("zsh-completions" => fixture.dirname.dirname, "completion-paths" => nil,
       "completion-init" => nil, "generated-completion-scripts" => nil)
-    write(@home / ".config/sheldon/completion-init.zsh",
-      (REPO / "home/dot_config/sheldon/completion-init.zsh").read)
     env = @env.merge("DOTFILES_ZSH_COMPLETIONS" => generated.to_s, "PATH" => "/usr/bin:/bin")
     # compinitの権限確認への応答は，この仮ホームの検証内だけで指定する．
     checked_pty_command("zsh", "-f", "-i", "-c", <<~'ZSH', "test", source.to_s, env: env, input: "y\n")
