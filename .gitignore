@@ -31,6 +31,7 @@
 !/infra/github/.terraform.lock.hcl
 !/infra/github/main.tf
 !/infra/github/dependabot.tf
+!/infra/github/repository.tf
 !/infra/github/README.md
 **/__pycache__/
 *.py[cod]

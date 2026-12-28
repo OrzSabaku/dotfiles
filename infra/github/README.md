@@ -1,6 +1,8 @@
 # OpenTofu で GitHub の設定を確認する
 
-`main.tf` の `data` ブロックで `OrzSabaku/dotfiles` の公開情報を読み取り，`output` で公開範囲，既定ブランチ，許可されたマージ方式を表示します．`dependabot.tf` の `resource` で管理するのは Dependabot のセキュリティ更新だけです．
+`main.tf` の `data` ブロックで `OrzSabaku/dotfiles` の公開情報を読み取り，`output` で公開範囲，既定ブランチ，許可されたマージ方式を表示します．
+
+`repository.tf` では公開範囲，説明，トピック，Wiki，マージ方式などを管理します．既定ブランチは参照だけにとどめます．`dependabot.tf` では同じリポジトリの脆弱性アラートとセキュリティ更新を有効に保ちます．
 
 既存の設定を読み取るところから始め，ローカルの state と保存した plan の暗号化も試せるように OpenTofu を選びました．CLI のバージョンは `.tool-versions`，GitHub Provider のバージョンとチェックサムは `.terraform.lock.hcl` で固定します．
 
@@ -50,8 +52,10 @@ key="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/opentofu/github.passphrase.ag
 )
 ```
 
-初回は `1 to import, 0 to add, 0 to change, 0 to destroy` と表示されることを確認します．`+ repository` は読み取った値を state に記録する予定を示します．取り込むときは上の `tofu plan` を `tofu apply` に置き換え，確認画面でも取り込み以外の変更がないことを確かめてから承認します．次の `tofu plan` では `No changes` と表示されます．
+初回はリポジトリ，脆弱性アラート，セキュリティ更新のうち，state に未登録のものだけが `import` として表示されます．`+ repository` は読み取った出力値を state に記録する予定を示します．
 
-**取り込み後に `resource` がないブランチで `apply` すると，セキュリティ更新が無効になるおそれがあります．** `destroy` が表示されたら適用を中止してください．
+`0 to add, 0 to change, 0 to destroy` を確認したら，上の `tofu plan` を `tofu apply` に置き換えます．確認画面でも取り込み以外の変更がないことを確かめてから承認します．次の `tofu plan` では `No changes` と表示されます．
+
+**`destroy` が表示されたら適用を中止してください．** `repository.tf` の `prevent_destroy` は，宣言が残っている間だけリポジトリの削除や再作成を防ぎます．取り込み後に古いブランチへ切り替えると，state にだけ残ったリポジトリが削除対象になるおそれがあります．
 
 state と保存した plan は暗号化されますが，端末に表示する内容は平文です．実行ログを公開する前に内容を確認してください．このディレクトリでは Git に登録するファイルをルートの `.gitignore` で限定しています．
