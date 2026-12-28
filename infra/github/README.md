@@ -1,12 +1,12 @@
 # OpenTofu で GitHub の設定を確認する
 
-`main.tf` の `data` ブロックで `OrzSabaku/dotfiles` の公開情報を読み取り，`output` で公開範囲，既定ブランチ，許可されたマージ方式を表示します．GitHub の設定を変更する `resource` はまだありません．
+`main.tf` の `data` ブロックで `OrzSabaku/dotfiles` の公開情報を読み取り，`output` で公開範囲，既定ブランチ，許可されたマージ方式を表示します．`dependabot.tf` の `resource` で管理するのは Dependabot のセキュリティ更新だけです．
 
 既存の設定を読み取るところから始め，ローカルの state と保存した plan の暗号化も試せるように OpenTofu を選びました．CLI のバージョンは `.tool-versions`，GitHub Provider のバージョンとチェックサムは `.terraform.lock.hcl` で固定します．
 
 ## 初回の確認
 
-リポジトリのルートから実行します．公開情報の確認に GitHub のトークンは不要です．
+リポジトリのルートから実行します．構文の検証には GitHub のトークンも暗号鍵も不要です．
 
 ```sh
 cd infra/github
@@ -14,17 +14,44 @@ mise install opentofu
 tofu fmt -check
 tofu init -lockfile=readonly
 tofu validate
-TF_VAR_passphrase="$(openssl rand -hex 32)" tofu plan
 ```
 
-最後のコマンドは，まだ state がないディレクトリで一度だけ使う鍵を生成します．この鍵で `apply` したり，plan を保存したりしないでください．
+## 既存の設定を取り込む
 
-初回は `Changes to Outputs` に `+ repository` が表示されます．`+` は読み取った値をローカルの state に記録する予定を示します．GitHub にリポジトリを作成する操作はありません．
+`infra/github/` で実行します．セキュリティ更新の設定を参照できるアカウントで GitHub CLI にログインしておきます．
 
-## state を保存して試す場合
+```sh
+key="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/opentofu/github.passphrase.age"
+```
 
-復旧用に保管した専用のパスフレーズを `TF_VAR_passphrase` に設定し，毎回同じ値を使います．鍵を失うと state と保存した plan を復号できません．鍵はパスワードマネージャーなどで state と別に管理し，コマンド履歴に直接書かないでください．
+既存の環境では暗号化済みの鍵ファイルと `terraform.tfstate` を復元してください．別の端末で新しい state を作ると，変更を同時に適用しても互いに検知できません．
 
-`tofu plan` で出力以外の変更がないことを確認してから `tofu apply` を実行します．確認画面でも変更内容を確かめてください．再度 `tofu plan` を実行し，設定が変わっていなければ `No changes` と表示されます．
+初めて管理を始めるときだけ，専用のパスフレーズを生成し，chezmoi の age 受信者宛てに暗号化します．鍵ファイルと復号用の秘密鍵は別々に保管してください．
+
+```sh
+(
+  set -eC -o pipefail
+  umask 077
+  test ! -e terraform.tfstate
+  mkdir -p "$(dirname "$key")"
+  openssl rand -hex 32 | chezmoi encrypt > "$key"
+)
+```
+
+次の例ではサブシェル内だけで認証情報とパスフレーズを使います．
+
+```sh
+(
+  set -e
+  TF_VAR_passphrase=$(chezmoi decrypt "$key")
+  GITHUB_TOKEN=$(gh auth token --hostname github.com)
+  export TF_VAR_passphrase GITHUB_TOKEN
+  tofu plan
+)
+```
+
+初回は `1 to import, 0 to add, 0 to change, 0 to destroy` と表示されることを確認します．`+ repository` は読み取った値を state に記録する予定を示します．取り込むときは上の `tofu plan` を `tofu apply` に置き換え，確認画面でも取り込み以外の変更がないことを確かめてから承認します．次の `tofu plan` では `No changes` と表示されます．
+
+**取り込み後に `resource` がないブランチで `apply` すると，セキュリティ更新が無効になるおそれがあります．** `destroy` が表示されたら適用を中止してください．
 
 state と保存した plan は暗号化されますが，端末に表示する内容は平文です．実行ログを公開する前に内容を確認してください．このディレクトリでは Git に登録するファイルをルートの `.gitignore` で限定しています．
