@@ -1,6 +1,7 @@
 {{- /* template: template呼び出し */ -}}
 {{- /* "common/chromium-flags.conf": 呼び出すテンプレート */ -}}
 {{- /* .:コンテキストを引数のようにテンプレートに渡す．これがなければtemplate側で.profileが参照できない */ -}}
-{{- /* テンプレート定義側末尾の改行文字が出力されてしまうので右側ハイフンで抑制 */ -}}
-{{ template "common/chromium-flags.conf" . -}}
+{{- /* Omarchy専用の指定になったため，テンプレートレベルでプロファイル判定が不要になった．したがってコンテキストが不要になった．  */ -}}
+{{- /* テンプレート呼び出し側（このファイル）末尾の改行文字が出力されてしまうので右側ハイフンで抑制 */ -}}
+{{ template "omarchy/chromium-flags.conf" -}}
 --no-first-run
