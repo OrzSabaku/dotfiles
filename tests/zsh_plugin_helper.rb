@@ -22,6 +22,8 @@ class ZshPluginTestCase < RepositoryTest
         section = section.sub(/^github = .*$/, "local = #{directory.to_s.to_json}")
 
         assert_includes section, "local = #{directory.to_s.to_json}"
+      else
+        write(@home / ".config/sheldon/#{name}.zsh", (REPO / "home/dot_config/sheldon/#{name}.zsh").read)
       end
       configuration += section
     end
