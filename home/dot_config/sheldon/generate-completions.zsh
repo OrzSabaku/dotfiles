@@ -32,5 +32,5 @@ generate _uvx uvx --generate-shell-completion zsh
 generate _rustup rustup completions zsh
 generate _sakura sakura completion zsh
 generate _cargo rustup completions zsh cargo
-generate opencode.zsh opencode completion
+generate _opencode opencode --completions zsh
 generate lazygit.zsh lazygit completion zsh
