@@ -46,6 +46,7 @@ class ChezmoiTest < ChezmoiTestCase
     # 失敗を期待するのでcheck: falseで戻り値を直接受け取る．
     _, stderr, status = chezmoi("apply", check: false)
 
+    # 未対応のOSでは.chezmoiignoreの検証で止まり，ホームを書き換えない．
     refute_predicate status, :success?, stderr
     assert_includes stderr, "only Omarchy and Fedora are supported"
     assert_equal before, @home.glob("**/*", File::FNM_DOTMATCH)
