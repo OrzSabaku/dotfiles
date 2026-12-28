@@ -20,12 +20,14 @@ class ChezmoiTestCase < RepositoryTest
   def chezmoi(*arguments, check: true, source: @source)
     command = [CHEZMOI, "--source", source.to_s, "--destination", @home.to_s,
       "--config", @config.to_s, "--persistent-state", (@root / "state.boltdb").to_s,
-      "--cache", (@root / "cache").to_s, "--no-tty", *arguments]
+      "--cache", (@root / "cache").to_s, "--no-tty",
+      "--override-data", JSON.generate(chezmoi: { osRelease: { id: @os_id } }), *arguments]
     check ? checked_command(*command) : Open3.capture3(@env, *command, chdir: REPO)
   end
 
-  def initialize_profile(profile)
-    chezmoi("init", "--promptDefaults", "--promptChoice", "Environment=#{profile}")
+  def initialize_profile(os_id)
+    @os_id = os_id
+    chezmoi("init")
   end
 
   def initialize_encrypted_profile(profile)

@@ -39,16 +39,15 @@ class ChezmoiTest < ChezmoiTestCase
     end
   end
 
-  def test_invalid_profile_is_rejected
-    initialize_profile("omarchy")
-    @config.write(@config.read.sub('profile = "omarchy"', 'profile = "other"'))
+  def test_unsupported_os_is_rejected_even_with_a_saved_profile
+    initialize_profile("other")
+    @config.open("a") { |file| file.puts "[data]", 'profile = "omarchy"' }
     before = @home.glob("**/*", File::FNM_DOTMATCH)
     # 失敗を期待するのでcheck: falseで戻り値を直接受け取る．
     _, stderr, status = chezmoi("apply", check: false)
 
-    # 不正なprofileは.chezmoiignoreの検証で止まり，ホームを書き換えない．
     refute_predicate status, :success?, stderr
-    assert_includes stderr, "profile must be omarchy or fedora"
+    assert_includes stderr, "only Omarchy and Fedora are supported"
     assert_equal before, @home.glob("**/*", File::FNM_DOTMATCH)
   end
 end

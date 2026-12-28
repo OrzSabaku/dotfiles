@@ -110,11 +110,7 @@ class ZshSetupTest < RepositoryTest
         end
         action = ARGV.fetch(2)
         exit 23 if action == failure
-        if action == "execute-template"
-          puts "omarchy"
-        elsif action == "cat"
-          puts "export EDITOR=nvim"
-        end
+        puts "export EDITOR=nvim" if action == "cat"
       when "zsh"
         STDIN.read if ARGV.first == "-n"
         exit 23 if (ARGV.first == "-n" && failure == "syntax") || (ARGV.first == "-lic" && failure == "startup")

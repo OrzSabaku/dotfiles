@@ -1,8 +1,3 @@
-{{- $defaultProfile := "omarchy" -}}
-{{- if eq .chezmoi.os "linux" -}}
-{{- if eq .chezmoi.osRelease.id "fedora" -}}{{- $defaultProfile = "fedora" -}}{{- end -}}
-{{- end -}}
-{{- $profile := promptChoiceOnce . "profile" "Environment" (list "omarchy" "fedora") $defaultProfile -}}
 encryption = "age"
 
 [age]
@@ -11,6 +6,3 @@ encryption = "age"
         "~/.config/chezmoi/recipients-omarchy.txt",
         "~/.config/chezmoi/recipients-fedora.txt",
     ]
-
-[data]
-    profile = {{ $profile | quote }}

@@ -4,7 +4,7 @@
 {{- $common := include ".chezmoitemplates/common/config/mise/config.toml" | fromToml -}}
 
 {{- $packages := dict -}}
-{{- if eq .profile "omarchy" -}}
+{{- if eq .chezmoi.osRelease.id "omarchy" -}}
 {{- /* Omarchy所有の一覧は管理・変更せず，生成時に読む．取得できなければ生成を止める． */ -}}
 {{- range output "cat" "/usr/share/omarchy/install/omarchy-base.packages" | splitList "\n" -}}
 {{- $package := regexReplaceAll "#.*$" . "" | trim -}}
@@ -43,7 +43,7 @@
 {{- with get $common "env" -}}
 {{- $_ := set $config "env" . -}}
 {{- end -}}
-{{- if eq .profile "fedora" -}}
+{{- if eq .chezmoi.osRelease.id "fedora" -}}
 {{- $_ := set $config "bootstrap" $common.bootstrap -}}
 {{- else if $systemPackages -}}
 {{- $_ := set $config "bootstrap" (dict "packages" $systemPackages) -}}

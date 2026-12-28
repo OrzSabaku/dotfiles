@@ -20,9 +20,9 @@ class PrivateConfigsTest < ChezmoiTestCase
     assert_equal "[user]\n\tname = Local\n", local.read
     assert_equal 0o600, local.stat.mode & 0o777
 
-    chezmoi("init", "--promptDefaults")
+    chezmoi("init")
 
-    assert_equal "fedora", chezmoi("execute-template", "{{ .profile }}")
+    assert_nil parse_toml(@config.read).dig("data", "profile")
     assert_equal "[user]\n\tname = Test\n", chezmoi("cat", local.to_s)
     assert_equal "[user]\n\tname = Local\n", local.read
   end
