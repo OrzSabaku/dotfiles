@@ -4,6 +4,7 @@
 !/*.md
 !/home/
 !/experiments/
+!/infra/
 /*
 !/.gitignore
 !/.gitattributes
@@ -22,6 +23,14 @@
 !/experiments/
 !/scripts/
 !/tests/
+!/infra/
+/infra/*
+!/infra/github/
+/infra/github/*
+!/infra/github/.tool-versions
+!/infra/github/.terraform.lock.hcl
+!/infra/github/main.tf
+!/infra/github/README.md
 **/__pycache__/
 *.py[cod]
 

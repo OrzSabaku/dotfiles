@@ -26,6 +26,14 @@ jobs:
       - name: Check GitHub Actions workflows
         run: actionlint
 
+      - name: Check OpenTofu configuration
+        working-directory: infra/github
+        run: |
+          mise install opentofu
+          mise exec -- tofu fmt -check
+          mise exec -- tofu init -backend=false -lockfile=readonly
+          mise exec -- tofu validate
+
       - name: Check shell scripts and hooks
         shell: bash
         run: |

@@ -1,5 +1,7 @@
 # dotfiles
 
+GitHub のリポジトリ設定は [OpenTofu で確認](infra/github/README.md)できます．
+
 ## 導入
 
 Gitの個人設定とnpmの認証設定を復号するため，[ageの秘密鍵](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi-Encryption)を `~/.config/chezmoi/key.txt` に用意してください．既存の `~/.config/git/config.private` と `~/.config/npm/npmrc` にローカルだけの変更があれば，適用前にリポジトリ外へ退避してください．
