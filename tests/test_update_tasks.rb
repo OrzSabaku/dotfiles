@@ -46,7 +46,7 @@ class UpdateTasksTest < ChezmoiTestCase
   def test_zsh_can_be_updated_without_upgrading_tools
     install_tasks("omarchy")
 
-    checked_command(MISE, "run", "--global", "--skip-tools", "update:zsh", directory: @project)
+    checked_command(MISE, "run", "--skip-tools", "update:zsh", directory: @home)
 
     assert_equal "zsh\n", @log.read
   end
@@ -59,8 +59,8 @@ class UpdateTasksTest < ChezmoiTestCase
 
     refute_predicate status, :success?
     assert_equal "tools\nzsh\n", @log.read
-    assert_includes error, '再実行: mise run --global --skip-tools update:tools'
-    refute_includes error, '再実行: mise run --global --skip-tools update:zsh'
+    assert_includes error, 'dotfilesで再実行: mise run --skip-tools update:tools'
+    refute_includes error, 'dotfilesで再実行: mise run --skip-tools update:zsh'
   end
 
   def test_both_failures_are_reported
@@ -70,8 +70,8 @@ class UpdateTasksTest < ChezmoiTestCase
     _, error, status = Open3.capture3(@env, MISE, "run", "--global", "--skip-tools", "update", chdir: @project)
 
     refute_predicate status, :success?
-    assert_includes error, '再実行: mise run --global --skip-tools update:tools'
-    assert_includes error, '再実行: mise run --global --skip-tools update:zsh'
+    assert_includes error, 'dotfilesで再実行: mise run --skip-tools update:tools'
+    assert_includes error, 'dotfilesで再実行: mise run --skip-tools update:zsh'
   end
 
   private

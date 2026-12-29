@@ -97,9 +97,7 @@ class DoctorTest < ChezmoiTestCase
     (mise / "conf.d").mkpath
     write(mise / "config.toml", "[tools]\nnode = '99.99.99'\n")
     chezmoi("apply", (mise / "conf.d/doctor.toml").to_s, source: REPO)
-    write(@root / "mise.toml", "[tasks]\ndoctor = 'echo PROJECT_DOCTOR'\n")
-
-    output = checked_command(MISE, "run", "--global", "--skip-tools", "doctor", directory: @root)
+    output = checked_command(MISE, "run", "--skip-tools", "doctor", directory: @root)
 
     assert_includes output, "OK   必須CLI（omarchy）"
     assert_includes output, "SKIP Zsh"

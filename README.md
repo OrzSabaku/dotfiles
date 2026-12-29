@@ -15,12 +15,14 @@ chezmoi apply
 
 ## コマンド逆引き
 
+作業場所：`chezmoi cd`
+
 | 用途 | コマンド | 詳細 |
 | --- | --- | --- |
 | 原本を編集 | `chezmoi edit <target>` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
 | 差分・反映 | `chezmoi diff` · `chezmoi apply` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
-| 環境診断 | `mise run --global --skip-tools doctor` | [mise](https://github.com/OrzSabaku/dotfiles/wiki/Tools-and-Packages) |
-| CLI・Zsh更新 | `mise run --global --skip-tools update` | [mise](https://github.com/OrzSabaku/dotfiles/wiki/Tools-and-Packages) |
+| 環境診断 | `mise run --skip-tools doctor` | [mise](https://github.com/OrzSabaku/dotfiles/wiki/Tools-and-Packages) |
+| CLI・Zsh更新 | `mise run --skip-tools update` | [mise](https://github.com/OrzSabaku/dotfiles/wiki/Tools-and-Packages) |
 | 実ファイルを取り込み | `chezmoi re-add <target>` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
 | Fedoraパッケージ | `mise bootstrap --only files,packages --dry-run` | [Fedora](https://github.com/OrzSabaku/dotfiles/wiki/Fedora) |
 
