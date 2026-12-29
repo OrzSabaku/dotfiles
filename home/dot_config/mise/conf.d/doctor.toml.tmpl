@@ -1,0 +1,9 @@
+[tasks.doctor]
+description = "dotfilesの配置，必須CLI，Zshのプラグインと補完を診断する"
+dir = "{{ "{{ env.HOME }}" }}"
+run = 'ruby "$DOTFILES_DOCTOR" {{ .chezmoi.osRelease.id }}'
+
+[tasks.doctor.env]
+DOTFILES_DOCTOR = {{ joinPath .chezmoi.workingTree "scripts/doctor.rb" | quote }}
+MISE_AUTO_INSTALL = "0"
+MISE_OFFLINE = "1"
