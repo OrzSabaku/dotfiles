@@ -24,6 +24,7 @@ chezmoi apply
 ```
 
 - **原本の反映**: 管理元での編集（移動は `chezmoi cd`）や `git` で戻した変更は，`chezmoi diff` を確認してから `chezmoi apply` で反映します．リモート送信は手動です．
+- **環境診断**: `mise -C "$HOME" run --skip-tools doctor` で管理ファイルの差分，必須CLI，Zsh，デスクトップを確認します（Rubyが必要）．`FAIL` があれば終了コードは1です．任意ツールの不足やセッションの制約は `SKIP` と表示します．`bwrap` が使えない場合，Zshはキャッシュの構文まで確認し，プラグインと補完の読み込みは省きます．
 - **日常の更新**: `mise -C "$HOME" run --skip-tools update` で，グローバルのCLIツール，Zshプラグインと補完の順に更新します．`-C "$HOME"` でプロジェクトの同名タスクを避け，`--skip-tools` でタスク開始前の不足ツールの自動導入を省きます．OSパッケージの更新とdotfilesの取得・反映は別途行います．
   - 一括更新とZsh更新にはRubyが必要です．Rubyが未導入の場合は，先に `mise -C "$HOME" install ruby` を実行します．
   - CLIツールのみ：`mise -C "$HOME" run --skip-tools update:tools`

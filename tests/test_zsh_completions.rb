@@ -74,9 +74,8 @@ class ZshCompletionsTest < ZshPluginTestCase
     end
   end
 
-  def test_completion_checks_accept_upstream_function_names
-    checker = REPO / "scripts/check-zsh-plugins.zsh"
-    source = write(@root / "plugins.zsh", <<~'ZSH')
+  def plugin_fixture
+    write(@root / "plugins.zsh", <<~'ZSH')
       compdef() { :; }
       fzf-tab-complete() { :; }
       globalias() { :; }
@@ -90,6 +89,28 @@ class ZshCompletionsTest < ZshPluginTestCase
       clipcopy() { :; }
       alias g=git ga=git gst=git gd=git gcm=git gcmsg='git commit --message'
     ZSH
+  end
+
+  def test_doctor_checks_generated_completions_without_signing_a_commit
+    source = plugin_fixture
+    completions = @root / "completions"
+    write(completions / "_mise", "#compdef mise\n")
+    source.open("a") { |file| file.puts "typeset -gA _comps=(mise _mise)" }
+    tool("git", 'abort "unexpected git invocation"')
+    env = @env.merge("ZDOTDIR" => @root.to_s, "PATH" => @tools.to_s, "DOTFILES_ZSH_COMPLETIONS" => completions.to_s)
+    command = [resolve_command("zsh"), "-fi", (REPO / "scripts/check-zsh-plugins.zsh").to_s, source.to_s, "--doctor"]
+    checked_pty_command(*command, env: env)
+
+    write(completions / "_missing", "#compdef missing\n")
+    output, status = pty_command(*command, env: env)
+
+    refute_predicate status, :success?
+    assert_includes output, "Missing generated completion: missing"
+  end
+
+  def test_completion_checks_accept_upstream_function_names
+    checker = REPO / "scripts/check-zsh-plugins.zsh"
+    source = plugin_fixture
     tool("git", <<~'STUB')
       case ARGV.first
       when "init" then Dir.mkdir(ARGV.last)
