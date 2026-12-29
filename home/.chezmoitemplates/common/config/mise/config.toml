@@ -166,6 +166,35 @@ DOCKER_CONFIG = '''{% if env.XDG_CONFIG_HOME is defined and env.XDG_CONFIG_HOME 
 GOPATH = '''{% if env.XDG_DATA_HOME is defined and env.XDG_DATA_HOME != "" and env.XDG_DATA_HOME | split(pat="/") | first == "" %}{{ env.XDG_DATA_HOME }}{% else %}{{ env.HOME }}/.local/share{% endif %}/go'''
 GOMODCACHE = '''{% if env.XDG_CACHE_HOME is defined and env.XDG_CACHE_HOME != "" and env.XDG_CACHE_HOME | split(pat="/") | first == "" %}{{ env.XDG_CACHE_HOME }}{% else %}{{ env.HOME }}/.cache{% endif %}/go/mod'''
 
+[tasks."update:tools"]
+description = "グローバルのCLIツールを更新する"
+dir = "{{ env.HOME }}"
+run = "mise upgrade --global"
+
+[tasks."update:zsh"]
+description = "Zshプラグインと補完を更新する"
+dir = "{{ env.HOME }}"
+run = '''
+source_dir=$(chezmoi source-path) || exit 1
+exec "$source_dir/../scripts/update-zsh-plugins.rb"
+'''
+
+[tasks.update]
+description = "CLIツールを更新してからZshプラグインと補完を更新する"
+dir = "{{ env.HOME }}"
+run = '''
+failed=""
+for task in update:tools update:zsh; do
+  mise run --skip-tools "$task" || failed="$failed $task"
+done
+if [ -n "$failed" ]; then
+  for task in $failed; do
+    echo "更新失敗．再実行: mise -C \"\$HOME\" run $task" >&2
+  done
+  exit 1
+fi
+'''
+
 [settings]
 registry_floating = true
 
