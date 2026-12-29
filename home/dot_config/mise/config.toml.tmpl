@@ -42,6 +42,8 @@
 {{- $config := dict "tools" $tools -}}
 {{- if eq .chezmoi.osRelease.id "fedora" -}}
 {{- $fedora := include ".chezmoitemplates/common/config/mise/bootstrap.toml" | fromToml -}}
+{{- $prePackages := include ".chezmoitemplates/common/config/mise/pre-packages.sh" -}}
+{{- $_ := set $fedora.bootstrap "hooks" (dict "pre-packages" $prePackages) -}}
 {{- $_ := set $config "bootstrap" $fedora.bootstrap -}}
 {{- else if $systemPackages -}}
 {{- $_ := set $config "bootstrap" (dict "packages" $systemPackages) -}}
