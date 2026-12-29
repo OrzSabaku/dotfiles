@@ -12,6 +12,7 @@
 !/.github/
 !/Gemfile
 !/Gemfile.lock
+!/mise-tasks
 !/.rubocop.yml
 !/.solargraph.yml
 !/Rakefile
