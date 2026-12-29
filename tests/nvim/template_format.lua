@@ -36,7 +36,7 @@ end
 local input = { "{{ if true }}", "[section]", "answer=42", 'value={{ "hi" | quote }}', "{{ end }}" }
 for _, name in ipairs({
   root .. "/dot_settings.toml.tmpl",
-  root .. "/.chezmoitemplates/common/config/mise/config.toml",
+  root .. "/.chezmoitemplates/common/config/mise/tools.toml",
   root .. "/modify_settings.toml",
 }) do
   -- .tmplを除いた名前のバッファが開かれていても整形できること．

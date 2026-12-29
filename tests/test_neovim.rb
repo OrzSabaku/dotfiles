@@ -59,7 +59,7 @@ class NeovimTest < ChezmoiTestCase
         [REPO / "home/dot_config/discord/modify_settings.json", "template"],
         [REPO / "home/dot_config/opencode/opencode.json.tmpl", "template"],
         [REPO / "home/.chezmoiignore", "template"],
-        [REPO / "home/.chezmoitemplates/common/config/mise/config.toml", "template"],
+        [REPO / "home/.chezmoitemplates/common/config/mise/tools.toml", "template"],
         [external, "template"],
         [externals, "template"],
         [remove, "template"],
