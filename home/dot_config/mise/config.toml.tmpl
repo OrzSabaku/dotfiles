@@ -40,6 +40,9 @@
 {{- end -}}
 
 {{- $config := dict "tools" $tools "settings" $common.settings -}}
+{{- with get $common "tasks" -}}
+{{- $_ := set $config "tasks" . -}}
+{{- end -}}
 {{- with get $common "env" -}}
 {{- $_ := set $config "env" . -}}
 {{- end -}}
