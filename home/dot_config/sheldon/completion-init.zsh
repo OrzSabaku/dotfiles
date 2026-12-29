@@ -7,7 +7,7 @@ autoload -Uz compinit
         # ファイル数が同じでも補完の登録先は変わるため，世代ごとにdumpを分ける．
         dump+="-${DOTFILES_ZSH_COMPLETIONS:h:t}"
     fi
-    if command mkdir -p -m 700 -- "$cache_home/zsh"; then
+    if [[ -d "$cache_home/zsh" ]] || command mkdir -p -m 700 -- "$cache_home/zsh"; then
         compinit -d "$cache_home/zsh/$dump"
     else
         compinit -D

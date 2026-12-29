@@ -11,7 +11,6 @@
     source "$omz_dir/plugins/git/git.plugin.zsh"
     if (( $+commands[docker] )); then
         typeset -g ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/ohmyzsh"
-        mkdir -p "$ZSH_CACHE_DIR/completions"
         fpath=("$ZSH_CACHE_DIR/completions" $fpath)
         source "$omz_dir/plugins/docker/docker.plugin.zsh"
         source "$omz_dir/plugins/docker-compose/docker-compose.plugin.zsh"
