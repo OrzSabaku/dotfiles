@@ -18,7 +18,9 @@ resource "github_repository" "dotfiles" {
   allow_squash_merge     = true
   delete_branch_on_merge = false
 
+  # Rを除いたCUDの振る舞い
   lifecycle {
+    # 削除や削除を伴う計画の再作成を拒否する
     prevent_destroy = true
   }
 }
