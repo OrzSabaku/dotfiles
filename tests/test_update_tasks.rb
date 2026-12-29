@@ -10,7 +10,7 @@ class UpdateTasksTest < ChezmoiTestCase
     @env.merge!("MISE_OFFLINE" => "1", "MISE_AUTO_INSTALL" => "1", "MISE_TASK_RUN_AUTO_INSTALL" => "1",
       "REAL_MISE" => MISE)
     @project = @home / "project"
-    write(@project / "mise.toml", "[tasks]\n\"update:tools\" = 'exit 42'\n")
+    write(@project / "mise.toml", "[tasks]\nupdate = 'exit 41'\n\"update:tools\" = 'exit 42'\n")
     @env["MISE_TRUSTED_CONFIG_PATHS"] = @project.to_s
     @log = @home / "updates"
     tool("mise", <<~'RUBY')
@@ -30,7 +30,7 @@ class UpdateTasksTest < ChezmoiTestCase
   def test_project_tasks_do_not_override_the_update_steps
     install_tasks("omarchy")
 
-    checked_command(MISE, "run", "--skip-tools", "update", directory: @project)
+    checked_command(MISE, "run", "--global", "--skip-tools", "update", directory: @project)
 
     assert_equal "tools\nzsh\n", @log.read
   end
@@ -38,7 +38,7 @@ class UpdateTasksTest < ChezmoiTestCase
   def test_retry_from_project_only_runs_the_requested_global_task
     install_tasks("fedora")
 
-    checked_command(MISE, "-C", @home.to_s, "run", "--skip-tools", "update:tools", directory: @project)
+    checked_command(MISE, "run", "--global", "--skip-tools", "update:tools", directory: @project)
 
     assert_equal "tools\n", @log.read
   end
@@ -46,7 +46,7 @@ class UpdateTasksTest < ChezmoiTestCase
   def test_zsh_can_be_updated_without_upgrading_tools
     install_tasks("omarchy")
 
-    checked_command(MISE, "-C", @home.to_s, "run", "--skip-tools", "update:zsh", directory: @project)
+    checked_command(MISE, "run", "--global", "--skip-tools", "update:zsh", directory: @project)
 
     assert_equal "zsh\n", @log.read
   end
@@ -55,23 +55,23 @@ class UpdateTasksTest < ChezmoiTestCase
     install_tasks("fedora")
     @env["FAIL_TOOLS"] = "1"
 
-    _, error, status = Open3.capture3(@env, MISE, "-C", @home.to_s, "run", "--skip-tools", "update", chdir: @project)
+    _, error, status = Open3.capture3(@env, MISE, "run", "--global", "--skip-tools", "update", chdir: @project)
 
     refute_predicate status, :success?
     assert_equal "tools\nzsh\n", @log.read
-    assert_includes error, '再実行: mise -C "$HOME" run --skip-tools update:tools'
-    refute_includes error, '再実行: mise -C "$HOME" run --skip-tools update:zsh'
+    assert_includes error, '再実行: mise run --global --skip-tools update:tools'
+    refute_includes error, '再実行: mise run --global --skip-tools update:zsh'
   end
 
   def test_both_failures_are_reported
     install_tasks("fedora")
     @env.merge!("FAIL_TOOLS" => "1", "FAIL_ZSH" => "1")
 
-    _, error, status = Open3.capture3(@env, MISE, "-C", @home.to_s, "run", "--skip-tools", "update", chdir: @project)
+    _, error, status = Open3.capture3(@env, MISE, "run", "--global", "--skip-tools", "update", chdir: @project)
 
     refute_predicate status, :success?
-    assert_includes error, '再実行: mise -C "$HOME" run --skip-tools update:tools'
-    assert_includes error, '再実行: mise -C "$HOME" run --skip-tools update:zsh'
+    assert_includes error, '再実行: mise run --global --skip-tools update:tools'
+    assert_includes error, '再実行: mise run --global --skip-tools update:zsh'
   end
 
   private
