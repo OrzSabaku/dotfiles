@@ -73,6 +73,19 @@ class DoctorTest < ChezmoiTestCase
     refute_includes output + error, "private diagnostic"
   end
 
+  def test_unlaunchable_chezmoi_does_not_interrupt_later_checks
+    write(@tools / "chezmoi", "#!#{@root}/missing-interpreter\n", mode: 0o755)
+
+    output, error, status = run_script("doctor", "omarchy")
+
+    assert_equal 1, status.exitstatus
+    assert_includes output, "FAIL chezmoi"
+    assert_includes output, "chezmoi status --exclude scripts"
+    assert_includes output, "SKIP Zsh"
+    assert_includes output, "SKIP Hyprland"
+    assert_empty error
+  end
+
   def test_doctor_task_runs_with_missing_tools_offline
     skip "mise is required" unless MISE
     @env["PATH"] = "#{@tools}:#{ENV.fetch("PATH")}"

@@ -41,11 +41,17 @@ class Doctor
     system(*command, in: File::NULL, out: File::NULL, err: File::NULL)
   end
 
-  def check_files
+  def capture_output(*command)
     # 差分本文，復号エラー，端末固有のパスは診断結果に含めない．
-    output, status = Open3.capture2("chezmoi", "status", "--exclude", "scripts", "--no-tty",
-      "--no-pager", "--color=false", err: File::NULL)
-    if !status.success?
+    output, status = Open3.capture2(*command, err: File::NULL)
+    output if status.success?
+  rescue SystemCallError
+    nil
+  end
+
+  def check_files
+    output = capture_output("chezmoi", "status", "--exclude", "scripts", "--no-tty", "--no-pager", "--color=false")
+    if output.nil?
       fail_check("chezmoiの状態を取得できません", "chezmoi status --exclude scripts")
     elsif output.empty?
       puts "OK   chezmoi 管理ファイル"
@@ -85,8 +91,8 @@ class Doctor
       if ENV["HYPRLAND_INSTANCE_SIGNATURE"].to_s.empty? || !succeeds?("hyprctl", "version")
         return puts "SKIP Hyprland（セッションに接続できません）"
       end
-      output, status = Open3.capture2("hyprctl", "configerrors", err: File::NULL)
-      return fail_check("Hyprland設定", "hyprctl configerrors") unless status.success? && output.strip.empty?
+      output = capture_output("hyprctl", "configerrors")
+      return fail_check("Hyprland設定", "hyprctl configerrors") unless output && output.strip.empty?
 
       puts "OK   Hyprland設定"
     elsif ENV["DBUS_SESSION_BUS_ADDRESS"].to_s.empty?
