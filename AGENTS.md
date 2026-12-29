@@ -54,7 +54,13 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
   - miseのTOMLに制御処理を埋め込まず，複数の処理を組み合わせるタスクは `dot_config/mise/tasks/` に置きます．状態管理や失敗の集計にはRuby，短いコマンドの連携にはシェルを使います．
   - `[runtimes]` は常にmise管理です．Omarchy標準CLIは `expac` のローカルProvides情報から `[bootstrap.packages]` へ振り分けます．`chezmoi apply` や `mise install` からOSパッケージを自動導入せず，更新もOmarchyに任せます．
 - **ツールの更新**: 普段使うツールは `gh`・`chezmoi` も含めて `latest` を指定し，miseで直接更新します．CIのテスト用バージョンは別に管理します．
-- **OpenCode V2**: `~/.config/opencode/` の `AGENTS.md` と `opencode.json` だけを管理します．初回適用前に既存の指示や設定との差分を確認してください．`cli.json`，プラグイン，認証情報は管理対象外です．
+- **OpenCode V2**: `~/.config/opencode/` の `AGENTS.md` と `opencode.json` だけを管理します．初回適用前に既存の指示や設定との差分を確認してください．`cli.json`，プラグイン，認証情報は管理対象外です．OpenCodeは `~/.agents/skills/` を標準で読み込み，`~/.claude/skills/` の同名IDも後者優先で重複排除するため，`~/.config/opencode/skills/` へ管理対象を広げません．
+- **AIエージェントのSkills**:
+  - 共通Skillsの原本は `home/dot_agents/skills/<名前>/` に置き，`~/.agents/skills/<名前>/` へ通常ファイルとして配置します（OpenCode・Codex・Antigravity・Amp・Piが標準で参照します）．
+  - `~/.agents/skills/` と `~/.codex/skills/` の両方に実体を置くとCodexで重複登録されるため，`~/.codex/skills/` へは複製しません．
+  - `~/.agents/skills/` を自動読み込みしないClaude Code向けには，`home/dot_claude/skills/symlink_<名前>.tmpl` で `~/.agents/skills/<名前>` への個別シンボリックリンクを配置します．
+  - `~/.agents/skills/` と `~/.claude/skills/` には `omarchy*` や手動導入・同期済み（`synced/` 等）の管理外Skillsが混在するため，ディレクトリ単位のシンボリックリンク，`exact_`，`.chezmoiremove` は使いません．管理対象から外すときは `chezmoi destroy` で明示的に削除します．
+  - 外部Skillsを取り込む場合は配布元の `LICENSE` または `SKILL.md` の `license` を確認し，再配布と改変が許可されたものだけを採用してライセンス表記を保持します．更新時は自動取得や無確認適用を行わず，`git diff` と `chezmoi diff` で `SKILL.md`・`scripts/`・動的コマンドやフックの変更を確認してから取り込みます．
 - **Neovim・実験用設定**: 通常の `nvim` は共通LazyVimとし，Omarchy側にはテーマ一覧・再読み込みだけを追加します．実験用設定は `experiments/` に置き，通常導入へ含めません（旧 `nvim-personal` のリンク・関数は復活させないでください）．
 
 ## 安全に変更する
