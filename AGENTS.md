@@ -24,7 +24,7 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
 - `home/.chezmoiignore`: OS固有の配置対象を指定します．共通設定をOS別に複製しないでください．
 - `home/.chezmoi.toml.tmpl`: 初期化時に暗号化設定を生成します．OSの判定には `.chezmoi.osRelease.id` を使います．
 - `experiments/`: 通常の導入対象に含めない実験用設定．
-- `scripts/`: Ruby標準ライブラリで書くセットアップ・プラグイン更新．Zshの状態検証はZshに残します．
+- `scripts/`: Rubyで書くセットアップ・プラグイン更新．Zshの状態検証はZshに残します．
 - `tests/`: Minitestによる仮ホームへの配置と，スクリプト・シェル・Git設定の検証．
 
 `dot_` は先頭の `.`，`private_` は非公開権限，`executable_` は実行権限，`empty_` は空ファイルの配置を表します．
@@ -100,8 +100,10 @@ git diff --check
 
 ## Rubyの開発
 
-- `Gemfile`・`Gemfile.lock` で開発用gemを管理し，テストはMinitestで書きます．スクリプトの実行には追加gemを要求しないでください．
-- 既存ツールとRuby標準ライブラリを優先し，自作の処理は必要最小限にしてください．
+- Rubyは最新安定版を使い，CIと静的解析の対象バージョンは `.ruby-version` に揃えます．
+- スクリプトの実行にも外部gemを利用できます．標準ライブラリや既存ツールで実現できる範囲を確認し，実装や保守が簡単になる場合に採用します．
+- gemは `Gemfile` と `Gemfile.lock` で管理し，実行時の依存と開発・テスト用の依存を分けます．テストはMinitestで書きます．
+- 実行時の依存を追加したら，初回導入と普段の起動方法で必要なgemを利用できることを確認し，導入手順を更新します．
 - Linux x86_64用バイナリは `.github/workflows/native-scripts.yml` でビルドします．ローカル用のビルドタスクや実行モード切り替えは追加しないでください．
 - ネイティブ版の検証はCIのビルド後に `bundle exec ruby -Itests tests/native_test.rb` を明示的に実行します．
 - 開発手順は [WikiのRubyスクリプトの開発](https://github.com/OrzSabaku/dotfiles/wiki/Ruby-Development) を参照してください．
