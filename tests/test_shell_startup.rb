@@ -4,19 +4,22 @@ require_relative "chezmoi_helper"
 
 # 両OSの設定でBashとZshを起動し，旧設定を残したままXDG配下の設定と履歴保存先を使えることを確かめる．
 class ShellStartupTest < ChezmoiTestCase
-  def test_omarchy_noninteractive_zsh_prefers_shims_without_starting_mise
+  def test_omarchy_noninteractive_zsh_prefers_shims_from_global_mise_config
     skip "zsh is required" unless resolve_command("zsh")
+    skip "mise is required" unless MISE
     deploy_shells("omarchy")
-    @env.merge!("XDG_DATA_HOME" => nil, "MISE_DATA_DIR" => nil, "MISE_SHIMS_DIR" => nil)
-    tool("mise", <<~'RUBY')
-      File.write(File.join(ENV.fetch("HOME"), "mise-called"), "yes")
-      puts 'export PATH="$HOME/.local/share/mise/shims:$PATH"'
-    RUBY
+    (@tools / "mise").unlink
+    File.symlink(MISE, @tools / "mise")
+    ENV.each_key { |key| @env[key] = nil if key.start_with?("MISE_", "__MISE") }
+    @env.merge!("XDG_DATA_HOME" => nil, "MISE_OFFLINE" => "1")
+    write(@home / ".config/mise/config.toml", <<~TOML)
+      [settings]
+      shims_dir = "~/custom-shims"
+    TOML
     tool("ruby", 'puts "inherited"')
-    tool("ruby", 'puts "shim"', directory: @home / ".local/share/mise/shims")
+    tool("ruby", 'puts "shim"', directory: @home / "custom-shims")
 
-    assert_equal "shim\n", checked_command("zsh", "-dc", "ruby")
-    refute_path_exists @home / "mise-called"
+    assert_equal "shim\n", checked_command("zsh", "-dc", "ruby", directory: @home)
   end
 
   def test_omarchy_noninteractive_zsh_respects_custom_shims
