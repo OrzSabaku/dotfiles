@@ -12,6 +12,7 @@
 !/Gemfile
 !/Gemfile.lock
 !/.ruby-version
+!/mise.toml
 !/.rubocop.yml
 !/.solargraph.yml
 !/Rakefile

@@ -10,6 +10,6 @@ failed = %w[update:tools update:zsh].reject do |task|
 end
 
 failed.each do |task|
-  warn "更新失敗．再実行: mise run --global --skip-tools #{task}"
+  warn "更新失敗．dotfilesで再実行: mise run #{task}"
 end
 exit(1) unless failed.empty?
