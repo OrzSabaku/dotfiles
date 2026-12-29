@@ -80,7 +80,8 @@ class UpdateTasksTest < ChezmoiTestCase
     initialize_profile(profile)
     # 自動導入を試みるとオフラインで失敗する未導入のツールを用意する．
     write(@home / ".config/mise/config.toml", "[tools]\nnode = '99.99.99'\n")
-    (@home / ".config/mise/conf.d").mkpath
-    chezmoi("apply", (@home / ".config/mise/conf.d/update.toml").to_s)
+    mise = @home / ".config/mise"
+    (mise / "conf.d").mkpath
+    chezmoi("apply", (mise / "conf.d/update.toml").to_s, (mise / "tasks").to_s)
   end
 end

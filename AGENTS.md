@@ -50,7 +50,8 @@ OSに依存しない設定は積極的に共通化し，OS固有の初期化・�
 - **Ghostty**: 両OSの設定を `home/dot_config/ghostty/config.tmpl` に集約し，Omarchyの生成テーマは存在するときだけ読み込みます．
 - **miseとパッケージ管理**:
   - `.chezmoitemplates/common/config/mise/` の `tools.toml` に両OSのツール一覧を集約し，`bootstrap.toml` にFedoraのパッケージ導入設定を置きます．OS別にツール一覧を複製したり，手書きの除外一覧を持ったりしません．
-  - `dot_config/mise/config.toml.tmpl` はOS別の振り分けを担当します．環境変数，タスク，mise自体の設定は `dot_config/mise/conf.d/` に用途ごとに分けます．
+  - `dot_config/mise/config.toml.tmpl` はOS別の振り分けを担当します．環境変数，単一コマンドのタスク，mise自体の設定は `dot_config/mise/conf.d/` に用途ごとに分けます．
+  - miseのTOMLに制御処理を埋め込まず，複数の処理を組み合わせるタスクは `dot_config/mise/tasks/` に置きます．状態管理や失敗の集計にはRuby，短いコマンドの連携にはシェルを使います．
   - `[runtimes]` は常にmise管理です．Omarchy標準CLIは `expac` のローカルProvides情報から `[bootstrap.packages]` へ振り分けます．`chezmoi apply` や `mise install` からOSパッケージを自動導入せず，更新もOmarchyに任せます．
 - **ツールの更新**: 普段使うツールは `gh`・`chezmoi` も含めて `latest` を指定し，miseで直接更新します．CIのテスト用バージョンは別に管理します．
 - **OpenCode V2**: `~/.config/opencode/` の `AGENTS.md` と `opencode.json` だけを管理します．初回適用前に既存の指示や設定との差分を確認してください．`cli.json`，プラグイン，認証情報は管理対象外です．
