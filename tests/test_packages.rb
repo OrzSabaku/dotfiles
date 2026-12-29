@@ -22,6 +22,7 @@ class PackagesTest < ChezmoiTestCase
       [bootstrap.dnf.repos]
       terminal = { copr = "owner/terminal" }
     TOML
+    write(mise / "pre-packages.sh", "true\n")
     tool("cat", 'puts "standard\nvirtual-editor # default editor\nruntime\n"')
     tool("expac", 'puts "editor virtual-editor=5.6"')
     template = (REPO / "home/dot_config/mise/config.toml.tmpl").read
