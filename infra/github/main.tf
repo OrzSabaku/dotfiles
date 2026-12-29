@@ -45,12 +45,18 @@ variable "passphrase" {
   sensitive = true
 }
 
+variable "repository_full_name" {
+  type        = string
+  default     = "OrzSabaku/dotfiles"
+  description = "リポジトリの完全修飾名"
+}
+
 # 外部システムから情報を取得
 # github_repositoryなるプロパイダに，full_nameで指定した
 # リポジトリの情報を取得し，dotfilesという名前で保存するよう指定
 # resourceは，「この名前で公開リポジトリが存在するという条件を維持したい」という宣言であり，内容が異なる．
 data "github_repository" "dotfiles" {
-  full_name = "OrzSabaku/dotfiles"
+  full_name = var.repository_full_name
 }
 
 # 外部に公開する出力値
