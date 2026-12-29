@@ -45,6 +45,11 @@ variable "passphrase" {
   sensitive = true
 }
 
+locals {
+  visibility_label   = data.github_repository.dotfiles.visibility == "public" ? "公開" : "非公開"
+  repository_summary = "${data.github_repository.dotfiles.full_name} (${local.visibility_label}, ${data.github_repository.dotfiles.default_branch})"
+}
+
 variable "repository_full_name" {
   type        = string
   default     = "OrzSabaku/dotfiles"
@@ -95,4 +100,9 @@ output "repository" {
 output "repository_description" {
   value       = data.github_repository.dotfiles.description
   description = "GitHubリポジトリの説明文"
+}
+
+output "repository_summary" {
+  value       = local.repository_summary
+  description = "リポジトリ概要"
 }
