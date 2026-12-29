@@ -11,6 +11,7 @@
 !/.github/
 !/Gemfile
 !/Gemfile.lock
+!/.ruby-version
 !/.rubocop.yml
 !/.solargraph.yml
 !/Rakefile
