@@ -1,7 +1,7 @@
 {{- /* メモ：conf.dはこのファイルが解釈される前にマージされる設定ファイル．tomlが肥大化するのを避けるため切り出しているヘルパー的な感覚 */ -}}
 {{- /* 「前」にマージされるので競合すればconfig.toml.tmplが上書きする． */ -}}
 {{- /* conf.dで一部使われているテンプレートみたいなものは，Rust向けの第三者製テンプレートエンジンTeraで，miseの依存関係． */ -}}
-{{- $common := include ".chezmoitemplates/common/config/mise/config.toml" | fromToml -}}
+{{- $common := include ".chezmoitemplates/common/config/mise/tools.toml" | fromToml -}}
 
 {{- $packages := dict -}}
 {{- if eq .chezmoi.osRelease.id "omarchy" -}}
@@ -39,15 +39,10 @@
 {{- end -}}
 {{- end -}}
 
-{{- $config := dict "tools" $tools "settings" $common.settings -}}
-{{- with get $common "tasks" -}}
-{{- $_ := set $config "tasks" . -}}
-{{- end -}}
-{{- with get $common "env" -}}
-{{- $_ := set $config "env" . -}}
-{{- end -}}
+{{- $config := dict "tools" $tools -}}
 {{- if eq .chezmoi.osRelease.id "fedora" -}}
-{{- $_ := set $config "bootstrap" $common.bootstrap -}}
+{{- $fedora := include ".chezmoitemplates/common/config/mise/bootstrap.toml" | fromToml -}}
+{{- $_ := set $config "bootstrap" $fedora.bootstrap -}}
 {{- else if $systemPackages -}}
 {{- $_ := set $config "bootstrap" (dict "packages" $systemPackages) -}}
 {{- end -}}

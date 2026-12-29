@@ -77,9 +77,7 @@ class UpdateTasksTest < ChezmoiTestCase
 
   def install_tasks(profile)
     initialize_profile(profile)
-    config = @home / ".config/mise/config.toml"
-    tasks = checked_command(CHEZMOI, "execute-template", "--with-stdin",
-      '{{ dict "tasks" ((.chezmoi.stdin | fromToml).tasks) | toToml }}', input: chezmoi("cat", config.to_s))
-    write(config, tasks)
+    (@home / ".config/mise/conf.d").mkpath
+    chezmoi("apply", (@home / ".config/mise/conf.d/update.toml").to_s)
   end
 end

@@ -7,15 +7,16 @@ class PackagesTest < ChezmoiTestCase
   def test_mise_routes_only_standard_cli_tools_to_os_packages
     # 現在のツール一覧とは独立した入力で，変換規則だけを検証する．
     source = @root / "mise-source"
-    write(source / ".chezmoitemplates/common/config/mise/config.toml", <<~TOML)
+    mise = source / ".chezmoitemplates/common/config/mise"
+    write(mise / "tools.toml", <<~TOML)
       [tools]
       standard = "1.2"
       optional = { version = "3.4", rename_exe = "custom" }
       editor = "5.6"
       [runtimes]
       runtime = "7.8"
-      [settings]
-      experimental = true
+    TOML
+    write(mise / "bootstrap.toml", <<~TOML)
       [bootstrap.packages]
       "dnf:terminal" = "latest"
       [bootstrap.dnf.repos]
@@ -47,7 +48,6 @@ class PackagesTest < ChezmoiTestCase
         assert_equal "owner/terminal", config.dig("bootstrap", "dnf", "repos", "terminal", "copr")
       end
 
-      assert_equal({ "experimental" => true }, config.fetch("settings"))
       reset_home
     end
   end
