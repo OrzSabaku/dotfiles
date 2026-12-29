@@ -89,7 +89,9 @@ class DoctorTest < ChezmoiTestCase
   def test_doctor_task_runs_with_missing_tools_offline
     skip "mise is required" unless MISE
     @env["PATH"] = "#{@tools}:#{ENV.fetch("PATH")}"
-    @env["MISE_OFFLINE"] = "1"
+    ENV.each_key { |key| @env[key] = nil if key.start_with?("MISE_", "__MISE") }
+    @env.merge!("MISE_OFFLINE" => "1", "MISE_AUTO_INSTALL" => "1",
+      "MISE_TRUSTED_CONFIG_PATHS" => @root.to_s)
     File.symlink(RUBY, @tools / "ruby")
     tool("bwrap", "exit 1")
     initialize_profile("omarchy")
@@ -97,7 +99,9 @@ class DoctorTest < ChezmoiTestCase
     (mise / "conf.d").mkpath
     write(mise / "config.toml", "[tools]\nnode = '99.99.99'\n")
     chezmoi("apply", (mise / "conf.d/doctor.toml").to_s, source: REPO)
-    output = checked_command(MISE, "run", "--skip-tools", "doctor", directory: @root)
+    FileUtils.cp(REPO / "mise.toml", @root)
+
+    output = checked_command(MISE, "run", "doctor", directory: @root)
 
     assert_includes output, "OK   必須CLI（omarchy）"
     assert_includes output, "SKIP Zsh"

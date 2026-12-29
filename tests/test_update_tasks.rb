@@ -59,8 +59,8 @@ class UpdateTasksTest < ChezmoiTestCase
 
     refute_predicate status, :success?
     assert_equal "tools\nzsh\n", @log.read
-    assert_includes error, 'dotfilesで再実行: mise run --skip-tools update:tools'
-    refute_includes error, 'dotfilesで再実行: mise run --skip-tools update:zsh'
+    assert_includes error, 'dotfilesで再実行: mise run update:tools'
+    refute_includes error, 'dotfilesで再実行: mise run update:zsh'
   end
 
   def test_both_failures_are_reported
@@ -70,8 +70,8 @@ class UpdateTasksTest < ChezmoiTestCase
     _, error, status = Open3.capture3(@env, MISE, "run", "--global", "--skip-tools", "update", chdir: @project)
 
     refute_predicate status, :success?
-    assert_includes error, 'dotfilesで再実行: mise run --skip-tools update:tools'
-    assert_includes error, 'dotfilesで再実行: mise run --skip-tools update:zsh'
+    assert_includes error, 'dotfilesで再実行: mise run update:tools'
+    assert_includes error, 'dotfilesで再実行: mise run update:zsh'
   end
 
   private

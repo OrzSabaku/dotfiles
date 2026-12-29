@@ -1,0 +1,3 @@
+[settings.task]
+# 診断や更新を始める前に，不足ツールを自動導入しない．
+run_auto_install = false
