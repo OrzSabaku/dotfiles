@@ -4,6 +4,31 @@ require_relative "chezmoi_helper"
 
 # 両OSの設定でBashとZshを起動し，旧設定を残したままXDG配下の設定と履歴保存先を使えることを確かめる．
 class ShellStartupTest < ChezmoiTestCase
+  def test_omarchy_noninteractive_zsh_prefers_shims_without_starting_mise
+    skip "zsh is required" unless resolve_command("zsh")
+    deploy_shells("omarchy")
+    @env.merge!("XDG_DATA_HOME" => nil, "MISE_DATA_DIR" => nil, "MISE_SHIMS_DIR" => nil)
+    tool("mise", <<~'RUBY')
+      File.write(File.join(ENV.fetch("HOME"), "mise-called"), "yes")
+      puts 'export PATH="$HOME/.local/share/mise/shims:$PATH"'
+    RUBY
+    tool("ruby", 'puts "inherited"')
+    tool("ruby", 'puts "shim"', directory: @home / ".local/share/mise/shims")
+
+    assert_equal "shim\n", checked_command("zsh", "-dc", "ruby")
+    refute_path_exists @home / "mise-called"
+  end
+
+  def test_omarchy_noninteractive_zsh_respects_custom_shims
+    skip "zsh is required" unless resolve_command("zsh")
+    deploy_shells("omarchy")
+    @env["MISE_SHIMS_DIR"] = (@root / "custom-shims").to_s
+    tool("mise", %q(puts 'export PATH="$MISE_SHIMS_DIR:$PATH"'))
+    tool("ruby", 'puts "custom"', directory: @root / "custom-shims")
+
+    assert_equal "custom\n", checked_command("zsh", "-dc", "ruby")
+  end
+
   %w[omarchy fedora].each do |profile|
     define_method("test_#{profile}_apply_preserves_legacy_zshrc") do
       initialize_encrypted_profile(profile)
