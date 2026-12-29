@@ -40,7 +40,7 @@ terraform {
 # passphraseが仮引数
 # ブロック内部が属性，オプション
 variable "passphrase" {
-  type      = string
+  type = string
   # 秘匿するらしい？よくわからん
   sensitive = true
 }
@@ -85,3 +85,8 @@ output "repository" {
 │  output.repository           │
 └──────────────────────────────┘
 */
+
+output "repository_description" {
+  value       = data.github_repository.dotfiles.description
+  description = "GitHubリポジトリの説明文"
+}
