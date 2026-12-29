@@ -43,6 +43,7 @@ class Doctor
 
   def capture_output(*command)
     # 差分本文，復号エラー，端末固有のパスは診断結果に含めない．
+    # @sg-ignore
     output, status = Open3.capture2(*command, err: File::NULL)
     output if status.success?
   rescue SystemCallError

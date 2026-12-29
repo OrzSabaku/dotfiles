@@ -88,6 +88,7 @@ class ZshSetup
     %w[.zshenv .config/zsh/.zshrc].each do |name|
       content, status = Open3.capture2(*chezmoi("cat", File.join(Dir.home, name)))
       exit(status.exitstatus || 128 + status.termsig) unless status.success?
+      # @sg-ignore
       _, status = Open3.capture2("zsh", "-n", stdin_data: content)
       exit(status.exitstatus || 128 + status.termsig) unless status.success?
     end
