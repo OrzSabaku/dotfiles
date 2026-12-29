@@ -5,7 +5,7 @@ path=("$HOME/.local/bin" $path)
 () {
   local state_home=${XDG_STATE_HOME:-}
   [[ $state_home = /* ]] || state_home=$HOME/.local/state
-  if command mkdir -p -m 700 -- "$state_home/zsh"; then
+  if [[ -d "$state_home/zsh" ]] || command mkdir -p -m 700 -- "$state_home/zsh"; then
     HISTFILE="$state_home/zsh/history"
   else
     HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
@@ -14,9 +14,7 @@ path=("$HOME/.local/bin" $path)
 HISTSIZE=50000
 SAVEHIST=50000
 
-setopt INC_APPEND_HISTORY
 setopt SHARE_HISTORY
-setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_REDUCE_BLANKS
 setopt HIST_IGNORE_SPACE
@@ -46,17 +44,12 @@ setopt INTERACTIVE_COMMENTS
 
 # complete
 setopt CORRECT
-setopt AUTO_LIST
 setopt NO_BEEP
 # setopt NO_NOMATCH ← していするな
 
 # redirect
 setopt NO_CLOBBER
 setopt APPEND_CREATE
-
-setopt EXTENDED_GLOB
-
-# 有効にしたオプションは`setopt`で確認できます
 
 # keybind
 bindkey -e
