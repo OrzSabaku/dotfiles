@@ -24,7 +24,9 @@ chezmoi apply
 ```
 
 - **原本の反映**: 管理元での編集（移動は `chezmoi cd`）や `git` で戻した変更は，`chezmoi diff` を確認してから `chezmoi apply` で反映します．リモート送信は手動です．
-- **日常の更新**: ホームで `mise run update` を実行すると，グローバルのCLIツール，Zshプラグインと補完の順に更新します．片方だけなら `mise run update:tools` または `mise run update:zsh` を使います．プロジェクト内では同名タスクの実行や不足ツールの自動導入を避けるため，`mise -C "$HOME" run update` を使います．OSパッケージの更新とdotfilesの取得・反映は別途行います．
+- **日常の更新**: `mise -C "$HOME" run --skip-tools update` で，グローバルのCLIツール，Zshプラグインと補完の順に更新します．`-C "$HOME"` でプロジェクトの同名タスクを避け，`--skip-tools` でタスク開始前の不足ツールの自動導入を省きます．OSパッケージの更新とdotfilesの取得・反映は別途行います．
+  - CLIツールのみ：`mise -C "$HOME" run --skip-tools update:tools`
+  - Zshプラグインと補完のみ：`mise -C "$HOME" run --skip-tools update:zsh`
 - **Fedoraのアプリ導入**: `mise bootstrap --only files,packages --dry-run` で確認後，`--dry-run` を外して実行します．miseはVS Code，Teams for Linux，Unity Hubの `.repo` を管理し，既存の内容も更新します．ChatGPTは署名鍵とリポジトリを同梱する公式RPMから別途導入します．
 - **実ファイル変更の取り込み**: 通常ファイルは `chezmoi re-add <パス>`，OS別テンプレートは `home/.chezmoitemplates/<環境>/` を直接編集します．
 - **`modify_` テンプレート**: Codex・Amp・Pi・Discord は好みの項目だけ部分更新するため，`re-add` せず原本を編集します（認証情報・信頼設定・ウィンドウ状態は実ファイルに残ります）．
