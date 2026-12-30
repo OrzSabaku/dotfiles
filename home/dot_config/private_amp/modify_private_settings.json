@@ -6,7 +6,9 @@
 {{- $config = mustMergeOverwrite $config (dict "amp.mcpServers" (dict "atuin" .atuinMcp)) -}}
 {{- else -}}
 {{- /* managedから外したら，導入済みのAtuin接続も削除して履歴参照権限を残さない． */ -}}
-{{- $config = deleteValueAtPath (list "amp.mcpServers" "atuin") $config -}}
+{{- with get $config "amp.mcpServers" -}}
+{{- if kindIs "map" . -}}{{- $_ := unset . "atuin" -}}{{- end -}}
+{{- end -}}
 {{- end -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}
