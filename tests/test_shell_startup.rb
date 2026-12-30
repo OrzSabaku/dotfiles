@@ -4,6 +4,20 @@ require_relative "chezmoi_helper"
 
 # 両OSの設定でBashとZshを起動し，旧設定を残したままXDG配下の設定と履歴保存先を使えることを確かめる．
 class ShellStartupTest < ChezmoiTestCase
+  def test_atuin_initialization_keeps_the_selected_executable
+    skip "zsh is required" unless resolve_command("zsh")
+    initialize_profile("omarchy")
+    (@home / ".config").mkpath
+    chezmoi("apply", (@home / ".config/sheldon").to_s)
+    write(@home / ".atuin/bin/env", 'export PATH="$HOME/.atuin/bin:$PATH"')
+    tool("atuin", 'puts "echo legacy"', directory: @home / ".atuin/bin")
+    tool("atuin", 'puts "echo selected"')
+
+    output = checked_command("zsh", "-dfc", 'source "$HOME/.config/sheldon/atuin.zsh"')
+
+    assert_equal "selected\n", output
+  end
+
   def test_omarchy_noninteractive_zsh_prefers_shims_from_global_mise_config
     skip "zsh is required" unless resolve_command("zsh")
     skip "mise is required" unless MISE

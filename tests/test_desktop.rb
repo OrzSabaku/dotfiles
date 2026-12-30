@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "yaml"
 require_relative "chezmoi_helper"
 
 # OSごとに必要なデスクトップ設定が適用され，入力辞書やローカルの入力規則が上書きされないことを確かめる．
@@ -74,6 +75,14 @@ class DesktopTest < ChezmoiTestCase
     %w[.config/fcitx5/config .config/fcitx5/profile .config/fcitx5/conf/xcb.conf].each do |name|
       assert_equal 0o600, (@home / name).stat.mode & 0o777
     end
+  end
+
+  def test_lazygit_on_omarchy_disables_update_reminders
+    initialize_encrypted_profile("omarchy")
+    chezmoi("apply")
+    config = YAML.safe_load((@home / ".config/lazygit/config.yml").read)
+
+    assert_equal "never", config.dig("update", "method")
   end
 
   def test_xcompose_creates_the_local_rules_file_without_overwriting_it
