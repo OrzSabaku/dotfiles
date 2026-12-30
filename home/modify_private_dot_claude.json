@@ -2,9 +2,13 @@
 {{- /* Claude Code が更新する端末情報やプロジェクト設定，MCP の環境変数は保持する． */ -}}
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
-{{- $config = setValueAtPath (list "mcpServers" "atuin" "type") "stdio" $config -}}
-{{- $config = setValueAtPath (list "mcpServers" "atuin" "command") "mise" $config -}}
-{{- $config = setValueAtPath (list "mcpServers" "atuin" "args") (list "exec" "--" "atuin" "mcp") $config -}}
+{{- if eq .agents.claude.mcp "managed" -}}
+{{- $server := mustMergeOverwrite (dict "type" "stdio") .atuinMcp -}}
+{{- $config = mustMergeOverwrite $config (dict "mcpServers" (dict "atuin" $server)) -}}
+{{- else -}}
+{{- /* managedから外したら，導入済みのAtuin接続も削除して履歴参照権限を残さない． */ -}}
+{{- $config = deleteValueAtPath "mcpServers.atuin" $config -}}
+{{- end -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}
 {{- else -}}

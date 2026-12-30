@@ -18,8 +18,12 @@
 {{- $config = setValueAtPath (list "features" "memories") true $config -}}
 {{- $config = setValueAtPath (list "memories" "generate_memories") true $config -}}
 {{- $config = setValueAtPath (list "memories" "use_memories") true $config -}}
-{{- $config = setValueAtPath (list "mcp_servers" "atuin" "command") "mise" $config -}}
-{{- $config = setValueAtPath (list "mcp_servers" "atuin" "args") ("[\"exec\", \"--\", \"atuin\", \"mcp\"]" | fromJson) $config -}}
+{{- if eq .agents.codex.mcp "managed" -}}
+{{- $config = mustMergeOverwrite $config (dict "mcp_servers" (dict "atuin" .atuinMcp)) -}}
+{{- else -}}
+{{- /* managedから外したら，導入済みのAtuin接続も削除して履歴参照権限を残さない． */ -}}
+{{- $config = deleteValueAtPath "mcp_servers.atuin" $config -}}
+{{- end -}}
 {{- $config = setValueAtPath (list "notice" "hide_rate_limit_model_nudge") true $config -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}

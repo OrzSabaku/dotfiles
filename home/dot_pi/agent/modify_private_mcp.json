@@ -2,8 +2,12 @@
 {{- /* 設定項目だけを更新し，認証情報・信頼設定・生成された連携情報は保持する． */ -}}
 {{- $original := (.chezmoi.stdin | default "{}" | fromJson) -}}
 {{- $config := deepCopy $original -}}
-{{- $config = setValueAtPath (list "mcpServers" "atuin" "command") "mise" $config -}}
-{{- $config = setValueAtPath (list "mcpServers" "atuin" "args") ("[\"exec\", \"--\", \"atuin\", \"mcp\"]" | fromJson) $config -}}
+{{- if eq .agents.pi.mcp "managed" -}}
+{{- $config = mustMergeOverwrite $config (dict "mcpServers" (dict "atuin" .atuinMcp)) -}}
+{{- else -}}
+{{- /* managedから外したら，導入済みのAtuin接続も削除して履歴参照権限を残さない． */ -}}
+{{- $config = deleteValueAtPath "mcpServers.atuin" $config -}}
+{{- end -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}
 {{- else -}}
