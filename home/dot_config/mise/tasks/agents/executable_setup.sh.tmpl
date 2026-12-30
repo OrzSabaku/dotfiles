@@ -1,0 +1,34 @@
+#!/bin/sh
+# MISE description="導入済みの対象エージェントにAtuinとHerdrの連携を設定する"
+# MISE dir="{{ `{{ env.HOME }}` }}"
+set -u
+
+# 設定ディレクトリは他のツールも作るため，対象を明示し，実行コマンドの有無で絞る．
+# 1件の失敗で残りを未設定にしないよう，失敗を集めて最後にまとめて報告する．
+failures=
+set --{{ range $name, $agent := .agents }}{{ if $agent.hooks }} {{ $name | squote }}{{ end }}{{ end }}
+for agent in "$@"; do
+  command -v "$agent" >/dev/null || continue
+  atuin_agent=$agent
+  herdr_agent=$agent
+  if [ "$agent" = agy ]; then
+    atuin_agent=antigravity
+    herdr_agent=antigravity-cli
+  fi
+
+  if command -v mise >/dev/null; then
+    # 既存のMCP設定には触れず，フックだけを導入する．
+    # 旧インストーラ版がPATHに残っていても，mise管理版で導入する．
+    mise exec -- atuin setup --only --agent-history --agents "$atuin_agent" ||
+      failures="$failures $agent(atuin)"
+  fi
+  if command -v herdr >/dev/null; then
+    herdr integration install "$herdr_agent" ||
+      failures="$failures $agent(herdr)"
+  fi
+done
+
+if [ -n "$failures" ]; then
+  printf '連携の設定に失敗しました:%s\n' "$failures" >&2
+  exit 1
+fi

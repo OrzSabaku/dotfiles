@@ -1,0 +1,17 @@
+[atuinMcp]
+command = "mise"
+args = ["exec", "--", "atuin", "mcp"]
+env.MISE_EXEC_AUTO_INSTALL = "false"
+
+# hooksは手動タスクの対象．MCPはchezmoiで設定し，existingは既存のローカル接続だけを更新する．
+# managedからexisting/offへ変えると，導入済みのAtuin接続は削除する（copilot/grokのexistingは既存接続の更新）．
+# フックの対象から外しても，導入済みのフックは削除しない．
+[agents]
+codex    = { hooks = true,  mcp = "managed" }
+opencode = { hooks = true,  mcp = "managed" }
+pi       = { hooks = true,  mcp = "managed" }
+agy      = { hooks = true,  mcp = "off" }
+copilot  = { hooks = true,  mcp = "existing" }
+grok     = { hooks = false, mcp = "existing" }
+claude   = { hooks = false, mcp = "managed" }
+amp      = { hooks = false, mcp = "managed" }

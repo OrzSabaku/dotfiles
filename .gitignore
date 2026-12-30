@@ -62,6 +62,10 @@ home/dot_config/fcitx5/**
 !home/dot_config/fcitx5/conf/private_xcb.conf
 
 # Allowlist shared agent instructions and modify templates for mixed AI settings.
+home/private_dot_copilot/**
+!home/private_dot_copilot/modify_private_mcp-config.json
+home/private_dot_grok/**
+!home/private_dot_grok/modify_private_config.toml
 home/dot_claude.json
 home/private_dot_claude.json
 home/dot_codex/**

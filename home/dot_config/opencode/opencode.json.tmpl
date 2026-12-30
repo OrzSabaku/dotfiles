@@ -3,11 +3,13 @@
   "update": "disable",
   "mcp": {
     "servers": {
+      {{- if eq .agents.opencode.mcp "managed" }}
       "atuin": {
         "type": "local",
-        "command": ["mise", "exec", "--", "atuin", "mcp"],
-        "environment": { "MISE_EXEC_AUTO_INSTALL": "false" }
+        "command": {{ prepend .atuinMcp.args .atuinMcp.command | toJson }},
+        "environment": {{ .atuinMcp.env | toJson }}
       },
+      {{- end }}
       "context7": {
         "type": "remote",
         "url": "https://mcp.context7.com/mcp/oauth"

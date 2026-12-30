@@ -1,6 +1,7 @@
 {{- /* Omarchyの場合，Arch Linuxのextraリポジトリから配信されているが */ -}}
 {{- /* Omarchy Stableというミラーは本家より1月ほど遅れる． */ -}}
+{{- /* 起動時の更新リマインダーを表示しない． */ -}}
 {{- if eq .chezmoi.osRelease.id "omarchy" }}
 update:
-  days: 0
+  method: never
 {{- end }}
