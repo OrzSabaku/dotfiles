@@ -87,6 +87,9 @@ GEM
       lint_roller (~> 1.1)
       rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.38.0, < 2.0)
+    rubocop-rake (0.7.1)
+      lint_roller (~> 1.1)
+      rubocop (>= 1.72.1)
     rubocop-shopify (3.1.0)
       lint_roller
       rubocop (~> 1.89)
@@ -152,6 +155,7 @@ DEPENDENCIES
   rake (~> 13.4)
   rubocop (~> 1.92)
   rubocop-minitest
+  rubocop-rake (~> 0.7.1)
   rubocop-shopify (~> 3.1)
   solargraph (~> 0.62.1)
   tomlrb (~> 3.0)
@@ -200,6 +204,7 @@ CHECKSUMS
   rubocop (1.93.0) sha256=cb675628d17fe21dfab42f84848040ca2785c22ee4df41c888bfc404f3e74684
   rubocop-ast (1.54.0) sha256=11f7cadec54e593e905b1bb78f2b28bdd4b8e13b34cb82fe49c876e3dd5008c1
   rubocop-minitest (0.42.0) sha256=615c13411c007156900940b3f75dac9cd04d8e0a5ec07c45ef1b317ce3d206af
+  rubocop-rake (0.7.1) sha256=3797f2b6810c3e9df7376c26d5f44f3475eda59eb1adc38e6f62ecf027cbae4d
   rubocop-shopify (3.1.0) sha256=0345309997d5d9b544c13b967ca64e51437bd573bdc79a30f1e0e72956d85c29
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   solargraph (0.62.2) sha256=ef8e89ebadd5ad1f60ae31a04020e69a5faaeeded493d870f3af47e5802a03a7
