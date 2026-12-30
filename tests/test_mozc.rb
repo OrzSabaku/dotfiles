@@ -18,6 +18,8 @@ class MozcTest < ChezmoiTestCase
   def test_absent_config_is_created_on_first_apply
     initialize_profile("omarchy")
     target = @home / ".config/mozc/config1.db"
+    # 親ディレクトリは通常のapplyで配置される．ここではファイル不在の生成だけを見る．
+    target.dirname.mkpath
     chezmoi("apply", target.to_s)
 
     assert_includes target.binread, "\xf8\x02\x02".b
