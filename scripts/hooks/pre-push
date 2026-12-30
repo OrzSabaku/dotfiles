@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 作業ツリーを使う検査は，現在のHEADをブランチに送るときだけ実行する．
+check=false
+while read -r local_ref commit remote_ref _; do
+  [[ $remote_ref == refs/heads/* && $local_ref != '(delete)' ]] || continue
+  if [[ $commit == "$(git rev-parse HEAD)" ]]; then
+    check=true
+  else
+    echo "pre-push: HEAD以外の $remote_ref はCIで検査します．" >&2
+  fi
+done
+[[ $check == true ]] || exit 0
+
+if ! git diff --quiet HEAD --; then
+  echo 'pre-push: 未コミットの変更があるため，検査はCIに任せます．' >&2
+  exit 0
+fi
+
+# テストが作る仮リポジトリに，フック呼び出し元のGit設定を引き継がせない．
+mapfile -t git_vars < <(git rev-parse --local-env-vars)
+unset "${git_vars[@]}"
+mise run lint
+mise run test

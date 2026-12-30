@@ -1,0 +1,3 @@
+#!/bin/sh
+# 部分ステージした変更も，今回のコミットに入る内容だけを検査する．
+exec git diff --cached --check
