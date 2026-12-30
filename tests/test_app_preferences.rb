@@ -158,6 +158,57 @@ class AppPreferencesTest < ChezmoiTestCase
     end
   end
 
+  def test_leaving_managed_removes_installed_atuin_servers
+    initialize_profile("fedora")
+    data = @source / ".chezmoidata.toml"
+    content = data.read
+    content = content.sub('codex    = { hooks = true,  mcp = "managed" }',
+      'codex    = { hooks = true,  mcp = "off" }')
+    content = content.sub('pi       = { hooks = true,  mcp = "managed" }',
+      'pi       = { hooks = true,  mcp = "off" }')
+    content = content.sub('claude   = { hooks = false, mcp = "managed" }',
+      'claude   = { hooks = false, mcp = "existing" }')
+    content = content.sub('amp      = { hooks = false, mcp = "managed" }',
+      'amp      = { hooks = false, mcp = "existing" }')
+    data.write(content)
+    codex = @home / ".codex/config.toml"
+    claude = @home / ".claude.json"
+    pi = @home / ".pi/agent/mcp.json"
+    amp = @home / ".config/amp/settings.json"
+    write(codex, <<~TOML)
+      [mcp_servers.atuin]
+      command = "mise"
+      args = ["exec", "--", "atuin", "mcp"]
+      [mcp_servers.other]
+      command = "other-server"
+    TOML
+    write(claude, JSON.generate("mcpServers" => {
+      "atuin" => { "command" => "mise" },
+      "other" => { "command" => "other-server" }
+    }))
+    write(pi, JSON.generate("mcpServers" => {
+      "atuin" => { "command" => "mise" },
+      "other" => { "command" => "other-server" }
+    }))
+    write(amp, JSON.generate("apiKey" => "local-secret", "amp.mcpServers" => {
+      "atuin" => { "command" => "mise" },
+      "other" => { "command" => "other-server" }
+    }))
+
+    chezmoi("apply", codex.to_s, claude.to_s, pi.to_s, amp.to_s)
+
+    assert_nil Tomlrb.load_file(codex).dig("mcp_servers", "atuin")
+    assert_equal "other-server", Tomlrb.load_file(codex).dig("mcp_servers", "other", "command")
+    assert_nil JSON.parse(claude.read).dig("mcpServers", "atuin")
+    assert_equal "other-server", JSON.parse(claude.read).dig("mcpServers", "other", "command")
+    assert_nil JSON.parse(pi.read).dig("mcpServers", "atuin")
+    assert_equal "other-server", JSON.parse(pi.read).dig("mcpServers", "other", "command")
+    assert_nil JSON.parse(amp.read).dig("amp.mcpServers", "atuin")
+    assert_equal "other-server", JSON.parse(amp.read).dig("amp.mcpServers", "other", "command")
+    assert_equal "local-secret", JSON.parse(amp.read).fetch("apiKey")
+    assert_empty chezmoi("diff", codex.to_s, claude.to_s, pi.to_s, amp.to_s)
+  end
+
   private
 
   def assert_atuin_mcp(server)

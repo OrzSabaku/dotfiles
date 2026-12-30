@@ -5,6 +5,9 @@
 {{- if eq .agents.claude.mcp "managed" -}}
 {{- $server := mustMergeOverwrite (dict "type" "stdio") .atuinMcp -}}
 {{- $config = mustMergeOverwrite $config (dict "mcpServers" (dict "atuin" $server)) -}}
+{{- else -}}
+{{- /* managedから外したら，導入済みのAtuin接続も削除して履歴参照権限を残さない． */ -}}
+{{- $config = deleteValueAtPath (list "mcpServers" "atuin") $config -}}
 {{- end -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}

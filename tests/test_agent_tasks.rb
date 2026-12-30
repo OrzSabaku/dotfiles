@@ -13,7 +13,7 @@ class AgentTasksTest < ChezmoiTestCase
     File.symlink("/bin/sh", @tools / "sh")
     @log = @home / "integrations"
     record = 'File.open("integrations", "a") { |log| log.puts [File.basename($PROGRAM_NAME), *ARGV].join(" ") }'
-    tool("atuin", record)
+    tool("mise", record)
     tool("herdr", record)
   end
 
@@ -25,7 +25,7 @@ class AgentTasksTest < ChezmoiTestCase
     checked_command(@task.to_s, directory: @home)
 
     assert_equal <<~LOG, @log.read
-      atuin setup --only --agent-history --agents opencode
+      mise exec -- atuin setup --only --agent-history --agents opencode
       herdr integration install opencode
     LOG
   end
@@ -42,7 +42,7 @@ class AgentTasksTest < ChezmoiTestCase
     checked_command(@task.to_s, directory: @home)
 
     assert_equal <<~LOG, @log.read
-      atuin setup --only --agent-history --agents antigravity
+      mise exec -- atuin setup --only --agent-history --agents antigravity
       herdr integration install antigravity-cli
     LOG
   end
@@ -53,14 +53,34 @@ class AgentTasksTest < ChezmoiTestCase
     checked_command(@task.to_s, directory: @home)
 
     assert_equal <<~LOG, @log.read
-      atuin setup --only --agent-history --agents copilot
+      mise exec -- atuin setup --only --agent-history --agents copilot
       herdr integration install copilot
     LOG
   end
 
-  def test_atuin_is_optional
+  def test_failure_does_not_stop_remaining_integrations
     tool("codex", "")
-    (@tools / "atuin").unlink
+    tool("opencode", "")
+    tool("mise", <<~'RUBY')
+      File.open("integrations", "a") { |log| log.puts [File.basename($PROGRAM_NAME), *ARGV].join(" ") }
+      exit 1 if ARGV.include?("codex")
+    RUBY
+
+    _stdout, stderr, status = Open3.capture3(@env, @task.to_s, chdir: @home)
+
+    refute_predicate status, :success?
+    assert_includes stderr, "codex(atuin)"
+    assert_equal <<~LOG, @log.read
+      mise exec -- atuin setup --only --agent-history --agents codex
+      herdr integration install codex
+      mise exec -- atuin setup --only --agent-history --agents opencode
+      herdr integration install opencode
+    LOG
+  end
+
+  def test_mise_is_optional
+    tool("codex", "")
+    (@tools / "mise").unlink
 
     checked_command(@task.to_s, directory: @home)
 

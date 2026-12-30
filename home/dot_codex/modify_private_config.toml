@@ -20,6 +20,9 @@
 {{- $config = setValueAtPath (list "memories" "use_memories") true $config -}}
 {{- if eq .agents.codex.mcp "managed" -}}
 {{- $config = mustMergeOverwrite $config (dict "mcp_servers" (dict "atuin" .atuinMcp)) -}}
+{{- else -}}
+{{- /* managedから外したら，導入済みのAtuin接続も削除して履歴参照権限を残さない． */ -}}
+{{- $config = deleteValueAtPath (list "mcp_servers" "atuin") $config -}}
 {{- end -}}
 {{- $config = setValueAtPath (list "notice" "hide_rate_limit_model_nudge") true $config -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
