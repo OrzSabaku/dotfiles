@@ -3,6 +3,30 @@
 require_relative "chezmoi_helper"
 
 class MozcTest < ChezmoiTestCase
+  def test_empty_config_gains_preferences_on_first_apply
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    write(target, "".b)
+    chezmoi("apply", target.to_s)
+
+    assert_includes target.binread, "\xf8\x02\x02".b
+    assert_includes target.binread, "\xf0\x06\x05".b
+    assert_includes target.binread, "ka\tか\n".b
+    chezmoi("verify", target.to_s)
+  end
+
+  def test_absent_config_is_created_on_first_apply
+    initialize_profile("omarchy")
+    target = @home / ".config/mozc/config1.db"
+    # 親ディレクトリは通常のapplyで配置される．ここではファイル不在の生成だけを見る．
+    target.dirname.mkpath
+    chezmoi("apply", target.to_s)
+
+    assert_includes target.binread, "\xf8\x02\x02".b
+    assert_equal 0o600, target.stat.mode & 0o777
+    chezmoi("verify", target.to_s)
+  end
+
   def test_missing_width_rules_keep_katakana_full_width_and_ascii_half_width
     initialize_profile("omarchy")
     target = @home / ".config/mozc/config1.db"

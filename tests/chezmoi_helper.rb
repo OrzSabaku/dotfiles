@@ -8,6 +8,10 @@ class ChezmoiTestCase < RepositoryTest
   def setup
     super
     skip "chezmoi is required" unless CHEZMOI
+    # 古いchezmoiではrecipientsFilesが無視され，鍵種別の違うままテストが緑になるため，ここで止める．
+    version = Open3.capture2(CHEZMOI, "--version").first[/\d+\.\d+\.\d+/]
+    raise "chezmoi 2.75.0 or later is required (found #{version || 'unknown'})" if
+      !version || Gem::Version.new(version) < Gem::Version.new("2.75.0")
     @config = @root / "chezmoi.toml"
     @source = @root / "source"
     FileUtils.cp_r(REPO / "home", @source)

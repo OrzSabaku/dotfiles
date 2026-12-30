@@ -4,6 +4,8 @@ Omarchy・Fedora用のchezmoi設定．
 
 ## 導入
 
+前提：chezmoi 2.75.0以上（`recipientsFiles` など新しい設定キーを使うため，古い版では暗号化設定が無視されうる）とRuby（Mozc設定のmodifyスクリプトなどで使う）．
+
 ```sh
 chezmoi init OrzSabaku
 chezmoi diff
@@ -25,7 +27,7 @@ chezmoi apply
 | CLI・Zsh更新 | `mise run update` | [mise](https://github.com/OrzSabaku/dotfiles/wiki/Tools-and-Packages) |
 | Atuin・Herdrのフックを設定 | `mise run --global agents:setup` | [対象一覧](home/.chezmoidata.toml)のうち，導入済みのものだけに適用．Atuin MCPはchezmoiで管理 |
 | 実ファイルを取り込み | `chezmoi re-add <target>` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
-| Fedoraパッケージ | `mise bootstrap --only files,packages --dry-run` | [Fedora](https://github.com/OrzSabaku/dotfiles/wiki/Fedora) |
+| Fedoraパッケージ | `mise bootstrap --only files,packages --dry-run` で確認し，`--dry-run` を外して再実行（外部リポジトリの配置も含む） | [Fedora](https://github.com/OrzSabaku/dotfiles/wiki/Fedora) |
 | テスト・静的解析 | `mise run test` · `mise run lint` | [開発](https://github.com/OrzSabaku/dotfiles/wiki/Ruby-Development) |
 | Gitフックを有効化 | `mise install gitleaks` · `mise run hooks:install` | [コミット前](scripts/hooks/pre-commit) · [プッシュ前](scripts/hooks/pre-push) |
 | コンテナで配置検証 | `mise run test:fedora` · `mise run test:omarchy` | [コンテナ](tests/containers/) |

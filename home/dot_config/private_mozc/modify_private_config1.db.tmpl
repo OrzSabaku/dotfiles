@@ -87,7 +87,7 @@ def roman_table(table)
 end
 
 data = $stdin.binmode.read
-exit if data.empty?
+# 空・不在の初回applyでも既定値から設定を生成する．
 
 input = StringIO.new(data)
 output = +"".b
