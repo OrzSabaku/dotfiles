@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "tomlrb"
 require_relative "test_helper"
 
 # 原本のコピーと仮ホームを使ってchezmoiを実行する．復号が必要な場合はテスト専用の鍵と暗号文を用意する．
@@ -62,10 +63,5 @@ class ChezmoiTestCase < RepositoryTest
     @home.mkdir
     @config.unlink
     (@root / "state.boltdb").unlink
-  end
-
-  def parse_toml(content)
-    JSON.parse(checked_command(CHEZMOI, "execute-template", "--with-stdin",
-      "{{ .chezmoi.stdin | fromToml | toJson }}", input: content))
   end
 end

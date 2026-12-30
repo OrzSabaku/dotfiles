@@ -28,7 +28,7 @@ class PackagesTest < ChezmoiTestCase
     template = (REPO / "home/dot_config/mise/config.toml.tmpl").read
     %w[omarchy fedora].each do |profile|
       initialize_profile(profile)
-      config = parse_toml(chezmoi("execute-template", template, source: source))
+      config = Tomlrb.parse(chezmoi("execute-template", template, source: source))
       if profile == "omarchy"
         assert_equal({ "optional" => { "version" => "3.4", "rename_exe" => "custom" },
           "runtime" => "7.8" }, config.fetch("tools"))
@@ -37,7 +37,7 @@ class PackagesTest < ChezmoiTestCase
         refute config.fetch("bootstrap").key?("dnf")
         # 標準一覧から外れたCLIは，ハードコードした除外一覧に残らない．
         tool("cat", 'puts "runtime"')
-        changed = parse_toml(chezmoi("execute-template", template, source: source))
+        changed = Tomlrb.parse(chezmoi("execute-template", template, source: source))
 
         assert_equal "1.2", changed.dig("tools", "standard")
         assert_equal "5.6", changed.dig("tools", "editor")
@@ -55,7 +55,7 @@ class PackagesTest < ChezmoiTestCase
 
   def test_omarchy_does_not_prepare_fedora_repositories
     initialize_profile("omarchy")
-    bootstrap = parse_toml(chezmoi("cat", (@home / ".config/mise/config.toml").to_s)).fetch("bootstrap")
+    bootstrap = Tomlrb.parse(chezmoi("cat", (@home / ".config/mise/config.toml").to_s)).fetch("bootstrap")
 
     refute bootstrap.key?("files")
     refute bootstrap.key?("hooks")
@@ -109,6 +109,6 @@ class PackagesTest < ChezmoiTestCase
 
   def fedora_bootstrap
     initialize_profile("fedora")
-    parse_toml(chezmoi("cat", (@home / ".config/mise/config.toml").to_s)).fetch("bootstrap")
+    Tomlrb.parse(chezmoi("cat", (@home / ".config/mise/config.toml").to_s)).fetch("bootstrap")
   end
 end

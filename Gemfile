@@ -12,4 +12,5 @@ end
 group :test do
   gem "minitest", "~> 6.1", require: false
   gem "rake", "~> 13.4", require: false
+  gem "tomlrb", "~> 3.0", require: false
 end

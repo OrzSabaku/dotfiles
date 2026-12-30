@@ -26,7 +26,7 @@ class AppPreferencesTest < ChezmoiTestCase
     write(@home / ".config/amp/settings.json", JSON.generate("apiKey" => "local-secret"))
     write(@home / ".config/discord/settings.json", JSON.generate("WINDOW_BOUNDS" => { "x" => 123 }))
     chezmoi("apply")
-    config = parse_toml(codex.read)
+    config = Tomlrb.load_file(codex)
     preferences = JSON.parse(claude.read)
 
     assert_equal "local-id", preferences.fetch("machineID")
