@@ -32,13 +32,11 @@ class AppPreferencesTest < ChezmoiTestCase
     assert_equal "local-id", preferences.fetch("machineID")
     assert_equal "local-secret", preferences.dig("mcpServers", "atuin", "env", "TOKEN")
     assert_equal "other-server", preferences.dig("mcpServers", "other", "command")
-    assert_equal (@home / ".atuin/bin/atuin").to_s, preferences.dig("mcpServers", "atuin", "command")
     assert_equal 0o600, claude.stat.mode & 0o777
     assert_equal "trusted", config.dig("projects", "/private/work", "trust_level")
     assert_equal "local-secret", config.dig("mcp_servers", "generated", "env", "TOKEN")
     assert_equal "local-hash", config.dig("hooks", "state", "local", "trusted_hash")
     assert_equal({ "enabled" => true }, config.dig("plugins", "local"))
-    assert_equal (@home / ".atuin/bin/atuin").to_s, config.dig("mcp_servers", "atuin", "command")
     assert_equal "local-secret", JSON.parse((@home / ".config/amp/settings.json").read).fetch("apiKey")
     assert_equal({ "x" => 123 }, JSON.parse((@home / ".config/discord/settings.json").read).fetch("WINDOW_BOUNDS"))
     first_content = codex.binread
@@ -47,6 +45,34 @@ class AppPreferencesTest < ChezmoiTestCase
     assert_equal first_content, codex.binread
     assert_equal 0o600, codex.stat.mode & 0o777
     assert_empty chezmoi("diff")
+  end
+
+  def test_atuin_mcp_uses_mise_without_installing_missing_tools
+    initialize_profile("fedora")
+    codex = @home / ".codex/config.toml"
+    claude = @home / ".claude.json"
+    pi = @home / ".pi/agent/mcp.json"
+    amp = @home / ".config/amp/settings.json"
+    write(codex, <<~TOML)
+      [mcp_servers.atuin]
+      command = "/old/atuin"
+      args = ["mcp"]
+      [mcp_servers.atuin.env]
+      LOCAL = "keep"
+    TOML
+    pi.dirname.mkpath
+    amp.dirname.mkpath
+
+    chezmoi("apply", codex.to_s, claude.to_s, pi.to_s, amp.to_s)
+
+    server = Tomlrb.load_file(codex).dig("mcp_servers", "atuin")
+
+    assert_equal "keep", server.dig("env", "LOCAL")
+    assert_atuin_mcp(server)
+    assert_atuin_mcp(JSON.parse(claude.read).dig("mcpServers", "atuin"))
+    assert_atuin_mcp(JSON.parse(pi.read).dig("mcpServers", "atuin"))
+    assert_atuin_mcp(JSON.parse(amp.read).dig("amp.mcpServers", "atuin"))
+    assert_empty chezmoi("diff", codex.to_s, claude.to_s, pi.to_s, amp.to_s)
   end
 
   def test_opencode_uses_global_v2_config_and_preserves_local_files
@@ -74,6 +100,7 @@ class AppPreferencesTest < ChezmoiTestCase
       servers = config.fetch("mcp").fetch("servers")
 
       assert_equal %w[mise exec -- atuin mcp], servers.fetch("atuin").fetch("command")
+      assert_equal "false", servers.dig("atuin", "environment", "MISE_EXEC_AUTO_INSTALL")
       assert_equal "remote", servers.fetch("context7").fetch("type")
       assert_includes (directory / "AGENTS.md").read, "XDG Base Directory Specification"
       refute_predicate @home / ".config/dotfiles/opencode", :exist?
@@ -81,5 +108,13 @@ class AppPreferencesTest < ChezmoiTestCase
       assert_empty chezmoi("diff")
       reset_home
     end
+  end
+
+  private
+
+  def assert_atuin_mcp(server)
+    assert_equal "mise", server.fetch("command")
+    assert_equal %w[exec -- atuin mcp], server.fetch("args")
+    assert_equal "false", server.dig("env", "MISE_EXEC_AUTO_INSTALL")
   end
 end
