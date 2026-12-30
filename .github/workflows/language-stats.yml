@@ -27,12 +27,14 @@ jobs:
 
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
 
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        with:
+          install: false
+
       - name: Generate language statistics from the GitHub API
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/output"
-          ruby .github/scripts/render-language-stats.rb "$RUNNER_TEMP/output"
+        run: mise run language-stats "$RUNNER_TEMP/output"
 
       - name: Publish to the language-stats branch
-        run: bash .github/scripts/publish-language-stats.sh "$RUNNER_TEMP/output"
+        run: bash scripts/language-stats/publish.sh "$RUNNER_TEMP/output"

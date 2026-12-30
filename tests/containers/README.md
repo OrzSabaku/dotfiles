@@ -3,8 +3,8 @@
 Linux x86_64のDocker環境で，リポジトリのルートから実行します．Omarchy用には，別リポジトリ `omarchy-container` でビルドした `omarchy-container:local` が必要です．
 
 ```sh
-bash tests/containers/run.sh fedora
-bash tests/containers/run.sh omarchy
+mise run test:fedora
+mise run test:omarchy
 ```
 
 ビルド時に依存パッケージを取得し，テスト時はネットワークを切ります．`home/` のうちGitの追跡対象だけをコピーし，暗号文はコンテナ内で一時鍵とダミーデータから生成します．新規ファイルを試す場合は先に `git add` してください．

@@ -37,7 +37,7 @@ class LanguageStatsTest < RepositoryTest
       name = fields.values_at("owner", "name").join("/").downcase
       puts JSON.generate(data: { repository: #{repositories.inspect}.fetch(name) })
     RUBY
-    output = checked_command(RUBY, "-r./.github/scripts/github-language-stats", "-e",
+    output = checked_command(RUBY, "-r./scripts/language-stats/collect", "-e",
       'puts JSON.generate(GitHubLanguageStats.collect("me/dotfiles"))')
     JSON.parse(output)
   end

@@ -1,3 +1,32 @@
 [settings.task]
 # 診断や更新を始める前に，不足ツールを自動導入しない．
 run_auto_install = false
+
+[tasks.test]
+description = "仮ホームでMinitestを実行する"
+run = "bundle exec rake test"
+
+[tasks."test:fedora"]
+description = "Fedoraコンテナで配置を検証する"
+run = "bash tests/containers/run.sh fedora"
+
+[tasks."test:omarchy"]
+description = "Omarchyコンテナで配置を検証する"
+run = "bash tests/containers/run.sh omarchy"
+
+[tasks.lint]
+description = "Ruby・シェル・GitHub Actionsを検査する"
+depends = ["lint:ruby", "lint:shell", "lint:workflows"]
+
+[tasks."lint:ruby"]
+run = "bundle exec rubocop --cache false"
+
+[tasks."lint:shell"]
+run = "bash scripts/lint-shell.sh"
+
+[tasks."lint:workflows"]
+run = "arbitre"
+
+[tasks.language-stats]
+description = "GitHubの言語統計をローカルに生成する"
+run = "ruby scripts/language-stats/render.rb"

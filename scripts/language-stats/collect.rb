@@ -3,7 +3,7 @@
 require 'json'
 
 module GitHubLanguageStats
-  QUERY = File.read(File.join(__dir__, 'language-stats.graphql'))
+  QUERY = File.read(File.join(__dir__, 'query.graphql'))
 
   module_function
 
