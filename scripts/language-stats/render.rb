@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'cgi'
+require 'fileutils'
 require_relative 'collect'
 
 VSCODE_ICONS = 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/b9eace0f120593566c2da52665155ab036ff4305/icons'
@@ -102,11 +103,18 @@ def svg(rows, colors)
   SVG
 end
 
-directory = ARGV.fetch(0)
-main_sizes, combined_sizes, colors = GitHubLanguageStats.collect(ENV.fetch('GITHUB_REPOSITORY'))
+directory = ARGV.fetch(0, 'tmp/language-stats')
+repository = ENV.fetch('GITHUB_REPOSITORY') do
+  name = IO.popen(['gh', 'repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], &:read)
+  abort 'Failed to identify the GitHub repository' unless $?.success?
+  name.strip
+end
+main_sizes, combined_sizes, colors = GitHubLanguageStats.collect(repository)
 
 main_rows = language_rows(main_sizes)
 combined_rows = language_rows(combined_sizes)
+FileUtils.mkdir_p(directory)
 File.write(File.join(directory, 'LANGUAGES.md'), markdown(main_rows, combined_rows))
 File.write(File.join(directory, 'languages.svg'), svg(main_rows, colors))
 File.write(File.join(directory, 'languages-with-submodules.svg'), svg(combined_rows, colors))
+puts File.join(directory, 'LANGUAGES.md')

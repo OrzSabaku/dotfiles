@@ -38,7 +38,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y zsh
 
       - name: Run Minitest
-        run: bundle exec rake test
+        run: mise run test
 
       - name: Run RuboCop
-        run: bundle exec rubocop --cache false
+        run: mise run lint:ruby

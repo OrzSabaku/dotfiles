@@ -25,5 +25,8 @@ chezmoi apply
 | CLI・Zsh更新 | `mise run update` | [mise](https://github.com/OrzSabaku/dotfiles/wiki/Tools-and-Packages) |
 | 実ファイルを取り込み | `chezmoi re-add <target>` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
 | Fedoraパッケージ | `mise bootstrap --only files,packages --dry-run` | [Fedora](https://github.com/OrzSabaku/dotfiles/wiki/Fedora) |
+| テスト・静的解析 | `mise run test` · `mise run lint` | [開発](https://github.com/OrzSabaku/dotfiles/wiki/Ruby-Development) |
+| コンテナで配置検証 | `mise run test:fedora` · `mise run test:omarchy` | [コンテナ](tests/containers/) |
+| 言語統計を生成 | `mise run language-stats` | `tmp/language-stats/LANGUAGES.md` |
 
 [Wiki](https://github.com/OrzSabaku/dotfiles/wiki)
