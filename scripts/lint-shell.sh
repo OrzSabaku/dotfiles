@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-git ls-files -z -- '*.sh' 'home/dot_config/omarchy/hooks/*/*.hook' \
+git ls-files -z -- '*.sh' 'scripts/hooks/*' 'home/dot_config/omarchy/hooks/*/*.hook' \
   'home/dot_config/omarchy/hooks/*/*.sample' | xargs -0 -r shellcheck
 
 shellcheck -s bash home/.chezmoitemplates/common/.bashrc

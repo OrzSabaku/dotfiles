@@ -30,3 +30,8 @@ run = "arbitre"
 [tasks.language-stats]
 description = "GitHubの言語統計をローカルに生成する"
 run = "ruby scripts/language-stats/render.rb"
+
+[tasks."hooks:install"]
+description = "このリポジトリでコミット前の差分検査とプッシュ前のlint・テストを有効にする"
+# worktree固有の設定が有効な場合はその作業ツリーだけを変更し，通常は --local と同じ範囲に書く．
+run = "git config --worktree core.hooksPath scripts/hooks"

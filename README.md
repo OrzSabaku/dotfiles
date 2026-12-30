@@ -26,7 +26,10 @@ chezmoi apply
 | 実ファイルを取り込み | `chezmoi re-add <target>` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
 | Fedoraパッケージ | `mise bootstrap --only files,packages --dry-run` | [Fedora](https://github.com/OrzSabaku/dotfiles/wiki/Fedora) |
 | テスト・静的解析 | `mise run test` · `mise run lint` | [開発](https://github.com/OrzSabaku/dotfiles/wiki/Ruby-Development) |
+| Gitフックを有効化 | `mise run hooks:install` | [コミット前](scripts/hooks/pre-commit) · [プッシュ前](scripts/hooks/pre-push) |
 | コンテナで配置検証 | `mise run test:fedora` · `mise run test:omarchy` | [コンテナ](tests/containers/) |
 | 言語統計を生成 | `mise run language-stats` | `tmp/language-stats/LANGUAGES.md` |
+
+`hooks:install` は `core.hooksPath` を上書きします．実行前に `git config --show-origin --get core.hooksPath` で元の値を控え，未設定なら `.git/hooks/` を確認してください．
 
 [Wiki](https://github.com/OrzSabaku/dotfiles/wiki)
