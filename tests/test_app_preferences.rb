@@ -32,14 +32,22 @@ class AppPreferencesTest < ChezmoiTestCase
     assert_equal "local-id", preferences.fetch("machineID")
     assert_equal "local-secret", preferences.dig("mcpServers", "atuin", "env", "TOKEN")
     assert_equal "other-server", preferences.dig("mcpServers", "other", "command")
-    assert_equal (@home / ".atuin/bin/atuin").to_s, preferences.dig("mcpServers", "atuin", "command")
+    assert_equal "mise", preferences.dig("mcpServers", "atuin", "command")
+    assert_equal %w[exec -- atuin mcp], preferences.dig("mcpServers", "atuin", "args")
     assert_equal 0o600, claude.stat.mode & 0o777
     assert_equal "trusted", config.dig("projects", "/private/work", "trust_level")
     assert_equal "local-secret", config.dig("mcp_servers", "generated", "env", "TOKEN")
     assert_equal "local-hash", config.dig("hooks", "state", "local", "trusted_hash")
     assert_equal({ "enabled" => true }, config.dig("plugins", "local"))
-    assert_equal (@home / ".atuin/bin/atuin").to_s, config.dig("mcp_servers", "atuin", "command")
+    assert_equal "mise", config.dig("mcp_servers", "atuin", "command")
+    assert_equal %w[exec -- atuin mcp], config.dig("mcp_servers", "atuin", "args")
     assert_equal "local-secret", JSON.parse((@home / ".config/amp/settings.json").read).fetch("apiKey")
+    amp = JSON.parse((@home / ".config/amp/settings.json").read)
+    assert_equal "mise", amp.dig("amp.mcpServers", "atuin", "command")
+    assert_equal %w[exec -- atuin mcp], amp.dig("amp.mcpServers", "atuin", "args")
+    pi = JSON.parse((@home / ".pi/agent/mcp.json").read)
+    assert_equal "mise", pi.dig("mcpServers", "atuin", "command")
+    assert_equal %w[exec -- atuin mcp], pi.dig("mcpServers", "atuin", "args")
     assert_equal({ "x" => 123 }, JSON.parse((@home / ".config/discord/settings.json").read).fetch("WINDOW_BOUNDS"))
     first_content = codex.binread
     chezmoi("apply")
@@ -74,6 +82,7 @@ class AppPreferencesTest < ChezmoiTestCase
       servers = config.fetch("mcp").fetch("servers")
 
       assert_equal %w[mise exec -- atuin mcp], servers.fetch("atuin").fetch("command")
+      assert_equal({ "MISE_EXEC_AUTO_INSTALL" => "false" }, servers.fetch("atuin").fetch("environment"))
       assert_equal "remote", servers.fetch("context7").fetch("type")
       assert_includes (directory / "AGENTS.md").read, "XDG Base Directory Specification"
       refute_predicate @home / ".config/dotfiles/opencode", :exist?

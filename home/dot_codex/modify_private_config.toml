@@ -18,8 +18,8 @@
 {{- $config = setValueAtPath (list "features" "memories") true $config -}}
 {{- $config = setValueAtPath (list "memories" "generate_memories") true $config -}}
 {{- $config = setValueAtPath (list "memories" "use_memories") true $config -}}
-{{- $config = setValueAtPath (list "mcp_servers" "atuin" "command") (joinPath .chezmoi.homeDir ".atuin/bin/atuin") $config -}}
-{{- $config = setValueAtPath (list "mcp_servers" "atuin" "args") ("[\"mcp\"]" | fromJson) $config -}}
+{{- $config = setValueAtPath (list "mcp_servers" "atuin" "command") "mise" $config -}}
+{{- $config = setValueAtPath (list "mcp_servers" "atuin" "args") ("[\"exec\", \"--\", \"atuin\", \"mcp\"]" | fromJson) $config -}}
 {{- $config = setValueAtPath (list "notice" "hide_rate_limit_model_nudge") true $config -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}

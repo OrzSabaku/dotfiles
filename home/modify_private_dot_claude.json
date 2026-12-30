@@ -3,8 +3,8 @@
 {{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $config := deepCopy $original -}}
 {{- $config = setValueAtPath (list "mcpServers" "atuin" "type") "stdio" $config -}}
-{{- $config = setValueAtPath (list "mcpServers" "atuin" "command") (joinPath .chezmoi.homeDir ".atuin/bin/atuin") $config -}}
-{{- $config = setValueAtPath (list "mcpServers" "atuin" "args") (list "mcp") $config -}}
+{{- $config = setValueAtPath (list "mcpServers" "atuin" "command") "mise" $config -}}
+{{- $config = setValueAtPath (list "mcpServers" "atuin" "args") (list "exec" "--" "atuin" "mcp") $config -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}
 {{- else -}}
