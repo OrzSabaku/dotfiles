@@ -5,6 +5,7 @@ require_relative 'github-language-stats'
 
 VSCODE_ICONS = 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/b9eace0f120593566c2da52665155ab036ff4305/icons'
 ICONS = {
+  'Dockerfile' => 'docker',
   'Dotenv' => 'dotenv',
   'GLSL' => 'glsl',
   'Gemfile.lock' => 'ruby',
@@ -65,11 +66,12 @@ def markdown(main_rows, combined_rows)
     # 使用言語
 
     GitHub API から各リポジトリの既定ブランチの言語統計を取得しました．
-    サブモジュール込みの集計では，同じリポジトリは一度だけ数えています．
+    合算ではサブモジュールと，同じ所有者がGHCRで配布するコンテナのソースを再帰的にたどり，同じリポジトリは一度だけ数えます．
+    コンテナの参照元は `Dockerfile`，`tests/containers/Dockerfile`，`tests/containers/run.sh` です．
     割合は各集計の合計バイト数から求め，棒の長さは各グラフの1位を基準にしています．
 
     #{ranking('本体のみ', 'languages.svg', main_rows)}
-    #{ranking('サブモジュール込み', 'languages-with-submodules.svg', combined_rows)}
+    #{ranking('サブモジュール・コンテナ込み', 'languages-with-submodules.svg', combined_rows)}
     言語アイコン：[VSCode Icons](https://github.com/vscode-icons/vscode-icons)．
   MARKDOWN
 end
