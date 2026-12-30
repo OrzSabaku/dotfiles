@@ -30,4 +30,6 @@ chezmoi apply
 | コンテナで配置検証 | `mise run test:fedora` · `mise run test:omarchy` | [コンテナ](tests/containers/) |
 | 言語統計を生成 | `mise run language-stats` | `tmp/language-stats/LANGUAGES.md` |
 
+`hooks:install` は `core.hooksPath` を上書きします．実行前に `git config --show-origin --get core.hooksPath` で元の値を控え，未設定なら `.git/hooks/` を確認してください．
+
 [Wiki](https://github.com/OrzSabaku/dotfiles/wiki)

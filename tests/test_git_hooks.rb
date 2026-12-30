@@ -22,6 +22,20 @@ class GitHooksTest < RepositoryTest
     git("commit", "-m", "initial")
   end
 
+  def test_install_replaces_worktree_override_without_changing_shared_hooks
+    skip "mise is required" unless MISE
+    git("config", "extensions.worktreeConfig", "true")
+    git("config", "--local", "core.hooksPath", "shared-hooks")
+    git("config", "--worktree", "core.hooksPath", "old-hooks")
+    FileUtils.cp(REPO / "mise.toml", @home)
+    @env["MISE_TRUSTED_CONFIG_PATHS"] = @home.to_s
+
+    checked_command(MISE, "run", "hooks:install", directory: @home)
+
+    assert_equal "scripts/hooks", git("config", "--get", "core.hooksPath").strip
+    assert_equal "shared-hooks", git("config", "--local", "--get", "core.hooksPath").strip
+  end
+
   def test_commit_checks_only_staged_lines
     write(@home / "file", "staged\n")
     git("add", "file")
@@ -59,6 +73,16 @@ class GitHooksTest < RepositoryTest
 
   def test_push_does_not_check_uncommitted_edits
     write(@home / "file", "work in progress\n")
+
+    git("push", @remote.to_s, "main")
+
+    refute_path_exists @log
+  end
+
+  def test_push_skips_checks_when_a_staged_addition_is_deleted_from_disk
+    file = write(@home / "new.sh", "echo new\n")
+    git("add", "new.sh")
+    file.unlink
 
     git("push", @remote.to_s, "main")
 

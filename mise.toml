@@ -33,4 +33,5 @@ run = "ruby scripts/language-stats/render.rb"
 
 [tasks."hooks:install"]
 description = "このリポジトリでコミット前の差分検査とプッシュ前のlint・テストを有効にする"
-run = "git config --local core.hooksPath scripts/hooks"
+# worktree固有の設定が有効な場合はその作業ツリーだけを変更し，通常は --local と同じ範囲に書く．
+run = "git config --worktree core.hooksPath scripts/hooks"

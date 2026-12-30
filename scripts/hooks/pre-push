@@ -13,7 +13,8 @@ while read -r local_ref commit remote_ref _; do
 done
 [[ $check == true ]] || exit 0
 
-if ! git diff --quiet HEAD --; then
+# ステージ後に編集を元に戻すと，HEADと作業ツリーの比較だけでは差分が消える．
+if ! git diff --cached --quiet HEAD -- || ! git diff --quiet --; then
   echo 'pre-push: 未コミットの変更があるため，検査はCIに任せます．' >&2
   exit 0
 fi
