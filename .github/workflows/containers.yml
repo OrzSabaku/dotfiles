@@ -1,0 +1,36 @@
+name: Container deployment tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: containers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fedora:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: bash tests/containers/run.sh fedora
+
+  omarchy:
+    if: vars.OMARCHY_IMAGE_DIGEST != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: bash tests/containers/run.sh omarchy
+        env:
+          OMARCHY_IMAGE_DIGEST: ${{ vars.OMARCHY_IMAGE_DIGEST }}
