@@ -3,12 +3,20 @@
 require_relative "test_helper"
 
 class GitHooksTest < RepositoryTest
+  # 単純な繰り返しは検出対象外になるため，固定シードで架空の値を作る．
+  TEST_TOKEN = "ghp_" + Random.new(91).bytes(18).unpack1("H*")
+
   def setup
     super
     @env.merge!("GIT_CONFIG_GLOBAL" => File::NULL, "GIT_CONFIG_NOSYSTEM" => "1")
+    @env["TEST_GITLEAKS"] = resolve_command("gitleaks")
     @remote = @root / "remote.git"
     @log = @home / "tasks"
     tool("mise", <<~'RUBY')
+      if ARGV == ["which", "gitleaks"]
+        puts ENV.fetch("TEST_GITLEAKS")
+        exit
+      end
       File.open("tasks", "a") { |file| file.puts ARGV.join(" ") }
       exit 1 if ARGV.last == ENV["FAIL_TASK"]
     RUBY
@@ -16,10 +24,33 @@ class GitHooksTest < RepositoryTest
     git("init", "--bare", @remote.to_s)
     git("config", "user.name", "Test")
     git("config", "user.email", "test@example.invalid")
-    git("config", "core.hooksPath", (REPO / "scripts/hooks").to_s)
     write(@home / "file", "initial\n")
     git("add", "file")
     git("commit", "-m", "initial")
+    git("config", "core.hooksPath", (REPO / "scripts/hooks").to_s)
+  end
+
+  def test_staged_token_blocks_commit_without_printing_its_value
+    write(@home / "file", "token=#{TEST_TOKEN}\n")
+    git("add", "file")
+    write(@home / "file", "clean\n")
+
+    output, error, status = Open3.capture3(@env, "git", "commit", "-m", "secret", chdir: @home)
+
+    refute_predicate status, :success?
+    refute_includes output + error, TEST_TOKEN
+    assert_equal "initial\n", git("show", "HEAD:file")
+  end
+
+  def test_encrypted_config_can_be_committed_with_an_unstaged_token
+    encrypted = "encrypted_private_npmrc.age"
+    FileUtils.cp(REPO / "home/dot_config/npm" / encrypted, @home)
+    git("add", encrypted)
+    write(@home / "file", "token=#{TEST_TOKEN}\n")
+
+    git("commit", "-m", "encrypted config")
+
+    assert_equal encrypted, git("diff", "--name-only", "HEAD^", "HEAD").strip
   end
 
   def test_install_replaces_worktree_override_without_changing_shared_hooks
