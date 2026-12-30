@@ -22,7 +22,7 @@ class PrivateConfigsTest < ChezmoiTestCase
 
     chezmoi("init")
 
-    assert_nil parse_toml(@config.read).dig("data", "profile")
+    assert_nil Tomlrb.load_file(@config).dig("data", "profile")
     assert_equal "[user]\n\tname = Test\n", chezmoi("cat", local.to_s)
     assert_equal "[user]\n\tname = Local\n", local.read
   end
@@ -45,7 +45,7 @@ class PrivateConfigsTest < ChezmoiTestCase
     npm_env = @home / ".config/mise/conf.d/npm.toml"
     chezmoi("apply")
 
-    assert_equal npmrc.to_s, parse_toml(npm_env.read).dig("env", "NPM_CONFIG_USERCONFIG")
+    assert_equal npmrc.to_s, Tomlrb.load_file(npm_env).dig("env", "NPM_CONFIG_USERCONFIG")
     assert_equal "//registry.example.test/:_authToken=test\n", npmrc.read
     applied = @home / ".config/git/config.private"
 
