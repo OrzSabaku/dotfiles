@@ -25,40 +25,8 @@ class ZshSetupTest < RepositoryTest
   end
 
   def test_shell_change_waits_for_configuration_plugins_and_startup
-    # 実際の導入を避け，処理順だけをダミーコマンドで検証する．
-    %w[none packages init syntax apply plugins startup].each do |failure|
-      Dir.mktmpdir("setup-case.", @root) do |directory|
-        case_home = Pathname.new(directory)
-        fixture_repo = case_home / "fixture-repo"
-        scripts = fixture_repo / "scripts"
-        FileUtils.mkdir_p(scripts)
-        %w[id getent omarchy chezmoi zsh chsh update-zsh-plugins.rb].each do |name|
-          tool(name, setup_stub, directory: name == "update-zsh-plugins.rb" ? scripts : @tools)
-        end
-        current_shell = write(case_home / "current-shell", "/bin/bash")
-        env = @env.merge("HOME" => case_home.to_s, "FAIL_STAGE" => failure, "TEST_REPO" => fixture_repo.to_s)
-        _, stderr, status = Open3.capture3(env, RUBY, "-e", setup_runner, (REPO / "scripts/setup-zsh.rb").to_s)
-        log = case_home / "calls.jsonl"
+    calls, status, stderr = run_setup
 
-        assert_predicate log, :exist?, stderr
-        calls = log.readlines.map { |line| JSON.parse(line) }
-        if failure == "none"
-          assert_successful_setup(status, stderr, calls, case_home)
-        else
-          assert_equal 23, status.exitstatus, "#{failure}: #{stderr}"
-          refute calls.any? { |call| call.first == "chezmoi" } if failure == "packages"
-
-          assert_empty calls.select { |call| call.first == "chsh" }
-          assert_equal "/bin/bash", current_shell.read
-          refute_predicate (case_home / ".local/state/dotfiles"), :exist?
-        end
-      end
-    end
-  end
-
-  private
-
-  def assert_successful_setup(status, stderr, calls, home)
     assert_equal 0, status.exitstatus, stderr
     apply_at = calls.index { |call| call.first == "chezmoi" && call[3] == "apply" }
     plugins_at = calls.index { |call| call.first == "update-zsh-plugins.rb" }
@@ -68,10 +36,45 @@ class ZshSetupTest < RepositoryTest
     assert_operator apply_at, :<, plugins_at
     assert_operator plugins_at, :<, startup_at
     assert_operator startup_at, :<, chsh_at
-    audit = (home / ".local/state/dotfiles").children.fetch(0)
+    audit = (@home / ".local/state/dotfiles").children.fetch(0)
 
     assert_equal "/bin/bash\n", audit.read
     assert_equal 0o600, audit.stat.mode & 0o777
+  end
+
+  def test_package_failure_stops_before_chezmoi
+    calls, status, stderr = run_setup(failure: "packages")
+
+    assert_equal 23, status.exitstatus, stderr
+    assert_includes calls.map(&:first), "omarchy"
+    refute_includes calls.map(&:first), "chezmoi"
+  end
+
+  %w[packages init cat syntax apply plugins startup].each do |stage|
+    define_method("test_#{stage}_failure_preserves_exit_code_and_login_shell") do
+      calls, status, stderr = run_setup(failure: stage)
+
+      assert_equal 23, status.exitstatus, stderr
+      refute_includes calls.map(&:first), "chsh"
+      assert_equal "/bin/bash", (@home / "current-shell").read
+      refute_path_exists @home / ".local/state/dotfiles"
+    end
+  end
+
+  private
+
+  def run_setup(failure: "none")
+    # 実際の導入を避け，処理順だけをダミーコマンドで検証する．
+    repo = @root / "fixture-repo"
+    %w[id getent omarchy chezmoi zsh chsh].each { |name| tool(name, setup_stub) }
+    tool("update-zsh-plugins.rb", setup_stub, directory: repo / "scripts")
+    write(@home / "current-shell", "/bin/bash")
+    env = @env.merge("FAIL_STAGE" => failure, "TEST_REPO" => repo.to_s)
+    _, stderr, status = Open3.capture3(env, RUBY, "-e", setup_runner, (REPO / "scripts/setup-zsh.rb").to_s)
+    log = @home / "calls.jsonl"
+
+    assert_predicate log, :exist?, stderr
+    [log.readlines.map { |line| JSON.parse(line) }, status, stderr]
   end
 
   def setup_runner
