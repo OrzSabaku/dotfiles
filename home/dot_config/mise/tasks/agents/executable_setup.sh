@@ -4,13 +4,20 @@
 set -eu
 
 # 設定ディレクトリは他のツールも作るため，対象を明示し，実行コマンドの有無で絞る．
-for agent in codex opencode pi; do
+for agent in codex opencode pi agy copilot; do
   command -v "$agent" >/dev/null || continue
+  atuin_agent=$agent
+  herdr_agent=$agent
+  if [ "$agent" = agy ]; then
+    atuin_agent=antigravity
+    herdr_agent=antigravity-cli
+  fi
+
   if command -v atuin >/dev/null; then
-    # MCP設定はchezmoiで管理する．
-    atuin setup --only --agent-history --agents "$agent"
+    # 既存のMCP設定には触れず，フックだけを導入する．
+    atuin setup --only --agent-history --agents "$atuin_agent"
   fi
   if command -v herdr >/dev/null; then
-    herdr integration install "$agent"
+    herdr integration install "$herdr_agent"
   fi
 done

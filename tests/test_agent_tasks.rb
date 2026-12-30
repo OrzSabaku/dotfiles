@@ -10,6 +10,7 @@ class AgentTasksTest < ChezmoiTestCase
     @task.dirname.dirname.mkpath
     chezmoi("apply", @task.dirname.to_s)
     @env["PATH"] = @tools.to_s
+    File.symlink("/bin/sh", @tools / "sh")
     @log = @home / "integrations"
     record = 'File.open("integrations", "a") { |log| log.puts [File.basename($PROGRAM_NAME), *ARGV].join(" ") }'
     tool("atuin", record)
@@ -33,6 +34,28 @@ class AgentTasksTest < ChezmoiTestCase
     checked_command(@task.to_s, directory: @home)
 
     refute_path_exists @log
+  end
+
+  def test_antigravity_uses_each_integrations_own_identifier
+    tool("agy", "")
+
+    checked_command(@task.to_s, directory: @home)
+
+    assert_equal <<~LOG, @log.read
+      atuin setup --only --agent-history --agents antigravity
+      herdr integration install antigravity-cli
+    LOG
+  end
+
+  def test_copilot_receives_both_integrations
+    tool("copilot", "")
+
+    checked_command(@task.to_s, directory: @home)
+
+    assert_equal <<~LOG, @log.read
+      atuin setup --only --agent-history --agents copilot
+      herdr integration install copilot
+    LOG
   end
 
   def test_atuin_is_optional
