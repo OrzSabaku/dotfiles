@@ -2,9 +2,9 @@
 {{- /* 設定項目だけを更新し，認証情報・信頼設定・生成された連携情報は保持する． */ -}}
 {{- $original := (.chezmoi.stdin | default "{}" | fromJson) -}}
 {{- $config := deepCopy $original -}}
-{{- $config = setValueAtPath (list "amp.mcpServers" "atuin" "command") (first .atuinMcp) $config -}}
-{{- $config = setValueAtPath (list "amp.mcpServers" "atuin" "args") (rest .atuinMcp) $config -}}
-{{- $config = setValueAtPath (list "amp.mcpServers" "atuin" "env" "MISE_EXEC_AUTO_INSTALL") "false" $config -}}
+{{- if eq .agents.amp.mcp "managed" -}}
+{{- $config = mustMergeOverwrite $config (dict "amp.mcpServers" (dict "atuin" .atuinMcp)) -}}
+{{- end -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}
 {{- else -}}

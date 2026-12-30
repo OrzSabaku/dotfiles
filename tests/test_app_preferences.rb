@@ -4,6 +4,54 @@ require_relative "chezmoi_helper"
 
 # アプリに共通設定を反映しても，端末固有の設定や認証情報が残ることを確かめる．
 class AppPreferencesTest < ChezmoiTestCase
+  def test_existing_copilot_and_grok_servers_keep_their_local_settings
+    initialize_encrypted_profile("omarchy")
+    copilot = @home / ".copilot/mcp-config.json"
+    grok = @home / ".grok/config.toml"
+    write(copilot, JSON.generate("mcpServers" => {
+      "atuin" => { "command" => "/old/atuin", "args" => ["mcp"], "tools" => ["atuin_history"] },
+      "other" => { "command" => "other-server" }
+    }))
+    write(grok, <<~TOML)
+      [mcp_servers.atuin]
+      command = "/old/atuin"
+      args = ["mcp"]
+      enabled = false
+    TOML
+
+    chezmoi("apply")
+
+    servers = JSON.parse(copilot.read).fetch("mcpServers")
+    server = Tomlrb.load_file(grok).dig("mcp_servers", "atuin")
+
+    assert_atuin_mcp(servers.fetch("atuin"))
+    assert_equal ["atuin_history"], servers.dig("atuin", "tools")
+    assert_equal "other-server", servers.dig("other", "command")
+    assert_atuin_mcp(server)
+    refute server.fetch("enabled")
+    assert_empty chezmoi("diff")
+  end
+
+  def test_apply_does_not_connect_copilot_or_grok_without_existing_atuin_servers
+    initialize_encrypted_profile("fedora")
+    config = write(@home / ".copilot/mcp-config.json", '{"mcpServers":{"other":{}}}', mode: 0o600)
+
+    chezmoi("apply")
+
+    assert_equal '{"mcpServers":{"other":{}}}', config.read
+    refute_path_exists @home / ".grok"
+  end
+
+  def test_existing_custom_atuin_launcher_is_preserved
+    initialize_profile("fedora")
+    original = '{"mcpServers":{"atuin":{"command":"wrapper","args":["mcp"]}}}'
+    config = write(@home / ".copilot/mcp-config.json", original, mode: 0o600)
+
+    chezmoi("apply", config.to_s)
+
+    assert_equal original, config.read
+  end
+
   def test_partial_preferences_preserve_credentials_trust_and_generated_integrations
     initialize_encrypted_profile("omarchy")
     codex = @home / ".codex/config.toml"

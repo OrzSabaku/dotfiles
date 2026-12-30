@@ -18,9 +18,9 @@
 {{- $config = setValueAtPath (list "features" "memories") true $config -}}
 {{- $config = setValueAtPath (list "memories" "generate_memories") true $config -}}
 {{- $config = setValueAtPath (list "memories" "use_memories") true $config -}}
-{{- $config = setValueAtPath "mcp_servers.atuin.command" (first .atuinMcp) $config -}}
-{{- $config = setValueAtPath "mcp_servers.atuin.args" (rest .atuinMcp) $config -}}
-{{- $config = setValueAtPath "mcp_servers.atuin.env.MISE_EXEC_AUTO_INSTALL" "false" $config -}}
+{{- if eq .agents.codex.mcp "managed" -}}
+{{- $config = mustMergeOverwrite $config (dict "mcp_servers" (dict "atuin" .atuinMcp)) -}}
+{{- end -}}
 {{- $config = setValueAtPath (list "notice" "hide_rate_limit_model_nudge") true $config -}}
 {{- if eq ($config | toJson) ($original | toJson) -}}
 {{ .chezmoi.stdin }}

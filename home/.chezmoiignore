@@ -1,4 +1,12 @@
 # Patterns use destination paths. Unmanaged app data stays untouched.
+# 既存の接続を移行するためだけに，未使用の設定ディレクトリを作らない．
+{{ range $name, $file := dict "copilot" "mcp-config.json" "grok" "config.toml" }}
+{{ $mode := (index $.agents $name).mcp }}
+{{ $dir := printf ".%s" $name }}
+{{ if not (or (eq $mode "managed") (and (eq $mode "existing") (stat (joinPath $.chezmoi.homeDir $dir $file)))) }}
+{{ $dir }}
+{{ end }}
+{{ end }}
 {{ if not (has .chezmoi.osRelease.id (list "omarchy" "fedora")) }}
 {{ fail "only Omarchy and Fedora are supported" }}
 {{ end }}
