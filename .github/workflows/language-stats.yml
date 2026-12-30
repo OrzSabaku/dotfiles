@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/output"
-          ruby .github/scripts/render-language-stats.rb "$RUNNER_TEMP/output"
+          ruby scripts/language-stats/render.rb "$RUNNER_TEMP/output"
 
       - name: Publish to the language-stats branch
-        run: bash .github/scripts/publish-language-stats.sh "$RUNNER_TEMP/output"
+        run: bash scripts/language-stats/publish.sh "$RUNNER_TEMP/output"

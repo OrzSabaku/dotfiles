@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'cgi'
-require_relative 'github-language-stats'
+require_relative 'collect'
 
 VSCODE_ICONS = 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/b9eace0f120593566c2da52665155ab036ff4305/icons'
 ICONS = {
