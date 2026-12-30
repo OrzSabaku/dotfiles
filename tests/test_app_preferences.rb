@@ -43,9 +43,11 @@ class AppPreferencesTest < ChezmoiTestCase
     assert_equal %w[exec -- atuin mcp], config.dig("mcp_servers", "atuin", "args")
     assert_equal "local-secret", JSON.parse((@home / ".config/amp/settings.json").read).fetch("apiKey")
     amp = JSON.parse((@home / ".config/amp/settings.json").read)
+
     assert_equal "mise", amp.dig("amp.mcpServers", "atuin", "command")
     assert_equal %w[exec -- atuin mcp], amp.dig("amp.mcpServers", "atuin", "args")
     pi = JSON.parse((@home / ".pi/agent/mcp.json").read)
+
     assert_equal "mise", pi.dig("mcpServers", "atuin", "command")
     assert_equal %w[exec -- atuin mcp], pi.dig("mcpServers", "atuin", "args")
     assert_equal({ "x" => 123 }, JSON.parse((@home / ".config/discord/settings.json").read).fetch("WINDOW_BOUNDS"))
