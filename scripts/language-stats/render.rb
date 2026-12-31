@@ -68,7 +68,7 @@ def markdown(main_rows, combined_rows)
 
     GitHub API から各リポジトリの既定ブランチの言語統計を取得しました．
     合算ではサブモジュールと，同じ所有者がGHCRで配布するコンテナのソースを再帰的にたどり，同じリポジトリは一度だけ数えます．
-    コンテナの参照元は `Dockerfile`，`tests/containers/Dockerfile`，`tests/containers/run.sh` です．
+    コンテナの参照元は `Dockerfile`，`test/containers/Dockerfile`，`test/containers/run.sh` です．
     割合は各集計の合計バイト数から求め，棒の長さは各グラフの1位を基準にしています．
 
     #{ranking('本体のみ', 'languages.svg', main_rows)}

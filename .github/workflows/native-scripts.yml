@@ -99,7 +99,7 @@ jobs:
           done
 
       - name: Check native commands
-        run: bundle exec ruby -Itests tests/native_test.rb
+        run: bundle exec ruby -Itest test/native_test.rb
 
       - name: Package the Linux x86_64 binaries
         run: |
