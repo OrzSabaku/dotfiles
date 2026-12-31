@@ -29,16 +29,12 @@ inline = 'source "$HOME/.config/sheldon/generated-completion-scripts.zsh"'
 [plugins.fzf-tab]
 github = "Aloxaf/fzf-tab"
 
-# 選択したOh My ZshのGit・Docker・Docker Compose・globaliasプラグインを読み込む．
-# globaliasなどのウィジェットラップ前にエイリアスを登録する．
+# Oh My ZshからGit，Docker，eza，開発ツール，システム管理のエイリアスを読み込む．
+# 入力候補の表示や構文の強調より先に，globaliasでスペースキーに展開を割り当てる．
 [plugins.ohmyzsh-aliases]
 github = "ohmyzsh/ohmyzsh"
 use = ["plugins/git/git.plugin.zsh"]
 apply = ["omz-aliases"]
-
-# eza向けのエイリアスと補完を提供する．
-[plugins.zsh-eza]
-github = "z-shell/zsh-eza"
 
 # コマンドの代わりに登録済みエイリアスがある場合，使用を促す．
 [plugins.zsh-you-should-use]
