@@ -1,0 +1,12 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
+{{- $config := deepCopy $original -}}
+{{- $server := dig "mcpServers" "atuin" (dict) $original -}}
+{{- if or (eq .agents.copilot.mcp "managed") (and (eq (base (get $server "command")) "atuin") (deepEqual (get $server "args") (list "mcp"))) -}}
+{{- $config = mustMergeOverwrite $config (dict "mcpServers" (dict "atuin" .atuinMcp)) -}}
+{{- end -}}
+{{- if eq ($config | toJson) ($original | toJson) -}}
+{{ .chezmoi.stdin }}
+{{- else -}}
+{{ $config | toPrettyJson }}
+{{- end -}}

@@ -46,11 +46,17 @@ class ZshSetup
     raise "This setup is for Omarchy." unless File.readlines("/etc/os-release", chomp: true).include?("ID=omarchy")
   end
 
+  def capture!(*command, stdin_data: "")
+    # @sg-ignore
+    output, status = Open3.capture2(*command, stdin_data: stdin_data)
+    exit(status.exitstatus || 128 + status.termsig) unless status.success?
+
+    output
+  end
+
   def login_shell
-    username, status = Open3.capture2("id", "-un")
-    exit(status.exitstatus || 128 + status.termsig) unless status.success?
-    entry, status = Open3.capture2("getent", "passwd", username.strip)
-    exit(status.exitstatus || 128 + status.termsig) unless status.success?
+    username = capture!("id", "-un").strip
+    entry = capture!("getent", "passwd", username)
     shell = entry.strip.split(":", -1)[6]
     raise "Could not determine the current login shell." if shell.nil? || shell.empty?
 
@@ -80,16 +86,12 @@ class ZshSetup
 
   def apply_configuration
     # CIのソース配置ではなく，利用者がchezmoiで管理するチェックアウトを使う．
-    repo, status = Open3.capture2("chezmoi", "execute-template", "{{ .chezmoi.workingTree }}")
-    exit(status.exitstatus || 128 + status.termsig) unless status.success?
-    @repo = repo.strip
+    @repo = capture!("chezmoi", "execute-template", "{{ .chezmoi.workingTree }}").strip
     system(*chezmoi("init"), exception: true)
 
     %w[.zshenv .config/zsh/.zshrc].each do |name|
-      content, status = Open3.capture2(*chezmoi("cat", File.join(Dir.home, name)))
-      exit(status.exitstatus || 128 + status.termsig) unless status.success?
-      _, status = Open3.capture2("zsh", "-n", stdin_data: content)
-      exit(status.exitstatus || 128 + status.termsig) unless status.success?
+      content = capture!(*chezmoi("cat", File.join(Dir.home, name)))
+      capture!("zsh", "-n", stdin_data: content)
     end
     system(*chezmoi("diff"), exception: true)
     system(*chezmoi("apply"), exception: true)

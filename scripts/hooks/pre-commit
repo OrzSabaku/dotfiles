@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+# 部分ステージした変更も，今回のコミットに入る内容だけを検査する．
+# git diff --check は違反行を表示するので，先に秘密情報を検査する．
+if ! scanner=$(mise which gitleaks); then
+  echo 'Gitleaksを利用できません．dotfilesで mise install gitleaks を実行してください．' >&2
+  exit 1
+fi
+"$scanner" git --pre-commit --staged --redact --no-banner --log-level warn
+exec git diff --cached --check

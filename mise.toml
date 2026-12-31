@@ -1,0 +1,42 @@
+[tools]
+gitleaks = "8.30.1"
+
+[settings.task]
+# 診断や更新を始める前に，不足ツールを自動導入しない．
+run_auto_install = false
+
+[tasks.test]
+description = "仮ホームでMinitestを実行する"
+run = "bundle exec rake test"
+
+[tasks."test:fedora"]
+description = "Fedoraコンテナで配置を検証する"
+run = "bash test/containers/run.sh fedora"
+
+[tasks."test:omarchy"]
+description = "Omarchyコンテナで配置を検証する"
+run = "bash test/containers/run.sh omarchy"
+
+[tasks.lint]
+description = "Ruby・シェル・GitHub Actionsを検査する"
+depends = ["lint:ruby", "lint:shell", "lint:workflows"]
+
+[tasks."lint:ruby"]
+# NeovimのMasonがPATHの先頭にあっても，別のGEM_PATHを設定するラッパーを通さない．
+# NOTE: Mason側を修正するべきかもしれない
+run = """bundle exec ruby -e 'load Gem.bin_path("rubocop", "rubocop")' -- --cache false"""
+
+[tasks."lint:shell"]
+run = "bash scripts/lint-shell.sh"
+
+[tasks."lint:workflows"]
+run = "arbitre"
+
+[tasks.language-stats]
+description = "GitHubの言語統計をローカルに生成する"
+run = "ruby scripts/language-stats/render.rb"
+
+[tasks."hooks:install"]
+description = "このリポジトリでコミット前の差分検査とプッシュ前のlint・テストを有効にする"
+# worktree固有の設定が有効な場合はその作業ツリーだけを変更し，通常は --local と同じ範囲に書く．
+run = "git config --worktree core.hooksPath scripts/hooks"

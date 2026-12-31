@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - '.github/workflows/native-scripts.yml'
+      - 'scripts/bootstrap.rb'
+      - 'test/test_bootstrap.rb'
+      - 'test/native_test.rb'
       - 'scripts/setup-zsh.rb'
       - 'scripts/update-zsh-plugins.rb'
   push:
@@ -15,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SPINEL_REVISION: c1d162f68eb5d38fbc869f63c5615897b82b6243
+  SPINEL_REVISION: 955e161b4b8b7ddd0b366c81505caae6a6588631 # 2026.12.22.1
 
 permissions:
   contents: read
@@ -26,29 +30,34 @@ jobs:
     uses: ./.github/workflows/ruby.yml
 
   build:
+    env:
+      COMMANDS: bootstrap setup-zsh update-zsh-plugins
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
         working-directory: dotfiles
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           path: dotfiles
           persist-credentials: false
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
         with:
-          bundler-cache: true
           working-directory: dotfiles
+
+      - name: Install locked gems
+        run: BUNDLE_FROZEN=true bundle install
 
       - name: Identify the C compiler
         id: compiler
         run: echo "version=$(cc -dumpfullversion)" >> "$GITHUB_OUTPUT"
 
       - name: Restore the Spinel toolchain
+        if: github.ref_type != 'tag'
         id: spinel-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           key: spinel-v1-ubuntu-24.04-${{ runner.arch }}-gcc-${{ steps.compiler.outputs.version }}-${{ env.SPINEL_REVISION }}
           path: |
@@ -59,7 +68,7 @@ jobs:
 
       - name: Check out the tested Spinel revision
         if: steps.spinel-cache.outputs.cache-hit != 'true'
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: matz/spinel
           ref: ${{ env.SPINEL_REVISION }}
@@ -74,8 +83,8 @@ jobs:
           make -j"$(nproc)" bin/spinel lib/libspinel_rt.a packages/tmpdir/sp_tmpdir.o
 
       - name: Save the Spinel toolchain before application checks
-        if: steps.spinel-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        if: github.ref_type != 'tag' && steps.spinel-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           key: ${{ steps.spinel-cache.outputs.cache-primary-key }}
           path: |
@@ -87,23 +96,24 @@ jobs:
       - name: Check the compiler version
         run: ../spinel/bin/spinel --version
 
-      - name: Compile the two commands
+      - name: Compile native commands
         run: |
           mkdir -p dist/bin
-          for name in setup-zsh update-zsh-plugins; do
+          for name in $COMMANDS; do
             ../spinel/bin/spinel "$PWD/scripts/$name.rb" --strict-require -o "dist/bin/$name"
           done
 
       - name: Check native commands
-        run: bundle exec ruby -Itests tests/native_test.rb
+        run: bundle exec ruby -Itest test/native_test.rb
 
       - name: Package the Linux x86_64 binaries
         run: |
-          tar -C dist/bin -czf dist/dotfiles-scripts-linux-x86_64.tar.gz setup-zsh update-zsh-plugins
+          read -ra names <<< "$COMMANDS"
+          tar -C dist/bin -czf dist/dotfiles-scripts-linux-x86_64.tar.gz "${names[@]}"
           cd dist
           sha256sum dotfiles-scripts-linux-x86_64.tar.gz > dotfiles-scripts-linux-x86_64.tar.gz.sha256
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dotfiles-scripts-linux-x86_64
           path: |
@@ -116,10 +126,11 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/scripts-v')
     needs: [ruby, build]
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dotfiles-scripts-linux-x86_64
           path: dist

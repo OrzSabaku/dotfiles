@@ -1,0 +1,10 @@
+[tasks.doctor]
+description = "dotfilesの配置，必須CLI，Zshの補完，Herdrの連携を診断する"
+dir = "{{ "{{ env.HOME }}" }}"
+run = 'ruby "$DOTFILES_DOCTOR" {{ .chezmoi.osRelease.id }}'
+
+[tasks.doctor.env]
+DOTFILES_DOCTOR = {{ joinPath .chezmoi.workingTree "scripts/doctor.rb" | quote }}
+DOTFILES_HERDR_AGENTS = "{{ range $name, $agent := .agents }}{{ if $agent.hooks }}{{ $name }}:{{ default $name (index $agent "herdr") }} {{ end }}{{ end }}"
+MISE_AUTO_INSTALL = "0"
+MISE_OFFLINE = "1"

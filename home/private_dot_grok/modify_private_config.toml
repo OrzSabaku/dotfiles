@@ -1,0 +1,12 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $original := .chezmoi.stdin | fromToml -}}
+{{- $config := deepCopy $original -}}
+{{- $server := dig "mcp_servers" "atuin" (dict) $original -}}
+{{- if or (eq .agents.grok.mcp "managed") (and (eq (base (get $server "command")) "atuin") (deepEqual (get $server "args") (list "mcp"))) -}}
+{{- $config = mustMergeOverwrite $config (dict "mcp_servers" (dict "atuin" .atuinMcp)) -}}
+{{- end -}}
+{{- if eq ($config | toJson) ($original | toJson) -}}
+{{ .chezmoi.stdin }}
+{{- else -}}
+{{ $config | toToml }}
+{{- end -}}

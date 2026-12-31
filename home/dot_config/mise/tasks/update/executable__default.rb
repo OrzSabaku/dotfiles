@@ -6,10 +6,10 @@
 
 # 更新後のCLIから補完を生成する．一方が失敗しても，もう一方は実行する．
 failed = %w[update:tools update:zsh].reject do |task|
-  system("mise", "run", "--skip-tools", task)
+  system("mise", "run", "--global", "--skip-tools", task)
 end
 
 failed.each do |task|
-  warn "更新失敗．再実行: mise -C \"$HOME\" run --skip-tools #{task}"
+  warn "更新失敗．dotfilesで再実行: mise run #{task}"
 end
 exit(1) unless failed.empty?

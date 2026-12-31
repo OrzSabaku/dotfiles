@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -13,28 +17,29 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          # PR内で追加後に削除した秘密情報も，各コミットの差分から検出する．
+          fetch-depth: 0
 
-      - uses: jdx/mise-action@v3
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
         with:
           tool_versions: |
             arbitre 3.2.0
             shellcheck 0.12.0
 
+      - name: Scan new commits for secrets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          range="$BASE_SHA..$HEAD_SHA"
+          if [[ "$BASE_SHA" =~ ^0+$ ]]; then range="$HEAD_SHA"; fi
+          gitleaks git --redact --no-banner --log-opts="$range"
+
       - name: Check GitHub Actions workflows
-        run: arbitre
+        run: mise run lint:workflows
 
       - name: Check shell scripts and hooks
-        shell: bash
-        run: |
-          git ls-files -z -- '*.sh' 'home/dot_config/omarchy/hooks/*/*.hook' \
-            'home/dot_config/omarchy/hooks/*/*.sample' | xargs -0 -r shellcheck
-
-      - name: Check Bash startup files
-        run: |
-          shellcheck -s bash home/.chezmoitemplates/common/.bashrc
-          # source先はchezmoiで配置したホームにあるため，原本からは追跡できない．
-          shellcheck -s bash -e SC1090 home/dot_bash_profile
-          shellcheck -s bash -e SC1091 home/dot_bashrc
+        run: mise run lint:shell

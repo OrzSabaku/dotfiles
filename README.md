@@ -1,8 +1,16 @@
 # dotfiles
 
+Omarchy・Fedora用のchezmoi設定．
+
 ## 導入
 
-Gitの個人設定とnpmの認証設定を復号するため，[ageの秘密鍵](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi-Encryption)を `~/.config/chezmoi/key.txt` に用意してください．既存の `~/.config/git/config.private` と `~/.config/npm/npmrc` にローカルだけの変更があれば，適用前にリポジトリ外へ退避してください．
+前提：`recipientsFiles` に対応したchezmoi 2.75.0以上と[age秘密鍵](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi-Encryption)（`~/.config/chezmoi/key.txt`）を用意します．
+
+Rubyがない場合（Linux x86_64）は，miseを用意し，`chezmoi init OrzSabaku` で原本を取得します．`bootstrap` を含む `dotfiles-scripts-linux-x86_64.tar.gz` を検証・展開し，一般ユーザーで `./bootstrap` を実行します．
+
+差分を確認し，mise設定の配置とRubyの導入，続いて全体の配置をそれぞれ `y` で承認します．中断後は同じコマンドで再開できます．差分には個人設定が含まれるため，端末出力を共有しないでください．
+
+Rubyがある場合は次の手順で配置します．
 
 ```sh
 chezmoi init OrzSabaku
@@ -11,24 +19,26 @@ chezmoi apply --dry-run --verbose
 chezmoi apply
 ```
 
-- chezmoi の `.chezmoi.osRelease.id` で Omarchy と Fedora を自動判定します．それ以外の環境では適用を中止します．
-- 以前 `[data.apps]` で無効にしたアプリの設定も配置対象になります．更新時は `chezmoi init` で設定を再生成し，適用前に差分を確認してください．
-- パッケージ導入・ツール更新・ログインシェル変更は自動実行しません．
+[age鍵](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi-Encryption) · [Omarchy](https://github.com/OrzSabaku/dotfiles/wiki/Omarchy) · [Fedora](https://github.com/OrzSabaku/dotfiles/wiki/Fedora)
 
-## 普段の操作
+## コマンド逆引き
 
-```sh
-chezmoi edit ~/.config/starship.toml
-chezmoi diff
-chezmoi apply
-```
+作業場所：`chezmoi cd`
 
-- **原本の反映**: 管理元での編集（移動は `chezmoi cd`）や `git` で戻した変更は，`chezmoi diff` を確認してから `chezmoi apply` で反映します．リモート送信は手動です．
-- **日常の更新**: `mise -C "$HOME" run --skip-tools update` で，グローバルのCLIツール，Zshプラグインと補完の順に更新します．`-C "$HOME"` でプロジェクトの同名タスクを避け，`--skip-tools` でタスク開始前の不足ツールの自動導入を省きます．OSパッケージの更新とdotfilesの取得・反映は別途行います．
-  - 一括更新とZsh更新にはRubyが必要です．Rubyが未導入の場合は，先に `mise -C "$HOME" install ruby` を実行します．
-  - CLIツールのみ：`mise -C "$HOME" run --skip-tools update:tools`
-  - Zshプラグインと補完のみ：`mise -C "$HOME" run --skip-tools update:zsh`
-- **Fedoraのアプリ導入**: `mise bootstrap --only files,packages --dry-run` で確認後，`--dry-run` を外して実行します．miseはVS Code，Teams for Linux，Unity Hubの `.repo` を管理し，既存の内容も更新します．ChatGPTは署名鍵とリポジトリを同梱する公式RPMから別途導入します．
-- **実ファイル変更の取り込み**: 通常ファイルは `chezmoi re-add <パス>`，OS別テンプレートは `home/.chezmoitemplates/<環境>/` を直接編集します．
-- **`modify_` テンプレート**: Codex・Amp・Pi・Discord は好みの項目だけ部分更新するため，`re-add` せず原本を編集します（認証情報・信頼設定・ウィンドウ状態は実ファイルに残ります）．
-- **Gitの個人情報**: [個人設定](https://github.com/OrzSabaku/dotfiles/wiki/Git)は `chezmoi edit ~/.config/git/config.private` で編集します．
+| 用途 | コマンド | 詳細 |
+| --- | --- | --- |
+| 原本を編集 | `chezmoi edit <target>` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
+| 差分・反映 | `chezmoi diff` · `chezmoi apply` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
+| 環境診断 | `mise run doctor` | [mise](https://github.com/OrzSabaku/dotfiles/wiki/Tools-and-Packages) |
+| CLI・Zsh更新 | `mise run update` | [mise](https://github.com/OrzSabaku/dotfiles/wiki/Tools-and-Packages) |
+| Atuin・Herdrのフックを設定 | `mise run --global agents:setup` | [対象一覧](home/.chezmoidata.toml)のうち，導入済みのものだけに適用．Atuin MCPはchezmoiで管理 |
+| 実ファイルを取り込み | `chezmoi re-add <target>` | [chezmoi](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi) |
+| Fedoraパッケージ | `mise bootstrap --only files,packages --dry-run` で確認し，`--dry-run` を外して再実行（外部リポジトリの配置も含む） | [Fedora](https://github.com/OrzSabaku/dotfiles/wiki/Fedora) |
+| テスト・静的解析 | `mise run test` · `mise run lint` | [開発](https://github.com/OrzSabaku/dotfiles/wiki/Ruby-Development) |
+| Gitフックを有効化 | `mise install gitleaks` · `mise run hooks:install` | [コミット前](scripts/hooks/pre-commit) · [プッシュ前](scripts/hooks/pre-push) |
+| コンテナで配置検証 | `mise run test:fedora` · `mise run test:omarchy` | [コンテナ](test/containers/) |
+| 言語統計を生成 | `mise run language-stats` | `tmp/language-stats/LANGUAGES.md` |
+
+`hooks:install` は `core.hooksPath` を上書きします．実行前に `git config --show-origin --get core.hooksPath` で元の値を控え，未設定なら `.git/hooks/` を確認してください．
+
+[Wiki](https://github.com/OrzSabaku/dotfiles/wiki)
