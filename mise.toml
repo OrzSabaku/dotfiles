@@ -11,11 +11,11 @@ run = "bundle exec rake test"
 
 [tasks."test:fedora"]
 description = "Fedoraコンテナで配置を検証する"
-run = "bash tests/containers/run.sh fedora"
+run = "bash test/containers/run.sh fedora"
 
 [tasks."test:omarchy"]
 description = "Omarchyコンテナで配置を検証する"
-run = "bash tests/containers/run.sh omarchy"
+run = "bash test/containers/run.sh omarchy"
 
 [tasks.lint]
 description = "Ruby・シェル・GitHub Actionsを検査する"

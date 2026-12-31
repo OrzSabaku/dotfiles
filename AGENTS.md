@@ -43,7 +43,7 @@ OSに依存しない設定は共通化し，OS固有の初期化とデスクト�
 | `home/.chezmoiignore` | OS別の配置対象と除外条件 |
 | `home/.chezmoi.toml.tmpl` | 初期化時の暗号化設定．OS判定には `.chezmoi.osRelease.id` を使う |
 | `scripts/` | Rubyで書くセットアップとプラグイン更新．Zshの状態検証はZshに残す |
-| `tests/` | Minitestによる仮ホームへの配置とスクリプト・シェル・Git設定の検証 |
+| `test/` | Minitestによる仮ホームへの配置とスクリプト・シェル・Git設定の検証 |
 | `experiments/` | 通常の導入に含めない実験用設定 |
 
 `dot_` は先頭の `.`，`private_` は非公開権限，`executable_` は実行権限，`empty_` は空ファイルの配置を表します．この規則の範囲で慣習的なファイル名を使います．
@@ -137,7 +137,7 @@ OSに依存しない設定は共通化し，OS固有の初期化とデスクト�
 | --- | --- |
 | chezmoi構成 | `bundle exec rake test`．テンプレートはOmarchy・Fedoraの仮ホームで配置範囲，権限，管理外ファイルの保持を確認 |
 | Rubyスクリプト | `ruby -c <ファイル>`，`bundle exec rake test`，`bundle exec rubocop --cache false` |
-| Rubyネイティブ版 | CIでビルド後に `bundle exec ruby -Itests tests/native_test.rb` を明示的に実行 |
+| Rubyネイティブ版 | CIでビルド後に `bundle exec ruby -Itest test/native_test.rb` を明示的に実行 |
 | シェル | 構文検証と新しいシェルでの起動確認．Zsh未導入なら未検証と明記 |
 | Ghostty | `ghostty +validate-config` |
 | Hyprland Lua | `hyprctl reload`，`hyprctl configerrors`．ソケット接続に失敗した場合は成功扱いにせず，制約を報告 |

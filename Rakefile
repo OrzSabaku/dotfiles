@@ -3,8 +3,8 @@
 require "rake/testtask"
 
 Rake::TestTask.new(:test) do |task|
-  task.libs << "tests"
-  task.pattern = "tests/test_*.rb"
+  task.libs << "test"
+  task.pattern = "test/test_*.rb"
 end
 
 task default: :test

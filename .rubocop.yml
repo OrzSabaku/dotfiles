@@ -3,19 +3,17 @@ inherit_gem:
 
 plugins:
   - rubocop-minitest
+  - rubocop-rake
+
+AllCops:
+  NewCops: enable
+  Exclude:
+    - 'submodules/**/*'
 
 Minitest:
   Include:
-    - 'tests/**/*.rb'
+    - 'test/**/*.rb'
 
 # 同じ利用場面の結果をまとめて検証し，assert数だけを理由に分割しない．
 Minitest/MultipleAssertions:
   Enabled: false
-
-AllCops:
-  NewCops: enable
-  Include:
-    - '**/*.rb'
-    - Rakefile
-  Exclude:
-    - submodules/**/*
