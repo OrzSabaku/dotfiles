@@ -1,53 +1,61 @@
 shell = "zsh"
 
-# Load only the selected Oh My Zsh files, not its framework or themes.
+# Oh My Zshのフレームワークやテーマは読み込まず，利用するファイルだけを選択する．
 [templates]
 completions = '''
 fpath=("{{ dir }}/src" $fpath)
 '''
 omz-aliases = 'source "$HOME/.config/sheldon/omz-aliases.zsh" "{{ dir }}"'
 
-# Definitions must be present before compinit builds its function table.
+# 補完定義は compinit の前に配置し，関数表へ登録できるようにする．
 [plugins.zsh-completions]
 github = "zsh-users/zsh-completions"
 use = ["src/*"]
 apply = ["completions"]
 
+# 補完スクリプトを検索するパスを設定する．
 [plugins.completion-paths]
 inline = 'source "$HOME/.config/sheldon/completion-paths.zsh"'
 
+# Zshの補完システムを初期化する．
 [plugins.completion-init]
 inline = 'source "$HOME/.config/sheldon/completion-init.zsh"'
 
-# compdef を使う補完スクリプトは compinit の後に読み込む．
+# 生成済みの補完スクリプトは compinit 後に読み込む．
 [plugins.generated-completion-scripts]
 inline = 'source "$HOME/.config/sheldon/generated-completion-scripts.zsh"'
 
-[plugins.zoxide]
-inline = 'source "$HOME/.config/sheldon/zoxide.zsh"'
+# 補完候補をfzfで選択する．compinit・fzfのキーバインドの後，ウィジェットラップの前に読み込む．
+[plugins.fzf-tab]
+github = "Aloxaf/fzf-tab"
 
+# 選択したOh My ZshのGit・Docker・Docker Compose・globaliasプラグインを読み込む．
+# globaliasなどのウィジェットラップ前にエイリアスを登録する．
 [plugins.ohmyzsh-aliases]
 github = "ohmyzsh/ohmyzsh"
 use = ["plugins/git/git.plugin.zsh"]
 apply = ["omz-aliases"]
 
+# eza向けのエイリアスと補完を提供する．
 [plugins.zsh-eza]
 github = "z-shell/zsh-eza"
 
+# コマンドの代わりに登録済みエイリアスがある場合，使用を促す．
 [plugins.zsh-you-should-use]
 github = "MichaelAquilina/zsh-you-should-use"
 
-# fzf-tab must follow compinit/fzf key bindings and precede widget wrappers.
-[plugins.fzf-tab]
-github = "Aloxaf/fzf-tab"
-
-[plugins.zsh-autosuggestions]
-github = "zsh-users/zsh-autosuggestions"
-
-# Highlighter comes after aliases and widget-wrapping plugins.
-[plugins.fast-syntax-highlighting]
-github = "zdharma-continuum/fast-syntax-highlighting"
+# zoxideを初期化し，高頻度のディレクトリ移動をインテリジェントに補助する．
+[plugins.zoxide]
+inline = 'source "$HOME/.config/sheldon/zoxide.zsh"'
 
 # Atuinで履歴を記録し，Ctrl+Rはfzf，矢印キーはZshの設定を維持する．
 [plugins.atuin]
 inline = 'source "$HOME/.config/sheldon/atuin.zsh"'
+
+# 入力履歴とコマンド履歴から，現在のコマンドの末尾を補完候補として表示する．
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+
+# エイリアスとウィジェットラップの設定後に，コマンド構文をリアルタイムでハイライトする．
+[plugins.fast-syntax-highlighting]
+github = "zdharma-continuum/fast-syntax-highlighting"
