@@ -62,7 +62,11 @@ OSに依存しない設定は共通化し，OS固有の初期化とデスクト�
 - グローバルの開発指示は `home/.chezmoitemplates/common/agent-instructions.md` に集約します．dotfiles固有の制約と検証方針はリポジトリ直下の `AGENTS.md` に記載します．
 - Atuin・HerdrのフックとAtuin MCPの対象は `home/.chezmoidata.toml` で別々に指定します．コマンドの記録と履歴の参照を区別し，フックの追加だけでMCPの接続先を増やさないでください．
 - フックは手動タスク `agents:setup`，MCPはchezmoiで管理します．対象を変更するときは，既存の接続が残るか削除されるかを確認し，他のサーバーや認証情報を保持してください．
-- OpenCode V2の `~/.config/opencode/` では `AGENTS.md` と `opencode.json` だけを管理します．初回適用前に既存設定との差分を確認します．`cli.json`，プラグイン，認証情報は管理対象外です．
+- OpenCode V2の `~/.config/opencode/` では `AGENTS.md` と `opencode.json` だけを管理します．初回適用前に既存設定との差分を確認します．`cli.json`，プラグイン，認証情報は管理対象外です．OpenCodeは `~/.agents/skills/` を標準で読み込み，`~/.claude/skills/` の同名IDも後者優先で重複排除するため，`~/.config/opencode/skills/` へ管理対象を広げません．
+- 共通Skillsの原本は `home/dot_agents/skills/<名前>/` に置き，`~/.agents/skills/<名前>/` へ通常ファイルとして配置します（OpenCode・Codex・Antigravity・Amp・Piが標準で参照します）．`~/.agents/skills/` と `~/.codex/skills/` の両方に実体を置くとCodexで重複登録されるため，`~/.codex/skills/` へは複製しません．
+- `~/.agents/skills/` を自動読み込みしないClaude Code向けには，`home/dot_claude/skills/symlink_<名前>.tmpl` で `~/.agents/skills/<名前>` への個別シンボリックリンクを配置します．
+- `~/.agents/skills/` と `~/.claude/skills/` には `omarchy*` や手動導入・同期済み（`synced/` 等）の管理外Skillsが混在するため，ディレクトリ単位のシンボリックリンク，`exact_`，`.chezmoiremove` は使いません．管理対象から外すときは `chezmoi destroy` で明示的に削除します．
+- 外部Skillsを取り込む場合は配布元の `LICENSE` または `SKILL.md` の `license` を確認し，再配布と改変が許可されたものだけを採用してライセンス表記を保持します．更新時は自動取得や無確認適用を行わず，`git diff` と `chezmoi diff` で `SKILL.md`・`scripts/`・動的コマンドやフックの変更を確認してから取り込みます．
 
 ### miseとパッケージ管理
 
