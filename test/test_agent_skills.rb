@@ -7,27 +7,26 @@ class AgentSkillsTest < ChezmoiTestCase
   CODEX = resolve_command("codex")
   OPENCODE = resolve_command("opencode")
 
-  def test_shared_skill_deploys_across_profiles_and_preserves_unmanaged_skills
-    %w[omarchy fedora].each do |profile|
-      initialize_encrypted_profile(profile)
-      unmanaged = seed_unmanaged_skills
-      chezmoi("apply")
+  def test_shared_skill_deploys_on_omarchy_and_preserves_unmanaged_skills
+    initialize_encrypted_profile("omarchy")
+    unmanaged = seed_unmanaged_skills
+    chezmoi("apply")
 
-      agent_skill = @home / ".agents/skills/chezmoi-dotfiles/SKILL.md"
-      claude_skill = @home / ".claude/skills/chezmoi-dotfiles"
+    assert_shared_skill_deployed
+    assert_unmanaged_skills_preserved(unmanaged)
+    assert_empty chezmoi("diff")
+    chezmoi("verify")
+  end
 
-      assert_predicate agent_skill, :file?
-      refute_predicate agent_skill, :symlink?
-      assert_predicate claude_skill, :symlink?
-      assert_equal (@home / ".agents/skills/chezmoi-dotfiles").to_s, claude_skill.readlink.to_s
-      assert_equal agent_skill.read, (claude_skill / "SKILL.md").read
-      refute_predicate @home / ".codex/skills/chezmoi-dotfiles", :exist?
-      refute_predicate @home / ".config/opencode/skills/chezmoi-dotfiles", :exist?
-      unmanaged.each { |path, content| assert_equal content, path.read }
-      assert_empty chezmoi("diff")
-      chezmoi("verify")
-      reset_home
-    end
+  def test_shared_skill_deploys_on_fedora_and_preserves_unmanaged_skills
+    initialize_encrypted_profile("fedora")
+    unmanaged = seed_unmanaged_skills
+    chezmoi("apply")
+
+    assert_shared_skill_deployed
+    assert_unmanaged_skills_preserved(unmanaged)
+    assert_empty chezmoi("diff")
+    chezmoi("verify")
   end
 
   def test_skill_update_revert_and_destroy_sync_without_touching_unmanaged_skills
@@ -54,7 +53,8 @@ class AgentSkillsTest < ChezmoiTestCase
 
     refute_predicate @home / ".agents/skills/chezmoi-dotfiles", :exist?
     refute_predicate @home / ".claude/skills/chezmoi-dotfiles", :exist?
-    unmanaged.each { |path, content| assert_equal content, path.read }
+    refute_predicate @home / ".claude/skills/chezmoi-dotfiles", :symlink?
+    assert_unmanaged_skills_preserved(unmanaged)
   end
 
   def test_codex_and_opencode_recognize_managed_skill_once_and_reflect_updates_and_removal
@@ -95,11 +95,32 @@ class AgentSkillsTest < ChezmoiTestCase
       wait_for_opencode_skill(url, project) { |list| list.none? { |s| s["id"] == "chezmoi-dotfiles" } }
 
       assert_empty codex_skill_lines(project, "chezmoi-dotfiles")
-      unmanaged.each { |path, content| assert_equal content, path.read }
+      refute_predicate @home / ".claude/skills/chezmoi-dotfiles", :exist?
+      refute_predicate @home / ".claude/skills/chezmoi-dotfiles", :symlink?
+      assert_unmanaged_skills_preserved(unmanaged)
     end
   end
 
   private
+
+  def assert_shared_skill_deployed
+    agent_skill = @home / ".agents/skills/chezmoi-dotfiles/SKILL.md"
+    claude_skill = @home / ".claude/skills/chezmoi-dotfiles"
+
+    assert_predicate agent_skill, :file?
+    refute_predicate agent_skill, :symlink?
+    assert_predicate claude_skill, :symlink?
+    assert_equal (@home / ".agents/skills/chezmoi-dotfiles").to_s, claude_skill.readlink.to_s
+    assert_equal agent_skill.read, (claude_skill / "SKILL.md").read
+    refute_predicate @home / ".codex/skills/chezmoi-dotfiles", :exist?
+    refute_predicate @home / ".config/opencode/skills/chezmoi-dotfiles", :exist?
+  end
+
+  def assert_unmanaged_skills_preserved(unmanaged)
+    unmanaged.each do |path, content|
+      assert_equal content, path.read, "unmanaged skill #{path} should remain unchanged"
+    end
+  end
 
   def seed_unmanaged_skills
     fixtures = {
