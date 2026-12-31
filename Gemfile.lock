@@ -154,7 +154,7 @@ DEPENDENCIES
   minitest (~> 6.1)
   rake (~> 13.4)
   rubocop (~> 1.92)
-  rubocop-minitest
+  rubocop-minitest (~> 0.42.0)
   rubocop-rake (~> 0.7.1)
   rubocop-shopify (~> 3.1)
   solargraph (~> 0.62.1)
