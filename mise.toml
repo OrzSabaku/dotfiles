@@ -22,7 +22,9 @@ description = "Ruby・シェル・GitHub Actionsを検査する"
 depends = ["lint:ruby", "lint:shell", "lint:workflows"]
 
 [tasks."lint:ruby"]
-run = "bundle exec rubocop --cache false"
+# NeovimのMasonがPATHの先頭にあっても，別のGEM_PATHを設定するラッパーを通さない．
+# NOTE: Mason側を修正するべきかもしれない
+run = """bundle exec ruby -e 'load Gem.bin_path("rubocop", "rubocop")' -- --cache false"""
 
 [tasks."lint:shell"]
 run = "bash scripts/lint-shell.sh"
