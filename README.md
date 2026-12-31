@@ -4,7 +4,13 @@ Omarchy・Fedora用のchezmoi設定．
 
 ## 導入
 
-前提：chezmoi 2.75.0以上（`recipientsFiles` など新しい設定キーを使うため，古い版では暗号化設定が無視されうる）とRuby（Mozc設定のmodifyスクリプトなどで使う）．
+前提：`recipientsFiles` に対応したchezmoi 2.75.0以上と[age秘密鍵](https://github.com/OrzSabaku/dotfiles/wiki/Chezmoi-Encryption)（`~/.config/chezmoi/key.txt`）を用意します．
+
+Rubyがない場合（Linux x86_64）は，miseを用意し，`chezmoi init OrzSabaku` で原本を取得します．`bootstrap` を含む `dotfiles-scripts-linux-x86_64.tar.gz` を検証・展開し，一般ユーザーで `./bootstrap` を実行します．
+
+差分を確認し，mise設定の配置とRubyの導入，続いて全体の配置をそれぞれ `y` で承認します．中断後は同じコマンドで再開できます．差分には個人設定が含まれるため，端末出力を共有しないでください．
+
+Rubyがある場合は次の手順で配置します．
 
 ```sh
 chezmoi init OrzSabaku

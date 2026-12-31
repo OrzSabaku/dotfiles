@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - '.github/workflows/native-scripts.yml'
+      - 'scripts/bootstrap.rb'
+      - 'test/test_bootstrap.rb'
+      - 'test/native_test.rb'
       - 'scripts/setup-zsh.rb'
       - 'scripts/update-zsh-plugins.rb'
   push:
@@ -27,6 +30,8 @@ jobs:
     uses: ./.github/workflows/ruby.yml
 
   build:
+    env:
+      COMMANDS: bootstrap setup-zsh update-zsh-plugins
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -91,10 +96,10 @@ jobs:
       - name: Check the compiler version
         run: ../spinel/bin/spinel --version
 
-      - name: Compile the two commands
+      - name: Compile native commands
         run: |
           mkdir -p dist/bin
-          for name in setup-zsh update-zsh-plugins; do
+          for name in $COMMANDS; do
             ../spinel/bin/spinel "$PWD/scripts/$name.rb" --strict-require -o "dist/bin/$name"
           done
 
@@ -103,7 +108,8 @@ jobs:
 
       - name: Package the Linux x86_64 binaries
         run: |
-          tar -C dist/bin -czf dist/dotfiles-scripts-linux-x86_64.tar.gz setup-zsh update-zsh-plugins
+          read -ra names <<< "$COMMANDS"
+          tar -C dist/bin -czf dist/dotfiles-scripts-linux-x86_64.tar.gz "${names[@]}"
           cd dist
           sha256sum dotfiles-scripts-linux-x86_64.tar.gz > dotfiles-scripts-linux-x86_64.tar.gz.sha256
 
