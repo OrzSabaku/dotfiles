@@ -18,6 +18,7 @@ class GitHooksTest < RepositoryTest
         exit
       end
       File.open("tasks", "a") { |file| file.puts ARGV.join(" ") }
+      abort "locale is not UTF-8: #{Encoding.find('locale')}" unless Encoding.find("locale") == Encoding::UTF_8
       exit 1 if ARGV.last == ENV["FAIL_TASK"]
     RUBY
     git("init", "-b", "main")
@@ -100,6 +101,15 @@ class GitHooksTest < RepositoryTest
 
     refute_predicate status, :success?
     assert_empty git("ls-remote", "--heads", @remote.to_s)
+  end
+
+  def test_push_runs_tasks_in_utf8_locale_despite_c_locale_git_environment
+    env = @env.merge("LANG" => "C", "LC_ALL" => "C", "LC_MESSAGES" => "C")
+
+    _, error, status = Open3.capture3(env, "git", "push", @remote.to_s, "main", chdir: @home)
+
+    assert_predicate status, :success?, error
+    assert_equal "run lint\nrun test\n", @log.read
   end
 
   def test_push_does_not_check_uncommitted_edits

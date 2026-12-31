@@ -2,8 +2,8 @@ query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     nameWithOwner
     dockerfile: object(expression: "HEAD:Dockerfile") { ...ContainerFile }
-    testDockerfile: object(expression: "HEAD:tests/containers/Dockerfile") { ...ContainerFile }
-    runner: object(expression: "HEAD:tests/containers/run.sh") { ...ContainerFile }
+    testDockerfile: object(expression: "HEAD:test/containers/Dockerfile") { ...ContainerFile }
+    runner: object(expression: "HEAD:test/containers/run.sh") { ...ContainerFile }
     languages(first: 100) {
       pageInfo { hasNextPage }
       edges {

@@ -11,18 +11,20 @@ run = "bundle exec rake test"
 
 [tasks."test:fedora"]
 description = "Fedoraコンテナで配置を検証する"
-run = "bash tests/containers/run.sh fedora"
+run = "bash test/containers/run.sh fedora"
 
 [tasks."test:omarchy"]
 description = "Omarchyコンテナで配置を検証する"
-run = "bash tests/containers/run.sh omarchy"
+run = "bash test/containers/run.sh omarchy"
 
 [tasks.lint]
 description = "Ruby・シェル・GitHub Actionsを検査する"
 depends = ["lint:ruby", "lint:shell", "lint:workflows"]
 
 [tasks."lint:ruby"]
-run = "bundle exec rubocop --cache false"
+# NeovimのMasonがPATHの先頭にあっても，別のGEM_PATHを設定するラッパーを通さない．
+# NOTE: Mason側を修正するべきかもしれない
+run = """bundle exec ruby -e 'load Gem.bin_path("rubocop", "rubocop")' -- --cache false"""
 
 [tasks."lint:shell"]
 run = "bash scripts/lint-shell.sh"

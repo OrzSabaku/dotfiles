@@ -6,8 +6,8 @@ on:
     paths:
       - '.github/workflows/native-scripts.yml'
       - 'scripts/bootstrap.rb'
-      - 'tests/test_bootstrap.rb'
-      - 'tests/native_test.rb'
+      - 'test/test_bootstrap.rb'
+      - 'test/native_test.rb'
       - 'scripts/setup-zsh.rb'
       - 'scripts/update-zsh-plugins.rb'
   push:
@@ -104,7 +104,7 @@ jobs:
           done
 
       - name: Check native commands
-        run: bundle exec ruby -Itests tests/native_test.rb
+        run: bundle exec ruby -Itest test/native_test.rb
 
       - name: Package the Linux x86_64 binaries
         run: |

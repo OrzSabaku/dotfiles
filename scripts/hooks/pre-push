@@ -19,6 +19,10 @@ if ! git diff --cached --quiet HEAD -- || ! git diff --quiet --; then
   exit 0
 fi
 
+# Lazygitはpush時にCロケールを強制するため，UTF-8を前提とする検査が壊れないようにする．
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
+
 # テストが作る仮リポジトリに，フック呼び出し元のGit設定を引き継がせない．
 mapfile -t git_vars < <(git rev-parse --local-env-vars)
 unset "${git_vars[@]}"
