@@ -5,7 +5,8 @@ require_relative "chezmoi_helper"
 class DoctorTest < ChezmoiTestCase
   def setup
     super
-    @env.merge!("PATH" => @tools.to_s, "HYPRLAND_INSTANCE_SIGNATURE" => nil, "DBUS_SESSION_BUS_ADDRESS" => nil)
+    @env.merge!("PATH" => @tools.to_s, "HYPRLAND_INSTANCE_SIGNATURE" => nil, "DBUS_SESSION_BUS_ADDRESS" => nil,
+      "DOTFILES_HERDR_AGENTS" => nil)
     %w[git zsh sheldon starship mise fzf zoxide eza bat expac hyprctl].each { |name| tool(name, "exit 0") }
     tool("chezmoi", 'abort "unexpected command" unless ARGV.first == "status"')
     @cache = write(@root / "cache/dotfiles/sheldon.zsh", "# active generation\n")
@@ -86,6 +87,23 @@ class DoctorTest < ChezmoiTestCase
     assert_empty error
   end
 
+  def test_outdated_herdr_integration_is_reported_without_printing_its_path
+    @env["DOTFILES_HERDR_AGENTS"] = "codex:codex pi:pi"
+    tool("codex", "exit 0")
+    tool("herdr", <<~'RUBY')
+      abort unless ARGV == %w[integration status]
+      puts "codex: outdated (v8 < v10) (/private/hook)"
+      puts "pi: not installed (/private/pi)"
+    RUBY
+
+    output, error, status = run_script("doctor", "omarchy")
+
+    assert_equal 1, status.exitstatus
+    assert_includes output, "FAIL Herdr（codex，未導入または旧版）"
+    refute_includes output, "Herdr（pi"
+    refute_includes output + error, "/private/"
+  end
+
   def test_doctor_task_runs_with_missing_tools_offline
     skip "mise is required" unless MISE
     @env["PATH"] = "#{@tools}:#{ENV.fetch("PATH")}"
@@ -94,6 +112,15 @@ class DoctorTest < ChezmoiTestCase
       "MISE_TRUSTED_CONFIG_PATHS" => @root.to_s)
     File.symlink(RUBY, @tools / "ruby")
     tool("bwrap", "exit 1")
+    tool("agy", "exit 0")
+    tool("herdr", <<~'RUBY')
+      abort unless ARGV == %w[integration status]
+      puts "antigravity-cli: current (v4) (/private/hook)"
+      puts "codex: current (v10)"
+      puts "copilot: current (v4)"
+      puts "opencode: current (v13)"
+      puts "pi: current (v9)"
+    RUBY
     initialize_profile("omarchy")
     mise = @home / ".config/mise"
     (mise / "conf.d").mkpath
@@ -104,6 +131,7 @@ class DoctorTest < ChezmoiTestCase
     output = checked_command(MISE, "run", "doctor", directory: @root)
 
     assert_includes output, "OK   必須CLI（omarchy）"
+    assert_includes output, "OK   Herdr（agy）"
     assert_includes output, "SKIP Zsh"
   end
 end

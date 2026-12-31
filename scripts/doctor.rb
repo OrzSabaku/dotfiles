@@ -17,6 +17,7 @@ class Doctor
     end
     puts "SKIP Docker（任意，未導入）" unless available?("docker")
     check_files unless missing.include?("chezmoi")
+    check_herdr
     check_plugins unless missing.include?("zsh")
     check_desktop(os) unless missing.include?(desktop.last)
     !@failed
@@ -58,6 +59,29 @@ class Doctor
       puts "OK   chezmoi 管理ファイル"
     else
       fail_check("chezmoi 管理ファイルの差分（#{output.lines.size}件）", "chezmoi status --exclude scripts")
+    end
+  end
+
+  def check_herdr
+    agents = ENV.fetch("DOTFILES_HERDR_AGENTS", "").split.map { |entry| entry.split(":", 2) }
+    agents.select! { |command, _| available?(command) }
+    return if agents.empty?
+    return puts "SKIP Herdr（任意，未導入）" unless available?("herdr")
+
+    output = capture_output("herdr", "integration", "status")
+    return fail_check("Herdrの連携状態を取得できません", "herdr integration status") unless output
+
+    # CLI出力に含まれる配置先のパスは表示しない．
+    states = output.scan(/^[ \t]*([\w-]+): (current|outdated|not installed)\b/).to_h
+    agents.each do |command, integration|
+      case states[integration]
+      when "current"
+        puts "OK   Herdr（#{command}）"
+      when "outdated", "not installed"
+        fail_check("Herdr（#{command}，未導入または旧版）", "mise run --global agents:setup")
+      else
+        fail_check("Herdr（#{command}，状態不明）", "herdr integration status")
+      end
     end
   end
 

@@ -10,7 +10,7 @@ env.MISE_EXEC_AUTO_INSTALL = "false"
 codex    = { hooks = true,  mcp = "managed" }
 opencode = { hooks = true,  mcp = "managed" }
 pi       = { hooks = true,  mcp = "managed" }
-agy      = { hooks = true,  mcp = "off" }
+agy      = { hooks = true,  mcp = "off", herdr = "antigravity-cli" }
 copilot  = { hooks = true,  mcp = "existing" }
 grok     = { hooks = false, mcp = "existing" }
 claude   = { hooks = false, mcp = "managed" }
