@@ -1,6 +1,15 @@
 # frozen_string_literal: true
 
 require_relative "test_scripts"
+require_relative "test_bootstrap"
+
+class NativeBootstrapTest < BootstrapTest
+  private
+
+  def bootstrap(input = "y\ny\n")
+    Open3.capture3(@env, (REPO / "dist/bin/bootstrap").to_s, stdin_data: input)
+  end
+end
 
 # CIでビルドしたバイナリで，Ruby版と同じ更新処理と，セットアップ失敗時の停止を検証する．
 class NativeScriptsTest < ScriptsTest
