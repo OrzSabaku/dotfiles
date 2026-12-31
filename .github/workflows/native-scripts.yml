@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SPINEL_REVISION: c1d162f68eb5d38fbc869f63c5615897b82b6243
+  SPINEL_REVISION: 955e161b4b8b7ddd0b366c81505caae6a6588631 # 2026.12.22.1
 
 permissions:
   contents: read
