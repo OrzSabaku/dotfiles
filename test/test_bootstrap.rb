@@ -11,6 +11,7 @@ class BootstrapTest < RepositoryTest
     @env["CALLS"] = @calls.to_s
     tool("chezmoi", <<~'STUB')
       File.open(ENV.fetch("CALLS"), "a") { |file| file.puts ARGV.join(" ") }
+      puts "chezmoi version #{ENV.fetch("CHEZMOI_VERSION", "2.75.0")}" if ARGV == ["--version"]
       if ARGV.first == "cat"
         puts "private fixture"
         exit 19 if ENV["BAD_KEY"]
@@ -35,6 +36,24 @@ class BootstrapTest < RepositoryTest
 
     refute_predicate status, :success?
     refute_path_exists @calls
+  end
+
+  def test_old_chezmoi_stops_before_initialization
+    @env["CHEZMOI_VERSION"] = "2.74.1"
+    _, stderr, status = bootstrap
+
+    refute_predicate status, :success?
+    assert_includes stderr, "chezmoi 2.75.0 or later is required (found 2.74.1)"
+    refute_includes @calls.read.lines, "init\n"
+  end
+
+  def test_loose_key_permissions_warn_but_continue
+    @key.chmod(0o644)
+    _, stderr, status = bootstrap
+
+    assert_predicate status, :success?, stderr
+    assert_includes stderr, "accessible by group or others"
+    assert_includes @calls.read.lines, "apply\n"
   end
 
   def test_unusable_key_stops_before_deployment
